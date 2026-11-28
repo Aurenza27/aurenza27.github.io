@@ -1251,6 +1251,7 @@ h1{font-size:26px;line-height:1.15}
   </div>
   <div id="svSound" hidden>
     <button class="sc" id="sbSound" type="button"></button>
+    <div class="rl open" id="rlMaster"><div class="rlw"><div class="rlc"><span class="rlt" id="mvL"></span><input type="range" id="mV" min="10" max="100" step="5"><p class="abp" id="mvNote" style="margin:8px 0 0"></p></div></div></div>
     <button class="sc" id="sbMusic" type="button" style="display:none"></button>
     <div class="rl" id="rlMusic" style="display:none"><div class="rlw"><div class="rlc"><span class="rlt" id="spML"></span><input type="range" id="spM" min="0" max="100" step="5"></div></div></div>
     <button class="sc" id="sbVibe" type="button"></button>
@@ -1785,7 +1786,7 @@ const unesc = s => s.split("</scr@@" + "ipt").join("</scr" + "ipt").split("<!@@"
    Disimpan di satu kunci, lalu ditulis ke kunci tiap menu sebelum menu dibuka dan diterapkan langsung bila menu sedang terbuka.
    Panel ⚙️ di dalam tiap menu disembunyikan. Menu baru: tambahkan kunci & id tombolnya di writeKeys, TOG, dan RNG. */
 const SKEY = "titikhilangs_settings", GAPS = [3, 5, 8, 12, 20, 30];
-const DEF = {sound:true, music:true, read:true, auto:false, scroll:true, mvol:70, aivol:100, gap:8, lang:"id", theme:"navy", fsize:100, fmode:"serif", anim:true, vibe:true, vlevel:"mid", alsnd:"classic", alvol:100, alarm:true, mmute:false, cc:{}};
+const DEF = {sound:true, music:true, read:true, auto:false, scroll:true, mvol:70, aivol:100, gap:8, lang:"id", theme:"navy", fsize:100, fmode:"serif", anim:true, vibe:true, vlevel:"mid", alsnd:"classic", alvol:100, master:100, alarm:true, mmute:false, cc:{}};
 let S = Object.assign({}, DEF), curMenu = null;
 try{ Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || "{}")); }catch(e){}
 if(!GAPS.includes(S.gap)) S.gap = 8;
@@ -1802,6 +1803,64 @@ if(!ALARMS.some(a => a[0] === S.alsnd)) S.alsnd = "classic";
 S.alvol = Math.min(100, Math.max(10, Math.round(+S.alvol || 100))); S.alarm = S.alarm !== false; S.mmute = S.mmute === true;
 window.stAlarmList = ALARMS;
 window.stAlarmCfg = () => ({snd:S.alarm ? S.alsnd : "off", vol:S.alvol, on:S.alarm});
+/* ===== VOLUME UTAMA: satu pengali (S.master, 10-100%) untuk SEMUA suara aplikasi. Dipasang di Home dan di tiap menu (iframe) tanpa mengubah kode menu:
+   - WebAudio: semua keluaran lewat satu GainNode di "destination" (nada, efek, alarm web)
+   - elemen audio/video: properti volume dibungkus (backsound, suara pelatih, tutorial, adzan web); kode menu tetap membaca nilai aslinya
+   - suara bicara (speechSynthesis): volume ucapan dikalikan
+   - alarm & adzan native Android: persen volume dikalikan di stNativeAlarm.cfg()
+   Hasil akhir = volume masing-masing suara x volume utama. ===== */
+S.master = Math.min(100, Math.max(10, Math.round(+S.master || 100)));
+const MVT = {
+  id:{t:"Volume utama: {n}%", n:"Mengatur semua suara sekaligus: backsound, suara pelatih dan tutorial, suara bicara, efek, alarm, dan adzan. Jangan terlalu pelan agar alarm dan adzan tidak terlewat."},
+  en:{t:"Master volume: {n}%", n:"Controls every sound at once: background sound, coach and tutorial voice, speech, effects, alarms, and the adhan. Don't set it too low or you may miss alarms and the adhan."}
+};
+window.stMasterVol = () => Math.min(1, Math.max(0.1, (+S.master || 100) / 100));
+const MH = [];
+function stMasterHook(w){
+  try{
+    if(!w || w.__stMaster) return; w.__stMaster = 1;
+    const st = {w:w, g:[], el:new Set(), set:null}; MH.push(st);
+    const HM = w.HTMLMediaElement && w.HTMLMediaElement.prototype, vd = HM && Object.getOwnPropertyDescriptor(HM, "volume");
+    if(vd && vd.get && vd.set){
+      st.set = (e, m) => { const rv = e.__rv !== undefined ? e.__rv : vd.get.call(e); vd.set.call(e, Math.min(1, Math.max(0, rv * m))); };
+      Object.defineProperty(HM, "volume", {configurable:true, enumerable:vd.enumerable,
+        get(){ return this.__rv !== undefined ? this.__rv : vd.get.call(this); },
+        set(v){ if(!(v >= 0 && v <= 1)){ vd.set.call(this, v); return; } this.__rv = +v; st.el.add(this); vd.set.call(this, +v * window.stMasterVol()); }});
+      const pl = HM.play;
+      if(typeof pl === "function") HM.play = function(){ try{ if(this.__rv === undefined) this.__rv = vd.get.call(this); st.el.add(this); st.set(this, window.stMasterVol()); }catch(e){} return pl.apply(this, arguments); };
+      try{ w.document.querySelectorAll("audio,video").forEach(e => { e.__rv = vd.get.call(e); st.el.add(e); st.set(e, window.stMasterVol()); }); }catch(e){}
+    }
+    const BP = w.BaseAudioContext && w.BaseAudioContext.prototype, dd = BP && Object.getOwnPropertyDescriptor(BP, "destination");
+    if(dd && dd.get){
+      Object.defineProperty(BP, "destination", {configurable:true, enumerable:dd.enumerable, get(){
+        const real = dd.get.call(this);
+        try{
+          if(w.OfflineAudioContext && this instanceof w.OfflineAudioContext) return real;
+          if(!this.__mg){ const g = this.createGain(); g.gain.value = window.stMasterVol(); g.connect(real); this.__mg = g; st.g.push(g); }
+          return this.__mg;
+        }catch(e){ return real; }
+      }});
+    }
+    const SS = w.SpeechSynthesis && w.SpeechSynthesis.prototype;
+    if(SS && typeof SS.speak === "function"){
+      const sp = SS.speak;
+      SS.speak = function(u){ try{ if(u && !u.__mv){ u.__mv = 1; u.volume = Math.min(1, Math.max(0, (typeof u.volume === "number" ? u.volume : 1) * window.stMasterVol())); } }catch(e){} return sp.call(this, u); };
+    }
+  }catch(e){}
+}
+window.stMasterHook = stMasterHook;
+function stMasterApply(){
+  const m = window.stMasterVol();
+  for(let i = MH.length - 1; i >= 0; i--){
+    const st = MH[i];
+    try{
+      if(st.w !== window && st.w.closed){ MH.splice(i, 1); continue; }
+      st.g.forEach(g => { try{ g.gain.setTargetAtTime(m, g.context.currentTime, .02); }catch(e){ try{ g.gain.value = m; }catch(e2){} } });
+      if(st.set) st.el.forEach(e => { try{ st.set(e, m); }catch(e2){} });
+    }catch(e){ MH.splice(i, 1); }
+  }
+}
+try{ stMasterHook(window); }catch(e){}
 /* satu putaran bunyi (~0,9 dtk) digambar ke node "out" mulai waktu t; dipakai menu Timer (di iframe) dan tombol Coba suara */
 window.stAlarmSynth = function(ac, out, key, t){
   const tone = (at, f, d, type, pk, f2) => {
@@ -2309,6 +2368,7 @@ function paintPanel(){
   pb("sbSound", "sound", S.sound, t.snd); pb("sbMusic", "music", S.music, t.mus); pb("sbAuto", "auto", S.auto, t.au); pb("sbScroll", "scroll", S.scroll, t.sc);
   put("sbGap", "gap", t.gap.replace("{n}", S.gap));
   $("spM").value = S.mvol;
+  { const M = MVT[S.lang]; $("mvL").textContent = "🔊 " + M.t.replace("{n}", S.master); $("mV").value = S.master; $("mvNote").textContent = M.n; }
   Object.keys(SPV).forEach(k => { $(SPV[k]).hidden = k !== spView; });
   $("spB").hidden = !spView; $("spB").setAttribute("aria-label", t.bk); $("spB").title = t.bk;
   put("gSound", "mode", t.g.sound); put("gPlay", "auto", t.g.play); put("gLang", "lang", t.g.lang); put("gAbout", "info", t.g.about); put("gLook", "look", t.g.look);
@@ -2364,6 +2424,17 @@ async function alPreview(){
 }
 $("alSeg").addEventListener("click", e => { const b = e.target.closest(".sa"); if(!b) return; setS({alsnd:b.dataset.v}); alPreview(); });
 $("sbAlarm").addEventListener("click", () => { setS({alarm:!S.alarm}); if(S.alarm) alPreview(); });
+$("mV").addEventListener("input", e => { setS({master:+e.target.value}); stMasterApply(); });
+$("mV").addEventListener("change", () => { const N = window.stNativeAlarm; try{ if(N && N.setVolume) N.setVolume(); }catch(e){} stMasterBeep(); });
+function stMasterBeep(){   /* bunyi pendek agar terdengar seberapa keras volume utamanya */
+  try{
+    const A = window.AudioContext || window.webkitAudioContext; if(!A) return;
+    if(!alPac) alPac = new A(); if(alPac.state === "suspended") alPac.resume();
+    const o = alPac.createOscillator(), g = alPac.createGain(), t = alPac.currentTime + .02;
+    o.type = "sine"; o.frequency.value = 660; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+    o.connect(g); g.connect(alPac.destination); o.start(t); o.stop(t + .32);
+  }catch(e){}
+}
 $("alV").addEventListener("input", e => setS({alvol:+e.target.value}));
 $("alV").addEventListener("change", () => { const N = window.stNativeAlarm; try{ if(N && N.setVolume) N.setVolume(); }catch(e){} alPreview(); });
 /* teks beranda ikut bahasa pengaturan */
@@ -3385,7 +3456,7 @@ window.stNativeAlarm = (function(){
   /* plugin native StopwatchAlarm (alarm 5 menit + notifikasi permanen); bila APK belum memilikinya, dipakai LocalNotifications seperti sebelumnya */
   function sw(){ var C = cap(); if(!C) return null; try{ if(C.isPluginAvailable && !C.isPluginAvailable("StopwatchAlarm")) return null; return (C.Plugins && C.Plugins.StopwatchAlarm) || (C.registerPlugin ? C.registerPlugin("StopwatchAlarm") : null); }catch(e){ return null; } }
   function one(id){ return {notifications:[{id:id}]}; }
-  function cfg(){ try{ return window.stAlarmCfg(); }catch(e){ return {snd:"classic", vol:100}; } }
+  function cfg(){ try{ var c = window.stAlarmCfg(), m = window.stMasterVol ? window.stMasterVol() : 1; return {snd:c.snd, on:c.on, vol:Math.max(1, Math.round(c.vol * m))}; }catch(e){ return {snd:"classic", vol:100}; } }
   function label(key){ if(key === "off") return "Senyap"; try{ var l = window.stAlarmList; for(var i = 0; i < l.length; i++) if(l[i][0] === key) return l[i][1]; }catch(e){} return key; }
   async function setVol(){ var V = vplug(); if(!V) return; try{ await V.set({percent:cfg().vol}); }catch(e){} }
   /* kanal notifikasi per suara (suara kanal tidak bisa diubah setelah dibuat, jadi tiap suara punya kanal sendiri) */
@@ -3629,10 +3700,11 @@ function stShareHelper(){
     W.addEventListener("load", mount);
   }catch(e){}
 }
+const ST_MASTER = "<scr" + "ipt>try{ parent.stMasterHook(window); }catch(e){}<\/scr" + "ipt>";
 const ST_SHARE = "<scr" + "ipt>(" + stShareHelper.toString() + ")();<\/scr" + "ipt>";
 const NOCOPY = "<style id='noCopyCss'>*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea,[contenteditable=true],[contenteditable='']{-webkit-user-select:text!important;user-select:text!important}</style><scr" + "ipt>(function(){var ok=function(t){if(t&&t.nodeType===3)t=t.parentElement;return t&&t.closest&&t.closest('input,textarea,[contenteditable=true]')};['contextmenu','selectstart'].forEach(function(n){document.addEventListener(n,function(e){if(!ok(e.target))e.preventDefault()},true)})})();</scr" + "ipt>";
 function menuSrc(m){
-  const s = unesc($(m.src).textContent), css = (m.mode ? "<scr" + "ipt>window.OL_MODE=" + JSON.stringify(m.mode) + ";<\/scr" + "ipt>" : "") + NOCOPY + "<style>.side,.scrollchip{display:none!important}/* lebar isi menu mengikuti layar HP (tablet dibatasi 560px); panel bawah dan bilah otomatis ikut selebar isi */ body:not(.stage) .app{max-width:min(100%,560px)!important}#inPanel,.autobar,.quickadd{max-width:min(calc(100% - 24px),536px)!important}</style><style id=\"thAp\">" + apCSS(S) + "</style>" + ST_HELPER + ST_BACK + ST_TUTFIX + (m.id === "turnamen" || m.id === "stopwatch" || m.id === "sholat" || m.id === "catatan" ? "" : ST_SHARE), i = s.indexOf("</head>");
+  const s = unesc($(m.src).textContent), css = (m.mode ? "<scr" + "ipt>window.OL_MODE=" + JSON.stringify(m.mode) + ";<\/scr" + "ipt>" : "") + ST_MASTER + NOCOPY + "<style>.side,.scrollchip{display:none!important}/* lebar isi menu mengikuti layar HP (tablet dibatasi 560px); panel bawah dan bilah otomatis ikut selebar isi */ body:not(.stage) .app{max-width:min(100%,560px)!important}#inPanel,.autobar,.quickadd{max-width:min(calc(100% - 24px),536px)!important}</style><style id=\"thAp\">" + apCSS(S) + "</style>" + ST_HELPER + ST_BACK + ST_TUTFIX + (m.id === "turnamen" || m.id === "stopwatch" || m.id === "sholat" || m.id === "catatan" ? "" : ST_SHARE), i = s.indexOf("</head>");
   return i < 0 ? css + s : s.slice(0, i) + css + s.slice(i);
 }
 writeKeys(S); paintPanel();
@@ -3677,7 +3749,7 @@ function openMenu(m){
   $("vt").textContent = mTitle(m);
   const f = document.createElement("iframe");
   f.id = "frame"; f.title = mTitle(m); f.setAttribute("allow", "autoplay; geolocation *; accelerometer *; gyroscope *; magnetometer *");
-  curMenu = m.id; try{ paintWarn(); }catch(e){} writeKeys(S); f.addEventListener("load", () => { try{ watchFrame(); }catch(e){} try{ paintMenuTitles(); }catch(e){} try{ hibHookFrame(); }catch(e){} try{ manHookFrame(); }catch(e){} try{ hapticHook(); }catch(e){} }); f.srcdoc = menuSrc(m);
+  curMenu = m.id; try{ paintWarn(); }catch(e){} writeKeys(S); f.addEventListener("load", () => { try{ stMasterHook(f.contentWindow); }catch(e){} try{ watchFrame(); }catch(e){} try{ paintMenuTitles(); }catch(e){} try{ hibHookFrame(); }catch(e){} try{ manHookFrame(); }catch(e){} try{ hapticHook(); }catch(e){} }); f.srcdoc = menuSrc(m);
   $("view").appendChild(f);
   $("home").hidden = true; $("view").hidden = false;
   { const v = $("view"); v.classList.remove("vin"); void v.offsetWidth; v.classList.add("vin"); }
