@@ -1257,7 +1257,8 @@ h1{font-size:26px;line-height:1.15}
     <button class="sc" id="sbVibe" type="button"></button>
     <div class="rl" id="rlVibe"><div class="rlw"><div class="rlc"><div class="seg s3" data-k="vlevel"><button class="sg" data-v="low" type="button"></button><button class="sg" data-v="mid" type="button"></button><button class="sg" data-v="high" type="button"></button></div></div></div></div>
     <button class="sc" id="sbAlarm" type="button"></button>
-    <div class="rl" id="rlAlarm"><div class="rlw"><div class="rlc"><div class="seg" id="alSeg"><button class="sa" data-v="classic" type="button"></button><button class="sa" data-v="beep" type="button"></button><button class="sa" data-v="bell" type="button"></button><button class="sa" data-v="melody" type="button"></button><button class="sa" data-v="siren" type="button"></button></div><span class="rlt" id="alVL" style="margin-top:10px"></span><input type="range" id="alV" min="10" max="100" step="5"></div></div></div>
+    <div class="rl" id="rlAlarm"><div class="rlw"><div class="rlc"><div class="seg" id="alSeg"><button class="sa" data-v="classic" type="button"></button><button class="sa" data-v="beep" type="button"></button><button class="sa" data-v="bell" type="button"></button><button class="sa" data-v="melody" type="button"></button><button class="sa" data-v="siren" type="button"></button></div></div></div></div>
+    <button class="sc" id="sbAdz" type="button"></button>
     <button class="sc" id="sbMsgMute" type="button"></button>
     <p class="abp" id="mmNote"></p>
   </div>
@@ -1786,7 +1787,7 @@ const unesc = s => s.split("</scr@@" + "ipt").join("</scr" + "ipt").split("<!@@"
    Disimpan di satu kunci, lalu ditulis ke kunci tiap menu sebelum menu dibuka dan diterapkan langsung bila menu sedang terbuka.
    Panel ⚙️ di dalam tiap menu disembunyikan. Menu baru: tambahkan kunci & id tombolnya di writeKeys, TOG, dan RNG. */
 const SKEY = "titikhilangs_settings", GAPS = [3, 5, 8, 12, 20, 30];
-const DEF = {sound:true, music:true, read:true, auto:false, scroll:true, mvol:70, aivol:100, gap:8, lang:"id", theme:"navy", fsize:100, fmode:"serif", anim:true, vibe:true, vlevel:"mid", alsnd:"classic", alvol:100, master:100, alarm:true, mmute:false, cc:{}};
+const DEF = {sound:true, music:true, read:true, auto:false, scroll:true, mvol:70, aivol:100, gap:8, lang:"id", theme:"navy", fsize:100, fmode:"serif", anim:true, vibe:true, vlevel:"mid", alsnd:"classic", alvol:100, master:50, alarm:true, mmute:false, cc:{}};
 let S = Object.assign({}, DEF), curMenu = null;
 try{ Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || "{}")); }catch(e){}
 if(!GAPS.includes(S.gap)) S.gap = 8;
@@ -1800,7 +1801,7 @@ S.mvol = Math.min(100, Math.max(0, +S.mvol || 0)); S.aivol = Math.min(100, Math.
 /* ===== Alarm Timer: pilihan suara + volume (dipakai panel Pengaturan, menu Timer, dan alarm native Android) ===== */
 const ALARMS = [["classic","Sirene dua nada","Two-tone siren"],["beep","Bip-bip-bip","Triple beep"],["bell","Lonceng","Bell"],["melody","Nada naik","Rising notes"],["siren","Darurat (sapuan)","Emergency sweep"]];
 if(!ALARMS.some(a => a[0] === S.alsnd)) S.alsnd = "classic";
-S.alvol = Math.min(100, Math.max(10, Math.round(+S.alvol || 100))); S.alarm = S.alarm !== false; S.mmute = S.mmute === true;
+S.alvol = 100; /* volume alarm tidak punya pengaturan sendiri: ikut Volume utama */ S.alarm = S.alarm !== false; S.mmute = S.mmute === true;
 window.stAlarmList = ALARMS;
 window.stAlarmCfg = () => ({snd:S.alarm ? S.alsnd : "off", vol:S.alvol, on:S.alarm});
 /* ===== VOLUME UTAMA: satu pengali (S.master, 10-100%) untuk SEMUA suara aplikasi. Dipasang di Home dan di tiap menu (iframe) tanpa mengubah kode menu:
@@ -1809,12 +1810,12 @@ window.stAlarmCfg = () => ({snd:S.alarm ? S.alsnd : "off", vol:S.alvol, on:S.ala
    - suara bicara (speechSynthesis): volume ucapan dikalikan
    - alarm & adzan native Android: persen volume dikalikan di stNativeAlarm.cfg()
    Hasil akhir = volume masing-masing suara x volume utama. ===== */
-S.master = Math.min(100, Math.max(10, Math.round(+S.master || 100)));
+S.master = Math.min(100, Math.max(10, Math.round(+S.master || 50)));
 const MVT = {
   id:{t:"Volume utama: {n}%", n:"Mengatur semua suara sekaligus: backsound, suara pelatih dan tutorial, suara bicara, efek, alarm, dan adzan. Jangan terlalu pelan agar alarm dan adzan tidak terlewat."},
   en:{t:"Master volume: {n}%", n:"Controls every sound at once: background sound, coach and tutorial voice, speech, effects, alarms, and the adhan. Don't set it too low or you may miss alarms and the adhan."}
 };
-window.stMasterVol = () => Math.min(1, Math.max(0.1, (+S.master || 100) / 100));
+window.stMasterVol = () => Math.min(1, Math.max(0.1, (+S.master || 50) / 100));
 const MH = [];
 function stMasterHook(w){
   try{
@@ -1908,11 +1909,11 @@ function writeKeys(s){
   w("tk_gap", j(gi)); w("tk_lang", j(s.lang)); w("tk_vol", j(s.aivol / 100)); w("tk_mvol", j(s.mvol / 100));
   /* Turnamen (awalan tt_; ikut semua pengaturan panel: suara, musik, bacakan, auto-next, jeda, volume, bahasa, scroll) */
   w("tt_fx", j(s.sound)); w("tt_music", j(s.music)); w("tt_read", j(s.read)); w("tt_auto", j(s.auto));
-  /* Tebak Inisial (awalan ti_; ikut Mode suara, bahasa, dan animasi) */
-  w("ti_fx", j(s.sound)); w("ti_lang", s.lang); w("ti_anim", j(s.anim));
+  /* Tebak Inisial (awalan ti_; ikut Mode suara, musik, bahasa, dan animasi) */
+  w("ti_fx", j(s.sound)); w("ti_mus", String(!!s.music)); w("ti_lang", s.lang); w("ti_anim", j(s.anim));
   /* Versus (awalan vs_; ikut Mode suara, bahasa, dan animasi) */
   w("vs_fx", j(s.sound)); w("vs_lang", s.lang); w("vs_anim", j(s.anim));
-  w("dp_fx", j(s.sound)); w("dp_lang", s.lang); w("dp_anim", j(s.anim));
+  w("dp_fx", j(s.sound)); w("dp_mus", String(!!s.music)); w("dp_lang", s.lang); w("dp_anim", j(s.anim));
   /* Arisan (awalan an_; ikut Mode suara, bahasa, dan animasi) */
   w("an_fx", j(s.sound)); w("an_lang", s.lang); w("an_anim", j(s.anim));
   /* Olahraga (awalan ol_; hanya mengikuti bahasa) */
@@ -2361,7 +2362,7 @@ const bgInfo = () => { let sc = ""; try{ sc = screen.width + "x" + screen.height
 let spView = "", rPend = null, chBytes = null, buMode = "", buFile = null;
 const SPP = {saran:"help", gloss:"help", bug:"help"};
 const SPV = {"":"sv0", sound:"svSound", play:"svPlay", lang:"svLang", about:"svAbout", look:"svLook", gloss:"svGloss", help:"svHelp", bug:"svBug", saran:"svSaran", profile:"svProfile", backup:"svBackup", reset:"svReset", cache:"svCache", applock:"svAppLock"}, SPI = {sound:"mode", play:"auto", look:"look", lang:"lang", about:"info", gloss:"book", help:"help", bug:"bug", saran:"mail", profile:"user", backup:"backup", reset:"reset", cache:"cache", applock:"lock"};
-function showView(v){ spView = v; rPend = null; buMode = ""; buFile = null; $("buStat").hidden = true; $("rStat").hidden = true; $("chStat").hidden = true; paintPanel(); if(v === "cache") cacheUse(); }
+function showView(v){ if(v !== "sound" && adzOn) adzStop(); spView = v; rPend = null; buMode = ""; buFile = null; $("buStat").hidden = true; $("rStat").hidden = true; $("chStat").hidden = true; paintPanel(); if(v === "cache") cacheUse(); }
 function paintPanel(){
   const t = TT[S.lang], pb = (id, k, on, a) => { put(id, k, on ? a[0] : a[1]); $(id).setAttribute("aria-pressed", String(!!on)); };
   put("spT", spView ? SPI[spView] : "gear", spView ? t.g[spView] : t.t); $("spN").textContent = t.nt; $("spN").hidden = spView === "about"; put("sbLang", "lang", t.lang); paintRC(t); paintBackup(t);
@@ -2390,8 +2391,8 @@ function paintPanel(){
     [["rlMusic", "sbMusic", S.music], ["rlVibe", "sbVibe", S.vibe]].forEach(([r, bt, on]) => { const e = $(r); e.classList.toggle("open", !!on); e.inert = !on; $(bt).classList.toggle("rlon", !!on); }); }
   { const L = ALT[S.lang];
     pb("sbAlarm", "sound", S.alarm, L.on);
-    $("alVL").textContent = L.vol.replace("{n}", S.alvol); $("alV").value = S.alvol;
-    document.querySelectorAll("#alSeg .sa").forEach(b => { const a = ALARMS.find(x => x[0] === b.dataset.v); b.textContent = a[S.lang === "en" ? 2 : 1]; b.setAttribute("aria-pressed", String(S.alsnd === a[0])); });
+        document.querySelectorAll("#alSeg .sa").forEach(b => { const a = ALARMS.find(x => x[0] === b.dataset.v); b.textContent = a[S.lang === "en" ? 2 : 1]; b.setAttribute("aria-pressed", String(S.alsnd === a[0])); });
+    put("sbAdz", "sound", L.adz[adzOn ? 1 : 0]); $("sbAdz").setAttribute("aria-pressed", String(adzOn));
     const e = $("rlAlarm"); e.classList.toggle("open", !!S.alarm); e.inert = !S.alarm; $("sbAlarm").classList.toggle("rlon", !!S.alarm); }
   { const M = MMT[S.lang]; pb("sbMsgMute", "mute", S.mmute, M.on); $("mmNote").textContent = M.note; }
   paintClr(A);
@@ -2400,14 +2401,14 @@ function paintPanel(){
   paintHome();
 }
 const ALT = {
-  id:{on:["⏰ Alarm Timer: aktif","⏰ Alarm Timer: diam"], vol:"Volume alarm: {n}%"},
-  en:{on:["⏰ Timer alarm: active","⏰ Timer alarm: silent"], vol:"Alarm volume: {n}%"}
+  id:{on:["⏰ Alarm Timer: aktif","⏰ Alarm Timer: diam"], vol:"Volume alarm: {n}%", adz:["▶ Tes adzan","■ Hentikan adzan"], adzNote:"Putar adzan untuk menguji seberapa keras suaranya, lalu atur Volume utama di atas. Suara adzan ikut Volume utama."},
+  en:{on:["⏰ Timer alarm: active","⏰ Timer alarm: silent"], vol:"Alarm volume: {n}%", adz:["▶ Test adhan","■ Stop adhan"], adzNote:"Play the adhan to test how loud it is, then adjust the Master volume above. The adhan follows the Master volume."}
 };
 const MMT = {
   id:{on:["🔕 Senyapkan notifikasi pesan: aktif","🔔 Senyapkan notifikasi pesan: mati"], note:"Notifikasi pesan dari semua teman dimatikan saat aplikasi di latar belakang atau HP terkunci. Pesan tetap masuk. Perlu internet untuk mengubahnya."},
   en:{on:["🔕 Mute message notifications: on","🔔 Mute message notifications: off"], note:"Notifications for messages from all friends are off while the app is in the background or the phone is locked. Messages still arrive. Internet is required to change this."}
 };
-let alPac = null;
+let alPac = null, adzOn = false, adzAu = null;
 function alWebPreview(){
   try{
     const A = window.AudioContext || window.webkitAudioContext; if(!A) return;
@@ -2422,6 +2423,23 @@ async function alPreview(){
   if(N && N.available && N.available() && N.preview){ if(await N.preview(S.alsnd)) return; }
   alWebPreview();
 }
+function adzStop(){
+  try{ if(adzAu){ adzAu.pause(); adzAu.currentTime = 0; } }catch(e){}
+  try{ const N = window.stNativeAlarm; if(N && N.stopPreview) N.stopPreview(); }catch(e){}
+  if(adzOn){ adzOn = false; paintPanel(); }
+}
+/* tes adzan: memakai suara yang sama dengan menu Jadwal Sholat; kerasnya ikut Volume utama, jadi bisa diuji sambil menggeser slider */
+async function adzPlay(){
+  adzOn = true; paintPanel();
+  const N = window.stNativeAlarm;
+  if(N && N.available && N.available() && N.preview){ try{ await N.setVolume(); if(await N.preview("adzan")) return; }catch(e){} }
+  try{
+    if(!adzAu){ adzAu = new Audio("assets/adzan.mp3"); adzAu.preload = "auto"; const off = () => { adzOn = false; paintPanel(); }; adzAu.addEventListener("ended", off); adzAu.addEventListener("error", off); }
+    adzAu.volume = Math.max(.1, Math.min(1, S.alvol / 100)); adzAu.currentTime = 0;
+    const pr = adzAu.play(); if(pr && pr.catch) pr.catch(() => { adzOn = false; paintPanel(); });
+  }catch(e){ adzOn = false; paintPanel(); }
+}
+$("sbAdz").addEventListener("click", () => { if(adzOn) adzStop(); else adzPlay(); });
 $("alSeg").addEventListener("click", e => { const b = e.target.closest(".sa"); if(!b) return; setS({alsnd:b.dataset.v}); alPreview(); });
 $("sbAlarm").addEventListener("click", () => { setS({alarm:!S.alarm}); if(S.alarm) alPreview(); });
 $("mV").addEventListener("input", e => { setS({master:+e.target.value}); stMasterApply(); });
@@ -2435,8 +2453,6 @@ function stMasterBeep(){   /* bunyi pendek agar terdengar seberapa keras volume 
     o.connect(g); g.connect(alPac.destination); o.start(t); o.stop(t + .32);
   }catch(e){}
 }
-$("alV").addEventListener("input", e => setS({alvol:+e.target.value}));
-$("alV").addEventListener("change", () => { const N = window.stNativeAlarm; try{ if(N && N.setVolume) N.setVolume(); }catch(e){} alPreview(); });
 /* teks beranda ikut bahasa pengaturan */
 const HT = {
   id:{sub:"Pilih menu untuk mulai.", back:"‹ Beranda", gear:"Pengaturan", close:"Tutup", lang:"id", priv:"Kebijakan Privasi", about:"Tentang", abt:"Satu Titik adalah kumpulan menu primbon dan kesehatan.\n\n👻 Cek Khodam: khodam yang menemanimu.\n🍀 Tri Hoki: hari baik, angka hoki, dan warna hoki (Jawa, Tionghoa, numerologi).\n🔮 Cek Watak: watak berdasarkan numerologi dan wuku.\n💞 Cek Jodoh: kecocokan dua orang.\n⚖️ Cek BMI & Kalori: IMT dan kebutuhan kalori harian (standar Kemenkes dan WHO).\n🤰 Cek Kehamilan: usia kehamilan, perkiraan lahir (HPL), jadwal periksa, dan kenaikan berat badan.\n🏆 Turnamen: kelola turnamen olahraga atau eSports (jadwal, skor, klasemen, bagan gugur).\n🏃 Olahraga: catat lari, jalan, bersepeda, dan hiking dengan GPS (rute, pace, split, statistik, analisis performa).", ver:"Versi 1.1.0", fol:"Ikuti kami: Titik Hilangs", ab:{title:"Satu Titik", sub:"Sebuah produk digital dari Aurenza27", h1:"Tentang Aplikasi", p1:"Satu Titik merupakan aplikasi digital yang dikembangkan sebagai bagian dari proyek Aurenza27. Aplikasi ini hadir untuk memberikan pengalaman dan kemudahan bagi penggunanya melalui teknologi digital.", brand:"AURENZA27", tag:"Independent Digital Creator", desc:"Aurenza27 merupakan identitas pengembang independen yang menaungi berbagai proyek digital, termasuk pengembangan aplikasi dan media kreatif.", h2:"Proyek Kami", n1:"Titik Hilangs", b1:"Media Project", d1:"Misteri, tragedi, sejarah dan dokumenter", n2:"Satu Titik", b2:"App Project", d2:"Produk aplikasi digital", ft:"© 2026 Aurenza27. All Rights Reserved."}},
@@ -3477,6 +3493,15 @@ window.stNativeAlarm = (function(){
     /* petunjuk agar alarm tidak dimatikan sistem: layar baterai dan Mulai otomatis (hanya ada bila APK memiliki plugin versi terbaru) */
     openBattery: async function(){ var S = sw(); if(S && S.openBatterySettings){ try{ await S.openBatterySettings(); return true; }catch(e){} } return false; },
     openAutoStart: async function(){ var S = sw(); if(S && S.openAutoStart){ try{ await S.openAutoStart(); return true; }catch(e){} } return false; },
+    /* notifikasi aplikasi benar-benar aktif di HP? (true bila tidak bisa dicek) dan buka layar pengaturan notifikasinya */
+    notifOn: async function(){
+      try{ var C = cap(); if(!C) return true; var NS = (C.Plugins && C.Plugins.NotifSettings) || (C.registerPlugin ? C.registerPlugin("NotifSettings") : null);
+        if(!NS || !NS.enabled) return true; var r = await NS.enabled(); return !(r && r.enabled === false); }catch(e){ return true; }
+    },
+    openNotif: async function(){
+      try{ var C = cap(); if(!C) return false; var NS = (C.Plugins && C.Plugins.NotifSettings) || (C.registerPlugin ? C.registerPlugin("NotifSettings") : null);
+        if(NS && NS.open){ await NS.open(); return true; } }catch(e){} return false;
+    },
     schedule: async function(id, at, title, body, opts){
       var P = plug(), S = sw();
       if(S){
@@ -3739,8 +3764,46 @@ function adzanKeepAlive(){
     }, 1500);
   }catch(e){ adzBg = null; }
 }
+/* Penjaga pengingat latihan (cara kerjanya sama seperti adzanKeepAlive): setelah HP dinyalakan ulang atau alarm dihapus sistem, pengingat dipasang ulang
+   begitu aplikasi dibuka, dengan menjalankan menu Fitness tersembunyi sebentar. Tidak berjalan bila pengingat mati, notifikasi tidak diizinkan, atau di web. */
+let fremBg = null, fremTry = 0;
+function fremStart(m){
+  try{
+    const f = document.createElement("iframe");
+    f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "";
+    f.style.cssText = "position:fixed;width:360px;height:640px;left:-9999px;top:0;border:0;opacity:0;pointer-events:none";
+    fremBg = f; f.srcdoc = menuSrc(m); document.body.appendChild(f);
+    const t0 = Date.now(), iv = setInterval(() => {
+      let done = false; try{ done = (+localStorage.getItem("ol_fremsync") || 0) > t0 || !!document.getElementById("frame"); }catch(e){}
+      const opened = !!document.getElementById("frame");
+      if(done || Date.now() - t0 > 90000){
+        clearInterval(iv); try{ f.remove(); }catch(e){} fremBg = null;
+        let ok = false; try{ ok = (+localStorage.getItem("ol_fremsync") || 0) > t0; }catch(e){}
+        fremTry = ok || opened ? 0 : Date.now();
+      }
+    }, 1500);
+  }catch(e){ fremBg = null; }
+}
+/* force = true dipakai saat aplikasi baru dibuka (mulai dingin): setelah "Paksa berhenti" Android menghapus semua alarm, jadi pengingat langsung dipasang ulang
+   tanpa menunggu 3 jam. Tidak berjalan bila pengingat mati, notifikasi aplikasi dimatikan (tidak ada gunanya), atau di web. */
+function fremKeepAlive(force){
+  try{
+    if(fremBg) return;
+    const n = window.stNativeAlarm; if(!(n && n.available())) return;
+    let c = null; try{ c = JSON.parse(localStorage.getItem("ol_fitrem") || "null"); }catch(e){}
+    if(!(c && c.on)) return;
+    if(document.getElementById("frame")) return;   /* menu sedang dibuka: ia menjadwal sendiri */
+    const pend = +localStorage.getItem("ol_frempend") || 0;
+    if(!pend && force !== true && Date.now() - (+localStorage.getItem("ol_fremsync") || 0) < 3 * 3600000) return;
+    if(Date.now() - fremTry < 5 * 60000) return;
+    const m = MENUS.find(x => x.id === "fitness"); if(!m) return;
+    fremBg = 1;   /* penanda sementara selama izin notifikasi dicek */
+    Promise.resolve(n.notifOn ? n.notifOn() : true).then(on => { if(on === false){ fremBg = null; fremTry = Date.now(); } else fremStart(m); }, () => fremStart(m));
+  }catch(e){ fremBg = null; }
+}
+setTimeout(() => fremKeepAlive(true), 5000);
 setTimeout(adzanKeepAlive, 4000);
-document.addEventListener("visibilitychange", () => { if(!document.hidden) setTimeout(adzanKeepAlive, 1500); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden){ setTimeout(adzanKeepAlive, 1500); setTimeout(fremKeepAlive, 3000); } });
 
 function openMenu(m){
   try{ rcAdd(m.id); }catch(e){}   /* beranda: simpan untuk kartu "Lanjutkan" */
@@ -3769,7 +3832,7 @@ function closeMenu(){
   
   try{ if(window.satuTitikAds) window.satuTitikAds.onMenuClosed(); }catch(e){}
   document.title = "Satu Titik";
-  try{ setTimeout(adzanKeepAlive, 800); }catch(e){}   /* bila penjadwalan adzan terpotong karena menu ditutup cepat, selesaikan di latar */
+  try{ setTimeout(adzanKeepAlive, 800); setTimeout(fremKeepAlive, 2000); }catch(e){}   /* bila penjadwalan adzan terpotong karena menu ditutup cepat, selesaikan di latar */
 }
 function route(){
   const m = MENUS.find(x => x.id === location.hash.slice(1));
@@ -20498,7 +20561,16 @@ const fitEl = () => fit.acc + (fit.st === "run" ? Date.now() - fit.t0 : 0);
 /* set terbaik: beban terbesar, lalu repetisi terbanyak */
 function fitBest(sets){ let b = null; sets.forEach(s => { if(!b || s[1] > b[1] || (s[1] === b[1] && s[0] > b[0])) b = s; }); return b; }
 function fitPR(name, list){ const k = fitKey(name); let all = []; list.forEach(x => (x.ex || []).forEach(e => { if(fitKey(e.n) === k) all = all.concat(e.s); })); return fitBest(all); }
-function fitRestStart(){ if(fitRest > 0){ fitRestEnd = Date.now() + fitRest * 1000; fitTk = 0; } }
+/* Alarm istirahat: di Android dijadwalkan ke alarm sistem (stNativeAlarm) supaya tetap berbunyi saat aplikasi di latar belakang atau layar terkunci.
+   Suara dan kerasnya memakai aturan yang sama dengan adzan dan Timer: nada dari Pengaturan > Mode, kerasnya ikut Volume utama (alarm "Diam" = notifikasi senyap).
+   Dipasang 1,5 dtk setelah istirahat habis: bila menu masih terbuka, jam di halaman membatalkannya lebih dulu sehingga tidak berbunyi dobel. */
+const FREST_ID = 710000;
+function frestSet(){
+  const n = fremNat(); if(!n || !(fitRestEnd > 0)) return;
+  try{ Promise.resolve(n.schedule(FREST_ID, fitRestEnd + 1500, L("⏱ Istirahat selesai", "⏱ Rest over"), L("Waktunya set berikutnya di Fitness.", "Time for your next set in Fitness."))).catch(() => {}); }catch(e){}
+}
+function frestOff(){ const n = fremNat(); if(!n) return; try{ Promise.resolve(n.cancel(FREST_ID)).catch(() => {}); }catch(e){} }
+function fitRestStart(){ if(fitRest > 0){ fitRestEnd = Date.now() + fitRest * 1000; fitTk = 0; frestSet(); } }
 function fitSave(dur, ts, t){
   dur = Math.round(dur);
   if(!(dur >= 60)){ toast(L("Minimal 1 menit.", "Minimum 1 minute.")); return false; }
@@ -20508,7 +20580,7 @@ function fitSave(dur, ts, t){
   if(ex.length){ r.ex = ex; r.vol = Math.round(fitVol(ex)); }
   a.push(r);
   if(!fitPut(a)){ toast(L("Penyimpanan penuh.", "Storage full.")); return false; }
-  fitEx = []; fitDraft(); fitRestEnd = 0;
+  fitEx = []; fitDraft(); fitRestEnd = 0; frestOff();
   toast(L("Sesi tersimpan.", "Session saved.")); fremSync(); return true;
 }
 function fitStreak(a){
@@ -20576,8 +20648,7 @@ function fitEditPanel(x){
 }
 /* ===== MODE IKUTI RUTINITAS: bersiap 5 dtk, lalu kerja / istirahat per gerakan. Waktu berbasis penanda akhir (tahan terhadap layar mati). ===== */
 /* ===== EFEK SUARA indikator Fitness: nada disintesis WebAudio di perangkat (tanpa berkas suara). Getar tetap jalan walau suara Mati. ===== */
-let sfxLv = +load("fitsfx", 2), sfxAc = null, fitTk = 0;
-if([0, 1, 2, 3].indexOf(sfxLv) < 0) sfxLv = 2;
+let sfxLv = 3, sfxAc = null, fitTk = 0;   /* tingkat tetap (penuh): volume akhir ditentukan Volume utama di Pengaturan */
 const SFX_G = [0, 0.07, 0.16, 0.3];   /* Mati, Pelan, Sedang, Keras */
 const SFX = {   /* [frekuensi Hz, lama ms, jeda dtk] */
   start:[[523, 120, 0], [784, 200, 0.13]],
@@ -20606,7 +20677,7 @@ function sfx(kind, vib){
     }catch(e){}
   });
 }
-/* ===== SUARA PELATIH: rekaman pendek di assets/sfx/*.mp3. Volume mengikuti menu Efek suara (Mati/Pelan/Sedang/Keras). Bila berkas tidak ada, otomatis kembali ke nada. ===== */
+/* ===== SUARA PELATIH: rekaman pendek di assets/sfx/*.mp3. Volume mengikuti Volume utama di Pengaturan. Bila berkas tidak ada, otomatis kembali ke nada. ===== */
 const VX_G = [0, 0.4, 0.75, 1], vxEls = {}, vxBad = {};
 let vxSeq = 0;
 function vxEl(k){
@@ -20639,18 +20710,8 @@ function tutRow(){
     const b = el("button", "chip" + (tutOn === o[0] ? " on" : ""), o[1]); b.type = "button";
     b.onclick = () => { tutOn = o[0]; save("fittut", tutOn); if(!o[0] && gd && gd.tut){ gd.tut = 0; vxStop(); } renderFit(); }; c.append(b);
   });
-  w.append(h, c, el("p", "hint", lang === "en" ? "The tutorial voice is available in Indonesian only." : "Dibacakan sekali saat gerakan pertama kali muncul. Timer berhenti sementara selama suara berjalan. Perlu Efek suara menyala."));
+  w.append(h, c, el("p", "hint", lang === "en" ? "The tutorial voice is available in Indonesian only." : "Dibacakan sekali saat gerakan pertama kali muncul. Timer berhenti sementara selama suara berjalan."));
   w.lastChild.style.cssText = "margin:6px 0 0;text-align:center"; return w;
-}
-function sfxRow(){
-  const w = el("div"); w.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px solid var(--line)";
-  const h = el("p", "hint", "🔊 " + L("Efek suara", "Sound effects")); h.style.cssText = "margin:0 0 6px;text-align:center";
-  const c = el("div", "chips"); c.style.justifyContent = "center";
-  [[0, L("Mati", "Off")], [1, L("Pelan", "Soft")], [2, L("Sedang", "Medium")], [3, L("Keras", "Loud")]].forEach(o => {
-    const b = el("button", "chip" + (sfxLv === o[0] ? " on" : ""), o[1]); b.type = "button";
-    b.onclick = () => { sfxLv = o[0]; save("fitsfx", sfxLv); renderFit(); sfx("set"); }; c.append(b);
-  });
-  w.append(h, c); return w;
 }
 function gdStart(r){
   const q = [{ph:"ready", sec:5, i:0}];
@@ -20672,7 +20733,6 @@ function gdCue(kind, vib, keys, i){
 }
 function gdReplay(){
   if(!gd) return; const sq = gd.seq[gd.p], c = gd.r.ex[sq.i]; if(!GTV[c]) return;
-  if(!sfxLv){ toast(L("Nyalakan efek suara dulu.", "Turn sound effects on first.")); return; }
   const hold = gd.run && sq.ph !== "work"; gd.tut = hold ? 1 : 0; gd.tutT0 = Date.now();
   cue("tick", 0, ["t:" + c], hold ? () => { if(gd){ gd.tut = 0; gd.end = Math.max(gd.end, Date.now() + 5000); } } : null);
 }
@@ -20736,25 +20796,65 @@ function renderGd(){
   gdTick();
 }
 /* ===== PENGINGAT LATIHAN (Android: alarm sistem lewat stNativeAlarm, nomor 700000 + k; tanpa server) ===== */
-const FREM_BASE = 700000, FREM_N = 28;
+const FREM_BASE = 700000, FREM_N = 28, FREM_REM = 700050;
 function fremCfg(){ const c = load("fitrem", null); return c && typeof c === "object" ? {on:c.on ? 1 : 0, d:Array.isArray(c.d) ? c.d.filter(x => x >= 0 && x <= 6) : [], h:Math.min(23, Math.max(0, +c.h || 18)), m:Math.min(59, Math.max(0, +c.m || 0))} : {on:0, d:[1, 3, 5], h:18, m:0}; }
 function fremNat(){ try{ if(DEMO) return null; const n = window.parent.stNativeAlarm; return n && n.available() ? n : null; }catch(e){ return null; } }
+/* ol_frempend = penjadwalan sedang berjalan (tersisa bila menu ditutup di tengah jalan); ol_fremsync = waktu penjadwalan terakhir yang tuntas.
+   Keduanya dibaca penjaga di beranda (fremKeepAlive) agar pengingat dipasang ulang tanpa menunggu menu Fitness dibuka. */
+let fremBusy = false, fremAgain = false;
+/* Nomor alarm per TANGGAL (bukan urutan hari dari hari ini): FREM_BASE + (nomor hari mod 28), cara yang sama dengan alarm adzan.
+   Menjadwal ulang hanya menimpa alarm yang sama persis, jadi aman diulang atau terpotong di tengah jalan (aplikasi digeser, menu ditutup).
+   Alarm lama TIDAK dibatalkan di awal; yang tidak terpakai dibatalkan setelah semua jadwal baru terpasang. */
+function fremDay(d){ return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+/* hasil: true = tuntas, false = ditolak (izin notifikasi/alarm), null = digantikan penjadwalan yang lebih baru */
 async function fremSync(){
-  const n = fremNat(); if(!n) return;
+  const n = fremNat(); if(!n) return true;
+  if(fremBusy){ fremAgain = true; return true; }
+  fremBusy = true;
+  let r = true;
+  try{ localStorage.setItem("ol_frempend", String(Date.now())); }catch(e){}
   try{
-    for(let k = 0; k < FREM_N; k++) await n.cancel(FREM_BASE + k);
-    const c = fremCfg(); if(!c.on || !c.d.length) return;
+    r = await fremRun(n);
+    if(r !== null){ try{ localStorage.removeItem("ol_frempend"); if(r) localStorage.setItem("ol_fremsync", String(Date.now())); }catch(e){} }
+  }catch(e){}
+  fremBusy = false;
+  if(fremAgain){ fremAgain = false; fremSync(); }
+  return r;
+}
+async function fremRun(n){
+  let P = null, my = 0;
+  try{ P = window.parent; my = P.stFremGen = (P.stFremGen || 0) + 1; }catch(e){}
+  const gone = () => { try{ return P.stFremGen !== my; }catch(e){ return false; } };   /* digantikan penjadwalan yang lebih baru (frame tersembunyi vs menu terbuka) */
+  const c = fremCfg(), keep = {};
+  let ok = true, cnt = 0;
+  if(c.on && c.d.length){
     const now = Date.now(), t0 = new Date(); t0.setHours(0, 0, 0, 0);
     const doneToday = fitList().some(x => x.ts >= t0.getTime());   /* sudah latihan hari ini: lewati pengingat hari ini */
     for(let k = 0; k < FREM_N; k++){
       const d = new Date(t0.getTime()); d.setDate(d.getDate() + k); d.setHours(c.h, c.m, 0, 0);
       if(!c.d.includes(d.getDay()) || d.getTime() <= now + 30000 || (k === 0 && doneToday)) continue;
-      await n.schedule(FREM_BASE + k, d.getTime(), L("🏋️ Waktunya latihan", "🏋️ Time to work out"), L("Jadwal latihanmu hari ini. Catat sesinya di Satu Titik.", "Your workout is scheduled today. Log it in Satu Titik."), {snd:"off"});
+      if(gone()) return null;
+      const id = FREM_BASE + fremDay(d) % FREM_N;
+      const r = await n.schedule(id, d.getTime(), L("🏋️ Waktunya latihan", "🏋️ Time to work out"), L("Jadwal latihanmu hari ini. Catat sesinya di Satu Titik.", "Your workout is scheduled today. Log it in Satu Titik."));
+      if(r === false){ ok = false; break; }
+      keep[id] = 1; cnt++;
     }
-  }catch(e){}
+    /* pengingat biasa (tanpa bunyi alarm) 3 hari sebelum jadwal 4 minggu habis, jam 09.00. Tiap penjadwalan ulang menggesernya ke depan,
+       jadi hanya muncul bila aplikasi tidak dibuka sekitar 25 hari. */
+    if(ok && cnt > 0){
+      const rd = new Date(t0.getTime()); rd.setDate(rd.getDate() + FREM_N - 3); rd.setHours(9, 0, 0, 0);
+      if(gone()) return null;
+      if(rd.getTime() > now + 30000) await n.schedule(FREM_REM, rd.getTime(), L("Jadwal pengingat latihan hampir habis", "Workout reminder schedule is running out"), L("Pengingat latihan hanya terpasang beberapa hari lagi. Buka Satu Titik sekali agar jadwal diperbarui dan pengingat tetap berbunyi.", "The workout reminder is only set for a few more days. Open Satu Titik once to refresh it so it keeps ringing."), {snd:"notify"});
+    }
+  }
+  if(!ok) return false;   /* ditolak: alarm yang sudah ada dibiarkan */
+  if(!(cnt > 0)){ try{ await n.cancel(FREM_REM); }catch(e){} }
+  /* bersihkan alarm yang tidak dipakai lagi (hari lewat, sudah latihan hari ini, hari dimatikan, versi lama aplikasi) */
+  for(let i = 0; i < FREM_N; i++){ const id = FREM_BASE + i; if(keep[id]) continue; if(gone()) return null; try{ await n.cancel(id); }catch(e){} }
+  return true;
 }
 function fremPanel(){
-  const c = fremCfg(), nat = !!fremNat();
+  const c = fremCfg(), N = fremNat(), nat = !!N;
   const p = el("details", "panel fold"); p.style.marginTop = "14px";
   const dn = L("Min,Sen,Sel,Rab,Kam,Jum,Sab", "Sun,Mon,Tue,Wed,Thu,Fri,Sat").split(","), sm = el("summary"), sb = el("div");
   sb.append(el("span", "label", L("⏰ Pengingat latihan", "⏰ Workout reminder")), el("small", "", c.on && c.d.length ? L("Aktif · ", "On · ") + [1, 2, 3, 4, 5, 6, 0].filter(i => c.d.includes(i)).map(i => dn[i]).join(", ") + " " + String(c.h).padStart(2, "0") + ":" + String(c.m).padStart(2, "0") : L("Mati. Ketuk untuk mengatur.", "Off. Tap to set up.")));
@@ -20770,12 +20870,28 @@ function fremPanel(){
     const hm = String(ti.value || "18:00").split(":"), d = [...sel];
     if(on && !d.length){ toast(L("Pilih minimal satu hari.", "Pick at least one day.")); return; }
     if(!save("fitrem", {on:on ? 1 : 0, d:d, h:+hm[0] || 0, m:+hm[1] || 0})){ toast(fullMsg()); return; }
-    fremSync(); toast(on ? L("Pengingat diaktifkan.", "Reminder on.") : L("Pengingat dimatikan.", "Reminder off.")); renderFit();
+    toast(on ? L("Pengingat diaktifkan.", "Reminder on.") : L("Pengingat dimatikan.", "Reminder off."));
+    Promise.resolve(fremSync()).then(r => { if(on && r === false) toast(L("Izin notifikasi/alarm ditolak, jadi pengingat belum bisa dipasang. Izinkan di pengaturan HP lalu simpan lagi.", "Notification/alarm permission was denied, so the reminder could not be set. Allow it in your phone settings and save again."), 5000); });
+    renderFit();
   };
   row.append(mk("ghost sm", c.on ? L("Simpan", "Save") : L("Aktifkan", "Turn on"), () => apply(true)));
   if(c.on) row.append(mk("ghost sm", L("Matikan", "Turn off"), () => apply(false)));
-  const h = el("p", "hint", nat ? L("Berbunyi senyap lewat notifikasi sistem dan tetap muncul saat aplikasi ditutup. Hari yang sudah ada sesinya dilewati. Dijadwalkan 4 minggu ke depan dan diperbarui tiap kamu membuka menu ini.", "Delivered as a silent system notification, even when the app is closed. Days that already have a session are skipped. Scheduled 4 weeks ahead and refreshed each time you open this menu.") : L("Pengingat hanya berjalan di aplikasi Android. Di browser, pengaturan tetap disimpan tetapi tidak ada notifikasi.", "Reminders only work in the Android app. In a browser the setting is saved but no notification appears."));
-  p.append(chips, tl, row, h); return p;
+  const h = el("p", "hint", nat ? L("Berbunyi lewat alarm sistem Android seperti adzan: tetap berbunyi walau aplikasi ditutup, digeser dari latar belakang, atau HP dinyalakan ulang (nada dan volume ikut Pengaturan > Mode). Tidak berbunyi bila notifikasi aplikasi dimatikan atau aplikasi dihentikan paksa lewat Info aplikasi; buka Satu Titik sekali agar dipasang lagi. Hari yang sudah ada sesinya dilewati. Dijadwalkan 4 minggu ke depan dan diperbarui tiap aplikasi atau menu ini dibuka.", "Rings as an Android system alarm, like the adhan: it still rings when the app is closed, swiped away from recents, or the phone restarts (tone and volume follow Settings > Mode). It does not ring if the app's notifications are turned off or the app is force-stopped from App info; open Satu Titik once to set it up again. Days that already have a session are skipped. Scheduled 4 weeks ahead and refreshed each time the app or this menu is opened.") : L("Pengingat hanya berjalan di aplikasi Android. Di browser, pengaturan tetap disimpan tetapi tidak ada notifikasi.", "Reminders only work in the Android app. In a browser the setting is saved but no notification appears."));
+  p.append(chips, tl, row, h);
+  if(N){
+    const warn = el("p", "err"), nrow = el("div", "row2"); nrow.style.marginTop = "10px"; nrow.hidden = true;
+    nrow.append(mk("ghost sm", L("🔔 Buka pengaturan notifikasi", "🔔 Open notification settings"), () => { Promise.resolve(N.openNotif && N.openNotif()).then(ok => { if(!ok) toast(L("Buka Pengaturan HP > Aplikasi > Satu Titik > Notifikasi.", "Open Phone Settings > Apps > Satu Titik > Notifications."), 4000); }, () => {}); }));
+    p.append(warn, nrow);
+    Promise.resolve(N.notifOn ? N.notifOn() : true).then(on => { if(on === false){ warn.textContent = L("Notifikasi Satu Titik sedang mati di HP, jadi pengingat tidak akan berbunyi. Nyalakan notifikasinya, lalu buka menu ini lagi.", "Satu Titik notifications are turned off on your phone, so the reminder will not ring. Turn them on, then reopen this menu."); nrow.hidden = false; } }, () => {});
+    const tp = el("p", "hint", L("Agar pengingat tidak terlewat: beberapa HP (Xiaomi, Oppo, Vivo, Realme, dll.) menghentikan alarm aplikasi yang ditutup atau dihemat baterainya. Set baterai aplikasi ke Tanpa batasan dan izinkan Mulai otomatis.", "So you do not miss it: some phones (Xiaomi, Oppo, Vivo, Realme, etc.) stop alarms of apps that were closed or are battery-restricted. Set the app battery to Unrestricted and allow Autostart."));
+    const brow = el("div", "row2"); brow.style.marginTop = "10px";
+    const fail = () => toast(L("Pengaturan tidak bisa dibuka. Buka lewat Info aplikasi di HP.", "Could not open that setting. Open it from App info on your phone."), 3500);
+    brow.append(
+      mk("ghost sm", L("🔋 Pengaturan baterai", "🔋 Battery settings"), () => { Promise.resolve(N.openBattery && N.openBattery()).then(ok => { if(!ok) fail(); }, fail); }),
+      mk("ghost sm", L("🚀 Mulai otomatis", "🚀 Autostart"), () => { Promise.resolve(N.openAutoStart && N.openAutoStart()).then(ok => { if(!ok) fail(); }, fail); }));
+    p.append(tp, brow);
+  }
+  return p;
 }
 /* ===== KARTU BAGIKAN SESI FITNESS (digambar di kanvas, tanpa data keluar dari perangkat) ===== */
 function fsPrs(x){   /* gerakan yang set terbaiknya melampaui semua sesi sebelumnya */
@@ -21292,13 +21408,12 @@ function renderFit(){
   const clk = el("div", "clock"), tm = el("span"); clk.append(tm, el("small", "", L("WAKTU", "TIME"))); p.append(clk);
   const kc = el("p", "hint"); kc.style.textAlign = "center"; p.append(kc);
   const rs = el("p", "hint"); rs.style.cssText = "text-align:center;font-weight:700;color:var(--gold2);font-size:15px;margin-top:6px"; p.append(rs);
-  p.append(sfxRow());
   fitUpd = () => {
     const s = Math.floor(fitEl() / 1000); tm.textContent = fmtDur(s); kc.textContent = "≈ " + fitKc(fitT, s, 0) + " " + L("kkal", "kcal");
     if(fitRestEnd > 0){
       const rem = Math.ceil((fitRestEnd - Date.now()) / 1000);
       if(rem > 0){ rs.textContent = "⏱ " + L("Istirahat ", "Rest ") + fmtDur(rem); if(rem <= 3 && fitTk !== rem){ fitTk = rem; sfx("tick", 40); } }
-      else { fitRestEnd = 0; fitTk = 0; rs.textContent = ""; toast(L("Istirahat selesai. Set berikutnya!", "Rest over. Next set!")); sfx("go", [200, 100, 200]); }
+      else { fitRestEnd = 0; frestOff(); fitTk = 0; rs.textContent = ""; toast(L("Istirahat selesai. Set berikutnya!", "Rest over. Next set!")); sfx("go", [200, 100, 200]); }
     } else rs.textContent = "";
   };
   fitUpd(); v.append(p);
@@ -21310,7 +21425,7 @@ function renderFit(){
   else {
     const r = el("div", "row2");
     r.append(fit.st === "run" ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { pause(); sfx("pause", 40); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { fit.t0 = Date.now(); fit.st = "run"; sfx("resume", 40); renderFit(); }), mkb("", L("■  SELESAI", "■  FINISH"), finish));
-    bt.append(r, mkb("danger", L("Buang sesi", "Discard session"), () => { if(confirm(L("Buang sesi ini?", "Discard this session?"))){ fit = {st:"idle", acc:0, t0:0, ts:0}; fitEx = []; fitDraft(); fitRestEnd = 0; renderFit(); } }));
+    bt.append(r, mkb("danger", L("Buang sesi", "Discard session"), () => { if(confirm(L("Buang sesi ini?", "Discard this session?"))){ fit = {st:"idle", acc:0, t0:0, ts:0}; fitEx = []; fitDraft(); fitRestEnd = 0; frestOff(); renderFit(); } }));
   }
   v.append(bt);
   if(fit.st === "idle"){
@@ -21467,6 +21582,7 @@ function renderFit(){
   v.append(lst, el("p", "hint", L("Data fitness tersimpan di perangkat dan belum ikut Tantangan, Feed, atau peringkat. Bila menu ditutup saat sesi berjalan, sesi dipulihkan dalam keadaan jeda (waktu saat menu tertutup tidak dihitung). Kalori hanya perkiraan.", "Fitness data is stored on your device and is not part of Challenges, Feed, or rankings yet. If the menu is closed during a session, it is restored paused (time while closed is not counted). Calories are only an estimate.")));
 }
 setInterval(() => { if(tab === "fit" && view === "tab" && fitUpd && (fit.st === "run" || fitRestEnd > 0)) fitUpd(); }, 500);
+setTimeout(() => { try{ if(fremCfg().on) fremSync(); }catch(e){} }, 1500);   /* pasang ulang pengingat begitu menu dimuat, juga saat dijalankan tersembunyi oleh beranda */
 setInterval(() => { if(fit.st === "run") fitPersist(); }, 5000);
 setInterval(gdTick, 250);
 function renderTabs(){
@@ -21852,7 +21968,7 @@ paint();
       L("Bila sudah ada sesi fitness, tab <b>Analisis</b> punya tombol <b>🏃 GPS</b> dan <b>🏋️ Fitness</b>. Pilih Fitness untuk melihat ringkasan sesi, menit, kalori, dan volume dibanding periode sebelumnya, serta grafik volume dan durasi per minggu atau bulan.", "Once you have fitness sessions, the <b>Analysis</b> tab has <b>🏃 GPS</b> and <b>🏋️ Fitness</b> buttons. Choose Fitness to see sessions, minutes, calories, and volume versus the previous period, plus volume and duration charts per week or month."),
       L("<b>Progres per gerakan</b>: pilih gerakan lalu ukuran <b>Beban terbaik</b>, <b>Est. 1RM</b>, atau <b>Volume</b> (gerakan tanpa beban memakai Repetisi terbaik atau Total repetisi). Garis emas putus-putus adalah rekor terbaik dan cincin emas menandai rekor baru. Est. 1RM = beban × (1 + repetisi ÷ 30), hanya perkiraan kasar.", "<b>Progress per exercise</b>: pick an exercise and a measure: <b>Best weight</b>, <b>Est. 1RM</b>, or <b>Volume</b> (bodyweight exercises use Best reps or Total reps). The dashed gold line is your best and a gold ring marks a new record. Est. 1RM = weight × (1 + reps ÷ 30), only a rough estimate."),
       L("Ketuk gerakan di <b>Rekor per gerakan</b> untuk langsung membuka grafiknya. Semua dihitung di perangkatmu tanpa mengirim data.", "Tap an exercise under <b>Records per exercise</b> to open its chart right away. Everything is calculated on your device and no data is sent."),
-      L("<b>Pengingat latihan</b>: di tab Fitness pilih hari dan jam, lalu ketuk <b>Aktifkan</b>. Notifikasi senyap muncul di aplikasi Android, juga saat aplikasi ditutup. Hari yang sudah ada sesinya dilewati. Di browser tidak ada notifikasi.", "<b>Workout reminder</b>: in the Fitness tab pick days and a time, then tap <b>Turn on</b>. A silent notification appears in the Android app, even when it is closed. Days that already have a session are skipped. A browser shows no notification."),
+      L("<b>Pengingat latihan</b>: di tab Fitness pilih hari dan jam, lalu ketuk <b>Aktifkan</b>. Alarm berbunyi di aplikasi Android, juga saat aplikasi ditutup, dengan nada dan volume yang sama seperti adzan (Pengaturan > Mode). Hari yang sudah ada sesinya dilewati. Di browser tidak ada notifikasi.", "<b>Workout reminder</b>: in the Fitness tab pick days and a time, then tap <b>Turn on</b>. An alarm rings in the Android app, even when it is closed, with the same tone and volume as the adhan (Settings > Mode). Days that already have a session are skipped. A browser shows no notification."),
       L("<b>Bagikan sesi</b>: ketuk 📤 di riwayat sesi fitness untuk membuat kartu gambar berisi durasi, kalori, volume, dan gerakan terbaik (🏆 menandai rekor baru). Pilih Bagikan atau Simpan gambar. Kartu digambar di perangkatmu.", "<b>Share a session</b>: tap 📤 in the fitness session history to make an image card with duration, calories, volume, and best sets (🏆 marks a new record). Choose Share or Save image. The card is drawn on your device."),
       L("<b>Ilustrasi gerakan</b>: di catatan latihan (Beban atau Tanpa alat), geser deretan gambar untuk memilih gerakan seperti push-up, sit-up, squat, atau plank. Setelah ditambahkan, ketuk <b>📖 Cara melakukan</b> untuk melihat animasi gerakan (ada tombol Jeda dan Pelan; otot yang bekerja menyala oranye) dan tips singkat. Jika HP-mu menyetel kurangi animasi, yang tampil posisi awal dan akhir. Gambar tersimpan di dalam aplikasi, jadi tetap muncul tanpa internet.", "<b>Exercise illustrations</b>: in the workout log (Weights or Bodyweight), scroll the row of pictures to pick moves like push-up, sit-up, squat, or plank. After adding one, tap <b>📖 How to do it</b> to see the movement animated (with Pause and Slow buttons; the working muscles glow orange) and a short tip. If your phone is set to reduce motion, the start and end positions show instead. The pictures are built into the app, so they work offline.")]) +
     "<h3>" + L("8. Kalori dan berat badan", "8. Calories and body weight") + "</h3>" + li([
@@ -21900,7 +22016,7 @@ paint();
     "<h3>" + L("15. Fitness (tanpa GPS)", "15. Fitness (no GPS)") + "</h3>" + li([
       L("Buka tab <b>Fitness</b>, pilih jenis (<b>Beban, Kardio, HIIT, Tanpa alat, Yoga</b>), lalu ketuk <b>MULAI</b>. Atau isi <b>durasi manual</b> (1 menit sampai 12 jam) dan ketuk <b>Simpan sesi</b>.", "Open the <b>Fitness</b> tab, pick a type (<b>Weights, Cardio, HIIT, Bodyweight, Yoga</b>), then tap <b>START</b>. Or enter a <b>manual duration</b> (1 minute to 12 hours) and tap <b>Save session</b>."),
       L("Untuk <b>Beban</b> dan <b>Tanpa alat</b>, tambah gerakan lalu catat tiap set (repetisi × beban). <b>Volume</b> dan <b>🏆 PR</b> dihitung otomatis. <b>Ulangi sesi terakhir</b> menyalin daftar gerakan sesi sebelumnya. Pilih <b>rutinitas terpandu</b> (7 Menit Tanpa Alat, HIIT 10 Menit, Perut 6 Menit, Peregangan 5 Menit) untuk diikuti langkah demi langkah dengan timer kerja dan istirahat, suara, dan getar. Tutorial suara tiap gerakan dibacakan sekali saat gerakan itu pertama kali muncul (Bahasa Indonesia, bisa dimatikan). Di catatan beban ada <b>templat</b> (Dada & Trisep, Kaki, dll) dan kamu bisa <b>💾 menyimpan rutinitas sendiri</b> (maksimal 10). Salah catat? Ketuk <b>✎</b> di riwayat untuk mengubah jenis, durasi, gerakan, atau set.", "For <b>Weights</b> and <b>Bodyweight</b>, add exercises and log each set (reps × weight). <b>Volume</b> and <b>🏆 PR</b> are calculated automatically. <b>Repeat last session</b> copies the exercise list from your previous session. Pick a <b>guided routine</b> (7-Minute No Equipment, 10-Minute HIIT, 6-Minute Abs, 5-Minute Stretch) to follow step by step with work and rest timers, sound, and vibration. A voice tutorial for each exercise plays once when it first appears (Indonesian only, can be turned off). The weight log has <b>templates</b> (Chest & Triceps, Legs, etc.) and you can <b>💾 save your own routines</b> (up to 10). Logged something wrong? Tap <b>✎</b> in the history to change the type, duration, exercises, or sets."),
-      L("<b>Istirahat otomatis</b> (60, 90, atau 120 detik) mulai setelah tiap set dan memberi tahu saat selesai.", "<b>Auto rest</b> (60, 90, or 120 seconds) starts after each set and alerts you when it ends."),
+      L("<b>Istirahat otomatis</b> (60, 90, atau 120 detik) mulai setelah tiap set dan memberi tahu saat selesai. Di Android alarmnya tetap berbunyi saat aplikasi di latar belakang atau layar terkunci, dengan nada dan volume yang sama seperti adzan.", "<b>Auto rest</b> (60, 90, or 120 seconds) starts after each set and alerts you when it ends. On Android the alarm still rings when the app is in the background or the screen is locked, with the same tone and volume as the adhan."),
       L("Kalori = MET × berat badan × jam (isi berat badan di kotak yang muncul di atas tab Fitness; sebelum diisi dipakai 60 kg) (Beban 5, Kardio 7, HIIT 8, Tanpa alat 5, Yoga 2,5). Ini <b>perkiraan kasar</b>.", "Calories = MET × body weight × hours (set your weight in the box at the top of the Fitness tab; until then 60 kg is used) (Weights 5, Cardio 7, HIIT 8, Bodyweight 5, Yoga 2.5). This is a <b>rough estimate</b>."),
       L("Bila menu ditutup saat sesi berjalan, sesi dipulihkan dalam <b>keadaan jeda</b> (maksimal 24 jam) dan waktu saat menu tertutup tidak dihitung.", "If the menu closes during a session, it is restored <b>paused</b> (up to 24 hours) and time while closed is not counted."),
       L("Data fitness hanya di perangkatmu (maksimal 300 sesi) dan belum ikut Tantangan, Feed, atau peringkat teman.", "Fitness data stays on your device (up to 300 sessions) and is not part of Challenges, Feed, or friends ranking.")]) +
@@ -21925,8 +22041,8 @@ paint();
       pick("15").replace(/^<h3>15\./, "<h3>1.") + an.replace(/^<h3>7b\./, "<h3>2.") +
       "<h3>" + L("3. Efek suara", "3. Sound effects") + "</h3>" + li([
         L("Nada indikator berbunyi saat <b>mulai</b>, <b>jeda/lanjut</b>, <b>set tercatat</b>, <b>🏆 rekor beban baru</b>, 3 detik terakhir <b>istirahat</b>, <b>istirahat selesai</b>, dan <b>sesi selesai</b>. Pada rutinitas terpandu ada nada beda untuk kerja dan istirahat.", "Indicator tones play on <b>start</b>, <b>pause/resume</b>, <b>set logged</b>, <b>🏆 new weight record</b>, the last 3 seconds of <b>rest</b>, <b>rest over</b>, and <b>session finished</b>. Guided routines use different tones for work and rest."),
-        L("Atur volume di bawah timer: <b>Mati, Pelan, Sedang, Keras</b>. Getar tetap aktif walau suara Mati. Nada dibuat di perangkat, tanpa unduhan.", "Set the volume under the timer: <b>Off, Soft, Medium, Loud</b>. Vibration stays on even when sound is Off. Tones are generated on your device, no download."),
-        L("Agar nada pasti terdengar, biarkan layar menyala dan menu terbuka. Bila layar terkunci, sistem Android bisa menunda nada, tetapi waktu istirahat tetap benar.", "To be sure you hear the tones, keep the screen on and the menu open. If the screen is locked, Android may delay the tones, but the rest time stays correct.")]) +
+        L("Volume nada dan suara pelatih mengikuti <b>Volume utama</b> di Pengaturan, sama seperti suara lain di aplikasi. Nada dibuat di perangkat, tanpa unduhan.", "Tone and coach-voice volume follow the <b>Master volume</b> in Settings, like every other sound in the app. Tones are generated on your device, no download."),
+        L("Agar nada pasti terdengar, biarkan layar menyala dan menu terbuka. Bila layar terkunci, nada indikator bisa tertunda, tetapi alarm istirahat tetap berbunyi lewat alarm sistem di Android.", "To be sure you hear the tones, keep the screen on and the menu open. If the screen is locked, the indicator tones may be delayed, but the rest alarm still rings through the Android system alarm.")]) +
       "<h3>" + L("4. Berat badan", "4. Body weight") + "</h3>" + li([
         L("Isi berat badan (30 sampai 250 kg) lewat kotak di atas tab Fitness. Sebelum diisi, kalori dihitung dengan 60 kg.", "Set your body weight (30 to 250 kg) in the box at the top of the Fitness tab. Until then, calories use 60 kg."),
         L("<b>Riwayat berat badan</b> dan <b>Pengingat timbang mingguan</b> ada di bagian bawah tab <b>Analisis</b>. Satu catatan per hari, dan berat terbaru dipakai untuk kalori sesi berikutnya.", "<b>Body weight history</b> and the <b>weekly weigh-in reminder</b> are at the bottom of the <b>Analysis</b> tab. One log per day, and the latest weight is used for the next session's calories.")]);
@@ -23979,7 +24095,7 @@ body.inroom .app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     paintBadge(); cNote("", 0);
   }
 
-  /* ===== MUSIK LATAR Tebak Inisial (WebAudio, tanpa file audio): lobby/menu = santai, in game = tegang & cepat. Ikut Mode suara (ti_fx) dan tombol 🎵 (ti_mus) ===== */
+  /* ===== MUSIK LATAR Tebak Inisial (WebAudio, tanpa file audio): lobby/menu = santai, in game = tegang & cepat. Ikut Mode suara (ti_fx) dan Musik (ti_mus) dari Pengaturan > Mode; tidak ada tombol di dalam menu ===== */
   var MU = {cur:null, dst:null, tr:null, step:0, next:0, hot:false, ok:false, nb:null, nbr:null};
   function musOn(){ return ls("ti_mus", "true") !== "false"; }
   function NF(m){ return 440 * Math.pow(2, (m - 69) / 12); }
@@ -24033,10 +24149,6 @@ body.inroom .app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   ["pointerdown", "touchstart", "keydown"].forEach(function(e){ document.addEventListener(e, function(){ MU.ok = true; }, {passive:true}); });
   document.addEventListener("pagehide", function(){ try{ musicSet(null); }catch(e){} });
   setInterval(function(){ try{ musicSync(); musicTick(); }catch(e){} }, 90);
-  (function(){ var b = document.createElement("button"); b.id = "mTg"; b.type = "button";
-    b.style.cssText = "position:fixed;left:8px;top:8px;z-index:30;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font-size:16px;line-height:1;cursor:pointer;touch-action:manipulation";
-    function pt(){ b.textContent = musOn() ? "🎵" : "🔇"; b.setAttribute("aria-label", musOn() ? "Matikan musik" : "Nyalakan musik"); }
-    b.onclick = function(){ sv("ti_mus", musOn() ? "false" : "true"); pt(); musicSync(); }; pt(); document.body.appendChild(b); })();
 
   readSettings(); paint();
 
@@ -25454,7 +25566,6 @@ input{background:rgba(0,0,0,.25);border-radius:10px}
 <h3>7. Tips pemula</h3>
 <ul><li>Latihan dulu lewat <b>VS COM (offline)</b> di menu awal, tanpa internet dan tanpa login.</li><li>Cari pola 4 atau 5 permen untuk membuat batu spesial, lalu pakai di saat yang tepat.</li><li>Pecahkan permen di bagian bawah papan supaya permen dari atas jatuh dan bisa memicu combo.</li><li>Di Serang Balik, jangan biarkan batu menumpuk. Pecahkan permen di sebelah batu untuk menghancurkannya.</li><li>Kalau tidak ada langkah tersisa, papan diacak otomatis.</li></ul>
 </div><div class="rlf"><button class="go" id="rlOk" type="button">Mengerti</button><button id="rlTut" type="button" style="margin-top:8px">🎓 Ulangi tutorial</button></div></div></div>
-<button id="mTg" type="button" style="position:fixed;left:8px;top:8px;z-index:30;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--text);font-size:16px;line-height:1;cursor:pointer;touch-action:manipulation" aria-label="Musik"></button>
 <script>
 (function(){
 var CO=["#e0453a","#c9a227","#8a5cc7","#3fae82","#3b7bd1"],EM=["🍓","🍋","🍇","🍏","🫐"],ROCK=99,MAXR=20,MODES={race:"🏁 Balap 100%",score:"⏱️ Skor Waktu",duel:"⚔️ Serang Balik"};
@@ -25491,7 +25602,7 @@ function sfxPop(lv,tr,nb){var f=PEN[Math.min(lv-1,PEN.length-1)];tn(f,.12,"trian
   var d=0;Object.keys(ty).forEach(function(t){setTimeout(function(){sfx("sp"+t)},d);d+=90});
   if(nb)setTimeout(function(){sfx("born")},120)}
 document.addEventListener("pointerdown",function(){actx()},{passive:true});
-/* ===== MUSIK LATAR (WebAudio, tanpa file audio): lobby/menu = tenang, in game = bersemangat. Ikut Mode suara (dp_fx) dan tombol 🎵 (dp_mus) ===== */
+/* ===== MUSIK LATAR (WebAudio, tanpa file audio): lobby/menu = tenang, in game = bersemangat. Ikut Mode suara (dp_fx) dan Musik (dp_mus) dari Pengaturan > Mode; tidak ada tombol di dalam menu ===== */
 var MU={cur:null,dst:null,tr:null,step:0,next:0,hot:false,ok:false,nb:null,nbr:null};
 function musOn(){return ls("dp_mus","true")!=="false"}
 function NF(m){return 440*Math.pow(2,(m-69)/12)}
@@ -25544,8 +25655,6 @@ function musicTick(){var a=AC,T=MU.tr;if(!a||!T||!MU.dst||a.state!=="running")re
 ["pointerdown","touchstart","keydown"].forEach(function(e){document.addEventListener(e,function(){MU.ok=true},{passive:true})});
 document.addEventListener("pagehide",function(){try{musicSet(null)}catch(e){}});
 setInterval(function(){try{musicSync();musicTick()}catch(e){}},90);
-(function(){var b=$("mTg");if(!b)return;function pt(){b.textContent=musOn()?"🎵":"🔇";b.setAttribute("aria-label",musOn()?"Matikan musik":"Nyalakan musik")}
-  b.onclick=function(){try{localStorage.setItem("dp_mus",musOn()?"false":"true")}catch(e){}pt();musicSync()};pt()})();
 /* ===== Tombol Aturan Permainan (lobi) ===== */
 (function(){var m=$("rlM"),b=$("bRl"),bd=$("rlB");if(!m||!b)return;
   function op(){m.hidden=false;bd.scrollTop=0;b.setAttribute("aria-expanded","true")}
@@ -32280,14 +32389,14 @@ var STEPS = [
           d:L("Tombol <b>Masuk akun</b> (Google) membuka fitur Teman, undangan, turnamen dan ruang online, serta menyinkronkan data ke akunmu. Akun itu opsional: tanpa masuk, semua menu offline tetap bisa dipakai dan datamu tersimpan di HP ini.",
               "The <b>Sign in</b> button (Google) unlocks Friends, invitations, online tournaments and rooms, and syncs your data to your account. An account is optional: without it, all offline menus still work and your data stays on this phone.") } },
   { st:"s:sound", q:"#sbSound", t:L("Mode: suara", "Mode: sound"),
-    d:L("Ini sub-menu <b>Mode</b>. Tombol <b>‹</b> di pojok kiri atas panel membawamu kembali ke daftar. <b>Mode: aktif/diam</b> menyalakan atau mematikan efek suara di semua menu. Ketuk untuk berganti; perubahan langsung tersimpan, tidak ada tombol simpan.",
-        "This is the <b>Mode</b> sub-menu. The <b>‹</b> button at the top left of the panel takes you back to the list. <b>Mode: active/silent</b> turns sound effects on or off in every menu. Tap to switch; changes save instantly, there's no save button.") },
+    d:L("Ini sub-menu <b>Mode</b>. Tombol <b>‹</b> di pojok kiri atas panel membawamu kembali ke daftar. <b>Mode: aktif/diam</b> menyalakan atau mematikan efek suara dan musik di semua menu, dan <b>Volume utama</b> di bawahnya mengatur keras-pelannya. Menu tidak punya tombol suara, musik, atau volume sendiri: semuanya diatur di sini. Ketuk untuk berganti; perubahan langsung tersimpan, tidak ada tombol simpan.",
+        "This is the <b>Mode</b> sub-menu. The <b>‹</b> button at the top left of the panel takes you back to the list. <b>Mode: active/silent</b> turns sound effects and music on or off in every menu, and the <b>Master volume</b> below it sets how loud everything is. Menus have no sound, music, or volume buttons of their own: it is all controlled here. Tap to switch; changes save instantly, there's no save button.") },
   { st:"s:sound", q:"#sbVibe", t:L("Getar", "Vibration"),
     d:L("Menghidupkan getar HP di menu yang memakainya. Saat aktif, pilih kekuatannya: <b>Ringan</b>, <b>Sedang</b>, atau <b>Kuat</b>.",
         "Turns on phone vibration in menus that use it. When on, pick its strength: <b>Light</b>, <b>Medium</b>, or <b>Strong</b>.") },
   { st:"s:sound", q:"#sbAlarm", t:L("Alarm Timer", "Timer alarm"),
-    d:L("Mengatur alarm menu Timer. Saat aktif, pilih nada (<b>Sirene dua nada, Bip-bip-bip, Lonceng, Nada naik, Darurat</b>) dan volumenya. Mengetuk sebuah nada memutar contohnya.",
-        "Controls the Timer menu alarm. When on, pick a tone (<b>Two-tone siren, Triple beep, Bell, Rising notes, Emergency sweep</b>) and its volume. Tapping a tone plays a preview.") },
+    d:L("Mengatur alarm menu Timer. Saat aktif, pilih nada (<b>Sirene dua nada, Bip-bip-bip, Lonceng, Nada naik, Darurat</b>). Keras-pelannya ikut <b>Volume utama</b>. Mengetuk sebuah nada memutar contohnya. Di bawahnya ada <b>Tes adzan</b> untuk menguji seberapa keras adzan saat kamu mengatur Volume utama.",
+        "Controls the Timer menu alarm. When on, pick a tone (<b>Two-tone siren, Triple beep, Bell, Rising notes, Emergency sweep</b>). Its loudness follows the <b>Master volume</b>. Tapping a tone plays a preview. Below it, <b>Test adhan</b> lets you check how loud the adhan is while you adjust the Master volume.") },
   { st:"s:sound", q:"#sbMsgMute", t:L("Senyapkan notifikasi pesan", "Mute message notifications"),
     d:L("Mematikan notifikasi pesan dari semua teman saat aplikasi di latar belakang atau HP terkunci. Pesan tetap masuk. Perlu internet untuk mengubahnya. Mau senyapkan satu teman saja? Ketuk nama temannya di panel Teman.",
         "Turns off notifications for messages from all friends while the app is in the background or the phone is locked. Messages still arrive. Internet is needed to change this. Want to mute just one friend? Tap their name in the Friends panel.") },
