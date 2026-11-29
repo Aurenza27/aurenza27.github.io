@@ -19199,14 +19199,15 @@ function renderAnalysisFit(all){
   const names = fitNames(asc);
   if(names.length){
     const pp = el("div", "panel"); pp.style.marginTop = "14px";
+    pp.dataset.fold = L("Progres per gerakan", "Progress per exercise"); pp.dataset.ic = "📈";
     if(!names.some(n => fitKey(n) === fitKey(anFx))) anFx = names[0];
     const sel = el("select"); names.forEach(n => { const o = el("option", "", n); o.value = n; sel.append(o); }); sel.value = names.filter(n => fitKey(n) === fitKey(anFx))[0];
     sel.onchange = () => { anFx = sel.value; renderAnalysis(); };
     const fl = el("label", "field"); fl.append(el("span", "", L("Progres per gerakan", "Progress per exercise")), sel); pp.append(fl);
     const k = fitKey(anFx), ser = [];
-    asc.forEach(x => { const sets = []; (x.ex || []).forEach(e => { if(fitKey(e.n) === k) e.s.forEach(st => sets.push(st)); }); if(sets.length) ser.push({id:x.id, ts:x.ts, sets:sets}); });
+    asc.forEach(x => { const sets = []; (x.ex || []).forEach(e => { if(fitKey(e.n) === k) fitSets(e.n, e.s).forEach(st => sets.push(st)); }); if(sets.length) ser.push({id:x.id, ts:x.ts, sets:sets}); });
     const hasKg = ser.some(z => z.sets.some(st => st[1] > 0));
-    const MT = hasKg ? [["w", L("Beban terbaik", "Best weight"), "kg"], ["r", "Est. 1RM", "kg"], ["v", "Volume", "kg"]] : [["p", L("Repetisi terbaik", "Best reps"), "×"], ["t", L("Total repetisi", "Total reps"), "×"]];
+    const MT = isHold(anFx) ? [["p", L("Durasi terlama", "Longest hold"), L("dtk", "s")], ["t", L("Total durasi", "Total time"), L("dtk", "s")]].concat(hasKg ? [["w", L("Beban terbaik", "Best weight"), "kg"]] : []) : hasKg ? [["w", L("Beban terbaik", "Best weight"), "kg"], ["r", "Est. 1RM", "kg"], ["v", "Volume", "kg"]] : [["p", L("Repetisi terbaik", "Best reps"), "×"], ["t", L("Total repetisi", "Total reps"), "×"]];
     if(!MT.some(m => m[0] === anFm)) anFm = MT[0][0];
     const mc = el("div", "chips"); mc.style.marginTop = "4px";
     MT.forEach(m => { const b = el("button", "chip" + (anFm === m[0] ? " on" : ""), m[1]); b.type = "button"; b.onclick = () => { anFm = m[0]; renderAnalysis(); }; mc.append(b); });
@@ -19225,7 +19226,7 @@ function renderAnalysisFit(all){
     const rp = el("div", "panel"); rp.style.marginTop = "14px"; rp.append(el("span", "label", L("Rekor per gerakan", "Records per exercise")));
     names.map(n => { const kk = fitKey(n), c = asc.filter(x => (x.ex || []).some(e => fitKey(e.n) === kk)).length; return {n:n, c:c}; }).sort((a, b) => b.c - a.c).slice(0, 8).forEach(r => {
       const pr = fitPR(r.n, asc); if(!pr) return;
-      const b = el("button", "rec"), q = el("b", "", (pr[1] > 0 ? fitKg(pr[1]) + " kg × " + pr[0] : pr[0] + "×"));
+      const b = el("button", "rec"), q = el("b", "", pr[2] ? holdTxt(pr) : (pr[1] > 0 ? fitKg(pr[1]) + " kg × " + pr[0] : pr[0] + "×"));
       q.append(el("small", "", r.c + " " + L("sesi", "sessions"))); b.type = "button"; b.append(el("span", "", r.n), q);
       b.onclick = () => { anFx = r.n; renderAnalysis(); window.scrollTo(0, 0); }; rp.append(b);
     });
@@ -19333,6 +19334,7 @@ function renderAnalysis(){
     }
   } else renderAnalysisGps();
   $("vAn").append(wlogPanel(renderAnalysis));
+  if(FITM) fitAnFold($("vAn"));
 }
 function settingsPanel(){
   const p = el("div", "panel"); p.style.marginTop = "14px"; p.append(el("span", "label", L("Pengaturan", "Settings")));
@@ -20578,21 +20580,408 @@ const LT = [
   {n:["Punggung & Bisep", "Back & Biceps"], ex:["Lat pulldown", "Barbell row", "Pull-up", "Biceps curl"]},
   {n:["Kaki", "Legs"], ex:["Squat", "Leg press", "Lunges", "Deadlift"]},
   {n:["Full body", "Full body"], ex:["Squat", "Bench press", "Barbell row", "Overhead press", "Deadlift"]}];
+/* ===== PROGRAM 30 HARI (misi): Latihan Rumahan memakai rutinitas terpandu, Latihan Fitness memakai catatan gerakan.
+   Progres di ol_fitp = {tr:"h"|"g", h:{hari:waktu}, g:{hari:waktu}}; tautan sesi beban yang sedang berjalan di ol_fitpd = {d, ts}.
+   Hari 7, 14, 21, 28 = pemulihan (peregangan). Intensitas naik tiap hari: rumahan = detik kerja naik, istirahat turun, gerakan bertambah dan makin berat; fitness = set, repetisi, jumlah gerakan naik, beban naik lewat saran sesi sebelumnya. ===== */
+const P30_REST = d => d % 7 === 0;
+const P30_TIER = d => d <= 10 ? 0 : d <= 20 ? 1 : 2;
+const P30_TN = [["Fondasi", "Foundation"], ["Penguatan", "Strength"], ["Puncak", "Peak"]];
+const P30_H = [["jj","sq","cr","wi","lg","tr","lu","hk","pl","pu"], ["pu","lu","bc","mc","sq","pl","hk","tr","lg","jj"], ["bk","js","mc","pu","bc","lu","hk","pl","lg","tr"]];
+const P30_G = [
+  {n:["Dada & Trisep", "Chest & Triceps"], ex:[["Bench press","barbel","barbell"], ["Overhead press","dumbbell","dumbbell"], ["Dips","berat badan","bodyweight"], ["Triceps pushdown","mesin kabel","cable machine"], ["Push-up","berat badan","bodyweight"], ["Plank","berat badan","bodyweight"]]},
+  {n:["Punggung & Bisep", "Back & Biceps"], ex:[["Barbell row","barbel","barbell"], ["Lat pulldown","mesin kabel","cable machine"], ["Biceps curl","dumbbell","dumbbell"], ["Pull-up","berat badan","bodyweight"], ["Deadlift","barbel","barbell"], ["Plank","berat badan","bodyweight"]]},
+  {n:["Kaki & Core", "Legs & Core"], ex:[["Squat","barbel","barbell"], ["Lunges","dumbbell","dumbbell"], ["Leg press","mesin","machine"], ["Glute bridge","barbel atau dumbbell","barbell or dumbbell"], ["Sit-up","berat badan","bodyweight"], ["Plank","berat badan","bodyweight"]]},
+  {n:["Seluruh tubuh", "Full body"], ex:[["Squat","barbel","barbell"], ["Bench press","barbel","barbell"], ["Barbell row","barbel","barbell"], ["Overhead press","dumbbell","dumbbell"], ["Deadlift","barbel","barbell"], ["Plank","berat badan","bodyweight"]]}];
+/* Latihan Rumahan hari d: pemanasan, N gerakan, pendinginan; detik kerja = 20 + hari, istirahat turun dari 44 ke 10 detik */
+function p30Home(d){
+  const k = "p30h" + d; if(RN[k]) return RN[k];
+  const rest = P30_REST(d); let ex;
+  if(rest) ex = ["sr", "nk", "cs", "qd", "hs", "cc", "cp", "hs"];
+  else { const pl = P30_H[P30_TIER(d)], n = 4 + Math.floor((d - 1) / 2); ex = ["sr"]; for(let i = 0; i < n; i++) ex.push(pl[(i + d) % pl.length]); ex.push(d <= 15 ? "hs" : "cp"); }
+  const r = {k:k, t:rest ? "y" : "b", ic:rest ? "🧘" : "📅", id:"Hari " + d + " · " + (rest ? "Pemulihan" : "Latihan Rumahan"), en:"Day " + d + " · " + (rest ? "Recovery" : "Home Workout"), w:rest ? 30 : 20 + d, r:rest ? 5 : Math.max(10, 45 - Math.floor(d * 1.2)), ex:ex, p30:d, tr:"h"};
+  RN[k] = r; return r;
+}
+function p30RestG(d){ const k = "p30g" + d; if(RN[k]) return RN[k]; const r = Object.assign({}, p30Home(d), {k:k, tr:"g"}); RN[k] = r; return r; }
+for(let d = 1; d <= 30; d++){ p30Home(d); if(P30_REST(d)) p30RestG(d); }
+/* Latihan Fitness hari d: set 3 lalu 4 (hari 16+), repetisi 8 naik ke 12, gerakan 4 lalu 5 (hari 11+) dan 6 (hari 21+), istirahat 90 lalu 60 detik (hari 21+) */
+function p30Gym(d){
+  if(P30_REST(d)) return {rest:1};
+  const ty = P30_G[(d - Math.floor(d / 7) - 1) % 4], ne = 4 + Math.floor((d - 1) / 10), sets = 3 + Math.floor((d - 1) / 15), reps = Math.min(12, 8 + Math.floor((d - 1) / 4));
+  return {rest:0, n:ty.n, sets:sets, reps:reps, rs:d <= 20 ? 90 : 60, ex:ty.ex.slice(0, ne).map(x => { const h = isHold(x[0]) ? 1 : 0; return {n:x[0], tg:{s:sets, r:h ? 20 + d : reps, h:h, a:x[1], b:x[2]}}; })};
+}
+function p30Get(){ const c = load("fitp", null), o = c && typeof c === "object" && !Array.isArray(c) ? c : {}, f = x => x && typeof x === "object" && !Array.isArray(x) ? x : {}; return {tr:o.tr === "g" ? "g" : "h", h:f(o.h), g:f(o.g)}; }
+function p30Next(tr, p){ const dn = (p || p30Get())[tr]; for(let d = 1; d <= 30; d++) if(!dn[d]) return d; return 31; }
+function p30Mark(tr, d, ts){ const p = p30Get(); if(!(d >= 1 && d <= 30) || p[tr][d]) return false; p[tr][d] = ts || Date.now(); return save("fitp", p); }
+const p30Msg = d => "🎉 " + L("Hari ", "Day ") + d + L(" selesai! ", " done! ");
+/* sesi terpandu (rumahan): tandai hari selesai bila minimal 80% gerakan tuntas */
+function p30Gd(rec){ try{ const r = gd && gd.r; if(!r || !r.p30 || !(rec.gn >= Math.ceil(r.ex.length * 0.8))) return ""; return p30Mark(r.tr, r.p30, rec.ts) ? p30Msg(r.p30) : ""; }catch(e){ return ""; } }
+/* sesi beban (fitness): hari program tercatat bila minimal 60% gerakan hari itu punya set */
+function p30Link(t, ex){
+  try{ const l = load("fitpd", null); if(!l || t !== "w" || !(l.d >= 1 && l.d <= 30)) return 0;
+    const pl = p30Gym(l.d); if(pl.rest) return 0;
+    const nm = {}; pl.ex.forEach(x => { nm[fitKey(x.n)] = 1; });
+    return ex.filter(e => nm[fitKey(e.n)]).length >= Math.ceil(pl.ex.length * 0.6) ? l.d : 0;
+  }catch(e){ return 0; }
+}
+function p30Fin(r){ let m = ""; try{ if(r.pd && p30Mark("g", r.pd, r.ts)) m = p30Msg(r.pd); drop("fitpd"); }catch(e){} return m; }
+function p30StartG(d){
+  const pl = p30Gym(d); if(pl.rest){ gdStart(p30RestG(d)); return; }
+  if(fitEx.some(e => e.s.length) && !confirm(L("Catatan gerakan yang sedang dibuat akan diganti. Lanjutkan?", "The exercise log in progress will be replaced. Continue?"))) return;
+  fitT = "w"; fitEx = pl.ex.map(x => ({n:x.n, s:[], tg:x.tg})); fitDraft(); fitRest = pl.rs; fitRestEnd = 0;
+  save("fitpd", {d:d, ts:Date.now()});
+  fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; fitSecO.log = 1; save("fitsec", fitSecO); sfx("start", 60); renderFit();
+}
+let p30Sel = 0;
+/* ===== TANTANGAN HARI INI: rekomendasi kelompok otot harian + program 3 level.
+   Rotasi dihitung dari tanggal perangkat saja (tanpa server, tanpa simpanan), jadi hasilnya tetap sepanjang hari dan berganti saat hari berikutnya.
+   Satu pekan (Senin-Minggu) = keenam kelompok otot masing-masing sekali, lalu Minggu pemulihan. Urutan Senin-Sabtu diacak tiap pekan dengan aturan:
+   (1) otot yang saling membantu tidak dijadwalkan berurutan, (2) jeda antar jadwal otot yang sama 5 sampai 10 hari, (3) urutan tidak sama dengan pekan lalu.
+   Level terakhir yang dipilih disimpan di ol_fitch. ===== */
+const TH_G = {
+  kaki:{ic:"🦵", n:["Kaki", "Legs"]}, dada:{ic:"🏋️", n:["Dada", "Chest"]}, lengan:{ic:"💪", n:["Lengan", "Arms"]},
+  punggung:{ic:"🚣", n:["Punggung", "Back"]}, perut:{ic:"🎯", n:["Perut", "Abs"]}, bahu:{ic:"🤸", n:["Bahu", "Shoulders"]},
+  pulih:{ic:"🧘", n:["Pemulihan & peregangan", "Recovery & stretching"]}};
+const TH_ORD = ["kaki", "dada", "lengan", "punggung", "perut", "bahu"];
+/* pasangan yang tidak boleh bersebelahan: bahu depan dan trisep ikut bekerja saat melatih dada; bisep ikut bekerja saat melatih punggung; deadlift membebani punggung dan kaki */
+const TH_CLASH = ["dada|bahu", "dada|lengan", "punggung|lengan", "punggung|kaki"];
+const thClash = (a, b) => TH_CLASH.indexOf(a + "|" + b) >= 0 || TH_CLASH.indexOf(b + "|" + a) >= 0;
+const TH_PERM = (() => { const out = []; const go = (p, rest) => { if(!rest.length){ out.push(p); return; } rest.forEach(g => { if(!p.length || !thClash(p[p.length - 1], g)) go(p.concat(g), rest.filter(x => x !== g)); }); }; go([], TH_ORD); return out; })();
+/* angka acak semu 0..1 yang selalu sama untuk nomor pekan yang sama */
+function thRand(n){ let t = (n + 1) * 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+const thWeeks = [];
+function thWeek(w){
+  while(thWeeks.length <= w){
+    const i = thWeeks.length, prev = thWeeks[i - 1];
+    /* posisi baru - posisi lama antara -2 dan +3, jadi jedanya 7 + selisih = 5 sampai 10 hari */
+    const ok = !prev ? TH_PERM : TH_PERM.filter(p => p.join() !== prev.join() && p.every((g, j) => { const d = j - prev.indexOf(g); return d >= -2 && d <= 3; }));
+    thWeeks.push(ok[Math.floor(thRand(i) * ok.length)]);
+  }
+  return thWeeks[w];
+}
+/* hari ke-n sejak Senin 1 Januari 2024 (tanggal lokal perangkat) */
+function thToday(date){
+  const n = Math.max(0, fremDay(date || new Date()) - fremDay(new Date(2024, 0, 1))), w = Math.floor(n / 7), d = n % 7;
+  return {n:n, w:w, d:d, g:d === 6 ? "pulih" : thWeek(w)[d]};
+}
+const TH_LV = [
+  {ic:"🟢", n:["Pemula", "Beginner"], sub:"Beginner", count:4, sets:2, rest:60, d:["Gerakan dasar, intensitas ringan", "Basic moves, light intensity"],
+    tip:["Pakai beban ringan atau tanpa beban dan utamakan bentuk gerakan. Berhenti saat masih sanggup 3–4 repetisi lagi.", "Use light or no weight and focus on form. Stop while you could still do 3–4 more reps."]},
+  {ic:"🟡", n:["Standar", "Intermediate"], sub:"Intermediate", count:5, sets:3, rest:90, d:["Kesulitan menengah, intensitas sedang", "Medium difficulty, moderate intensity"],
+    tip:["Pilih beban yang membuat 2–3 repetisi terakhir terasa menantang, dengan bentuk gerakan tetap rapi.", "Pick a weight that makes the last 2–3 reps challenging while your form stays clean."]},
+  {ic:"🔴", n:["Profesional", "Advanced"], sub:"Advanced", count:6, sets:4, rest:120, d:["Gerakan sulit, intensitas menantang", "Hard moves, demanding intensity"],
+    tip:["Gunakan beban berat yang masih terkendali (sisa 1–2 repetisi). Lakukan set pemanasan bertahap dan pakai spotter untuk beban berat.", "Use heavy but controlled weight (1–2 reps left in the tank). Do ramp-up warm-up sets and use a spotter for heavy lifts."]}];
+const TH_EQ = {
+  bw:["berat badan", "bodyweight"], dl:["dumbbell ringan atau botol air", "light dumbbells or water bottles"], db:["dumbbell", "dumbbell"], bb:["barbel", "barbell"],
+  bl:["barbel kosong atau dumbbell ringan", "empty bar or light dumbbells"], bd:["barbel atau dumbbell", "barbell or dumbbell"], mc:["mesin", "machine"], cb:["mesin kabel", "cable machine"],
+  ch:["kursi kokoh", "sturdy chair"], wl:["dinding", "wall"], pb:["bar pull-up", "pull-up bar"], db2:["bar paralel", "parallel bars"]};
+/* Hanya gerakan yang sudah ada di menu Fitness (punya ilustrasi di FXI). [nama, repetisi (atau detik untuk gerakan tahan), alat, 1 = dihitung per sisi].
+   Bila gerakan tersedia lebih banyak dari jumlah levelnya, gerakan pertama selalu dipakai dan yang lain diistirahatkan bergantian tiap pekan. */
+const TH_PL = {
+  kaki:[
+    [["Squat", 10, "bw"], ["Glute bridge", 12, "bw"], ["Lunges", 8, "bw", 1], ["Wall sit", 20, "wl"], ["High knees", 20, "bw", 1]],
+    [["Squat", 12, "db"], ["Lunges", 10, "db", 1], ["Glute bridge", 15, "db"], ["Leg press", 12, "mc"], ["Jump squat", 10, "bw"], ["Wall sit", 45, "wl"]],
+    [["Squat", 8, "bb"], ["Leg press", 12, "mc"], ["Lunges", 12, "db", 1], ["Jump squat", 15, "bw"], ["Glute bridge", 12, "bb"], ["Wall sit", 60, "wl"], ["High knees", 30, "bw", 1]]],
+  dada:[
+    [["Push-up", 5, "bw"], ["Chair dips", 6, "ch"], ["Bench press", 10, "bl"]],
+    [["Push-up", 12, "bw"], ["Bench press", 10, "bd"], ["Chair dips", 10, "ch"], ["Dips", 6, "db2"]],
+    [["Bench press", 8, "bb"], ["Dips", 10, "db2"], ["Push-up", 20, "bw"], ["Chair dips", 20, "ch"], ["Burpee", 12, "bw"]]],
+  lengan:[
+    [["Biceps curl", 10, "dl"], ["Triceps pushdown", 10, "cb"], ["Chair dips", 6, "ch"], ["Push-up", 5, "bw"]],
+    [["Biceps curl", 12, "db"], ["Triceps pushdown", 12, "cb"], ["Chair dips", 12, "ch"], ["Dips", 8, "db2"], ["Push-up", 12, "bw"]],
+    [["Pull-up", 8, "pb"], ["Dips", 12, "db2"], ["Biceps curl", 10, "bb"], ["Triceps pushdown", 15, "cb"], ["Chair dips", 20, "ch"], ["Push-up", 20, "bw"]]],
+  punggung:[
+    [["Lat pulldown", 10, "cb"], ["Barbell row", 10, "bl"], ["Cat-cow", 10, "bw"]],
+    [["Lat pulldown", 12, "cb"], ["Barbell row", 10, "bb"], ["Deadlift", 8, "bb"], ["Pull-up", 5, "pb"]],
+    [["Pull-up", 8, "pb"], ["Barbell row", 8, "bb"], ["Deadlift", 6, "bb"], ["Lat pulldown", 12, "cb"]]],
+  perut:[
+    [["Crunch", 10, "bw"], ["Plank", 20, "bw"], ["Leg raises", 8, "bw"], ["Glute bridge", 12, "bw"], ["Sit-up", 8, "bw"]],
+    [["Crunch", 20, "bw"], ["Plank", 45, "bw"], ["Leg raises", 12, "bw"], ["Bicycle crunch", 12, "bw", 1], ["Sit-up", 15, "bw"], ["Mountain climber", 15, "bw", 1]],
+    [["Leg raises", 20, "bw"], ["Plank", 75, "bw"], ["Bicycle crunch", 20, "bw", 1], ["Sit-up", 25, "bw"], ["Mountain climber", 30, "bw", 1], ["Crunch", 30, "bw"], ["Burpee", 12, "bw"]]],
+  bahu:[
+    [["Overhead press", 10, "dl"], ["Plank", 20, "bw"], ["Jumping jack", 20, "bw"], ["Shoulder rolls", 12, "bw"]],
+    [["Overhead press", 10, "db"], ["Plank", 40, "bw"], ["Mountain climber", 15, "bw", 1], ["Jumping jack", 30, "bw"], ["Chair dips", 10, "ch"]],
+    [["Overhead press", 8, "bb"], ["Mountain climber", 25, "bw", 1], ["Plank", 60, "bw"], ["Burpee", 12, "bw"], ["Chair dips", 20, "ch"], ["Jumping jack", 40, "bw"]]]};
+/* hari pemulihan memakai rutinitas terpandu (timer): kode gerakan dari GX; rounds = banyak putaran */
+const TH_REC = [{w:30, r:10, rounds:1}, {w:40, r:10, rounds:2}, {w:45, r:10, rounds:3}];
+const TH_RC = ["sr", "nk", "cs", "qd", "hs", "cc", "cp"];
+TH_REC.forEach((c, i) => { let ex = []; for(let k = 0; k < c.rounds; k++) ex = ex.concat(TH_RC);
+  c.rt = {k:"thr" + i, t:"y", ic:"🧘", id:"Pemulihan " + ["Pemula", "Standar", "Profesional"][i], en:["Beginner", "Intermediate", "Advanced"][i] + " Recovery", w:c.w, r:c.r, ex:ex}; RN[c.rt.k] = c.rt; });
+const TH_FAST = {"Mountain climber":1.2, "Bicycle crunch":2, "Jump squat":2};   /* detik per repetisi */
+function thPlan(day, lv){
+  const V = TH_LV[lv];
+  if(day.g === "pulih"){
+    const c = TH_REC[lv];
+    return {rec:1, rt:c.rt, rest:c.r, min:grMin(c.rt), ex:TH_RC.map(k => ({n:GFX[k], label:GX[k], sets:c.rounds, reps:c.w, hold:1}))};
+  }
+  const pool = TH_PL[day.g][lv], skip = pool.length > V.count ? 1 + day.w % (pool.length - 1) : -1;
+  const rest = day.g === "perut" ? 60 : V.rest;   /* otot perut pulih lebih cepat antar set */
+  const ex = pool.filter((x, i) => i !== skip).slice(0, V.count).map(x => ({n:x[0], sets:V.sets, reps:x[1], hold:isHold(x[0]) ? 1 : 0, eq:x[2], side:x[3] ? 1 : 0}));
+  /* perkiraan: pemanasan 5 menit + waktu set (±3 detik per repetisi, gerakan cepat lebih singkat) + istirahat antar set dan antar gerakan */
+  const sec = ex.reduce((q, e) => q + e.sets * (e.hold ? e.reps : e.reps * (TH_FAST[e.n] || 3)) * (e.side ? 2 : 1) + (e.sets - 1) * rest, 300 + (ex.length - 1) * rest);
+  return {rec:0, rest:rest, min:Math.round(sec / 60), ex:ex};
+}
+/* selesai hari ini: pemulihan = rutinitasnya tuntas minimal 80%; latihan otot = ada sesi tersimpan dengan minimal 60% gerakan dari salah satu level */
+function thDone(day, all){
+  const key = lbDayKey(Date.now()), td = all.filter(x => lbDayKey(x.ts) === key);
+  return [0, 1, 2].some(lv => { const p = thPlan(day, lv);
+    if(p.rec) return td.some(x => x.rn === p.rt.k && x.gn >= Math.ceil(p.rt.ex.length * 0.8));
+    return td.some(x => x.ex && p.ex.filter(e => x.ex.some(z => fitKey(z.n) === fitKey(e.n))).length >= Math.ceil(p.ex.length * 0.6)); });
+}
+let thUi = null, thKey = 0;   /* thUi: null = halaman Fitness biasa; {lv:null} = pilih level; {lv:0..2} = rangkaian latihan */
+const thTitle = g => g === "pulih" ? L("Pemulihan & peregangan", "Recovery & stretching") : L("Latihan otot " + TH_G[g].n[0].toLowerCase(), TH_G[g].n[1] + " workout");
+const thTop = () => { const f = () => { try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }catch(e){ window.scrollTo(0, 0); } }; f(); requestAnimationFrame(f); };
+function thOpen(lv){ thUi = {lv:lv}; renderFit(); thTop(); }
+function thBack(){
+  if(!thUi) return;
+  if(thUi.lv !== null){ thOpen(null); return; }
+  thUi = null; renderFit();
+  const f = $("fitTh"); if(f) f.scrollIntoView({block:"center"});
+}
+function thItem(ic, title, sub, fn){
+  const it = el("button", "item"), tx = el("div", "tx"); it.type = "button"; it.style.cssText = "cursor:pointer;font:inherit";
+  const b = el("b", "", title), s = el("span", "", sub); b.style.whiteSpace = "normal";
+  tx.append(b, s); const go = el("span", "", "›"); go.style.cssText = "flex:none;font-size:24px;color:var(--gold2)"; go.setAttribute("aria-hidden", "true");
+  it.append(el("div", "ic", ic), tx, go); it.onclick = fn; return it;
+}
+function thFold(){
+  if(!("th" in fitSecO)){ fitSecO.th = 1; save("fitsec", fitSecO); }   /* pertama kali: terbuka supaya terlihat; seterusnya mengikuti pilihanmu */
+  const i = lang === "en" ? 1 : 0, day = thToday(), done = thDone(day, fitList()), next = thToday(new Date(new Date().setDate(new Date().getDate() + 1))), w = el("div");
+  thKey = lbDayKey(Date.now());
+  w.append(el("p", "hint", L("Rekomendasi otot yang dilatih hari ini. Berganti otomatis setiap hari.", "The muscle group to train today. It changes automatically every day.")));
+  const c = thItem(done ? "✅" : TH_G[day.g].ic, thTitle(day.g), done ? L("Selesai hari ini. Kerja bagus!", "Done for today. Nice work!") : L("Ketuk untuk memilih level", "Tap to choose your level"), () => thOpen(null));
+  c.style.marginTop = "10px"; c.style.borderColor = "var(--gold)"; w.append(c);
+  w.append(el("p", "hint", L("Besok: ", "Tomorrow: ") + TH_G[next.g].n[i]));
+  const f = fitFold("th", "🔥", L("Tantangan Hari Ini", "Today's Challenge"), thTitle(day.g) + (done ? L(" · selesai ✓", " · done ✓") : ""), [w]); f.id = "fitTh"; return f;
+}
+/* gambar kecil bergerak: animasi 3D mini bila ada, selain itu gambar garis SVG */
+function thPic(name){
+  const k = fxKey(name), x = FXI[k]; if(!x) return null;
+  const box = el("div"); box.style.cssText = "flex:none;width:96px;height:96px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.03)";
+  if(FXV[k]){ const cv = fxClip(k, {paused:fxReduced(), speed:1, mini:true}); cv.style.cssText = "width:96px;height:96px;object-fit:cover"; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", name); box.append(cv); }
+  else box.append(fxSvg(x, "a", 92, true));
+  return box;
+}
+function thStart(day, lv){
+  const p = thPlan(day, lv);
+  if(p.rec){ thUi = null; gdStart(p.rt); return; }
+  if(fitEx.some(e => e.s.length) && !confirm(L("Catatan gerakan yang sedang dibuat akan diganti. Lanjutkan?", "The exercise log in progress will be replaced. Continue?"))) return;
+  fitT = p.ex.some(e => ["dl", "db", "bb", "bl", "bd", "mc", "cb"].indexOf(e.eq) >= 0) ? "w" : "b";
+  fitEx = p.ex.map(e => ({n:e.n, s:[], tg:{s:e.sets, r:e.reps, h:e.hold, a:TH_EQ[e.eq][0] + (e.side ? " · per sisi" : ""), b:TH_EQ[e.eq][1] + (e.side ? " · per side" : "")}})); fitDraft();
+  drop("fitpd");   /* sesi tantangan tidak boleh menandai Program 30 Hari */
+  fitRest = p.rest; fitRestEnd = 0; fitSum = null; fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; fitSecO.log = 1; save("fitsec", fitSecO);
+  thUi = null; sfx("start", 60); renderFit(); thTop();
+}
+function thPage(v){
+  const en = lang === "en", i = en ? 1 : 0, day = thToday(), lv = thUi.lv, done = thDone(day, fitList());
+  thKey = lbDayKey(Date.now());
+  const mkb = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
+  v.append(mkb("ghost sm", "‹ " + (lv === null ? L("Kembali", "Back") : L("Ganti level", "Change level")), thBack));
+  const hd = el("div", "panel"); hd.style.marginTop = "12px";
+  hd.append(el("span", "label", "🔥 " + L("Tantangan Hari Ini", "Today's Challenge")));
+  const h = el("h3", "", TH_G[day.g].ic + " " + thTitle(day.g)); h.style.margin = "8px 0 0"; hd.append(h);
+  hd.append(el("p", "hint", new Date().toLocaleDateString(locale(), {weekday:"long", day:"numeric", month:"long"}) + (done ? L(" · sudah selesai ✓", " · completed ✓") : "")));
+  v.append(hd);
+  if(lv === null){
+    const p = el("div", "panel"); p.style.marginTop = "12px";
+    const q = el("p", "hint", L("Pilih tingkat kemampuanmu:", "Choose your level:")); q.style.margin = "0 0 10px"; p.append(q);
+    const last = load("fitch", null);
+    TH_LV.forEach((V, k) => {
+      const pl = thPlan(day, k);
+      p.append(thItem(V.ic, V.n[i] + (en ? "" : " (" + V.sub + ")") + (last === k ? L(" · terakhir dipilih", " · last used") : ""),
+        (pl.rec ? L("Peregangan terpandu", "Guided stretching") : V.d[i]) + " · " + pl.ex.length + " " + L("gerakan", "exercises") + " · " + pl.ex[0].sets + " set · ≈" + pl.min + " " + L("mnt", "min"),
+        () => { save("fitch", k); thOpen(k); }));
+    });
+    v.append(p); return;
+  }
+  const V = TH_LV[lv], pl = thPlan(day, lv);
+  const sm = el("div", "panel"); sm.style.marginTop = "12px";
+  sm.append(el("b", "", V.ic + " " + L("Level ", "Level: ") + V.n[i]));
+  const tl = el("div", "tiles"); tl.style.marginTop = "10px";
+  [[L("ESTIMASI", "ESTIMATE"), "≈" + pl.min, L("mnt", "min")], [L("GERAKAN", "EXERCISES"), pl.ex.length, L("jenis", "moves")], [L("ISTIRAHAT", "REST"), pl.rest, L("dtk", "s")]].forEach(r => { const t = el("div", "tile"); t.append(el("small", "", r[0]), el("b", "", String(r[1])), el("em", "", r[2])); tl.append(t); });
+  sm.append(tl, el("p", "hint", pl.rec
+    ? L("Gerak pelan, bernapas teratur, dan jangan memaksa sampai nyeri. Hari ini otot diberi waktu pulih.", "Move slowly, breathe steadily, and never push into pain. Today your muscles recover.")
+    : V.tip[i]));
+  if(!pl.rec) sm.append(el("p", "hint", L("Sebelum mulai: pemanasan 5 menit (jalan di tempat, putar bahu, gerakan pertama tanpa beban). Sudah termasuk dalam estimasi.", "Before you start: warm up for 5 minutes (march in place, shoulder rolls, the first move without weight). Included in the estimate.")));
+  v.append(sm);
+  pl.ex.forEach((e, n) => {
+    const k = fxKey(e.n), X = FXI[k], M = FXM[k] || {}, c = el("div", "panel"); c.style.marginTop = "12px";
+    const name = e.label ? e.label[i] : e.n;
+    const top = el("div"); top.style.cssText = "display:flex;gap:12px;align-items:center";
+    const pic = thPic(e.n); if(pic) top.append(pic);
+    const tx = el("div"); tx.style.cssText = "flex:1;min-width:0";
+    const nm = el("b", "", (n + 1) + ". " + name); nm.style.cssText = "display:block;font-size:16px;overflow-wrap:anywhere";
+    const sr = el("div", "", e.sets + " set × " + e.reps + " " + (e.hold ? L("dtk", "s") : "rep") + (e.side ? L(" per sisi", " per side") : "")); sr.style.cssText = "margin-top:4px;font-weight:700;color:var(--gold2)";
+    const rs = el("p", "hint", "⏱ " + L("Istirahat ", "Rest ") + pl.rest + " " + L("dtk", "s") + (pl.rec ? "" : L(" antar set", " between sets")) + (e.eq ? " · " + TH_EQ[e.eq][i] : "")); rs.style.margin = "4px 0 0";
+    tx.append(nm, sr, rs); top.append(tx); c.append(top);
+    if(X){
+      if(M.m){ const mp = el("p", "hint", "💪 " + M.m[i]); mp.style.fontWeight = "700"; c.append(mp); }
+      c.append(el("p", "hint", X.t[i]));
+      const more = mkb("ghost sm", "📖 " + L("Lihat animasi besar", "Show large animation"), () => { const d = fxHow(e.n, true); if(d){ d.open = true; more.replaceWith(d); } });
+      more.style.marginTop = "10px"; c.append(more);
+    }
+    v.append(c);
+  });
+  const go = mkb("go", "▶  " + (done ? L("ULANGI TANTANGAN", "REPEAT CHALLENGE") : L("MULAI TANTANGAN", "START CHALLENGE")), () => thStart(thToday(), lv)); go.style.marginTop = "14px"; v.append(go);
+  v.append(el("p", "hint", pl.rec
+    ? L("Timer memandu tiap gerakan. Sesi tersimpan otomatis setelah selesai.", "A timer guides every move. The session saves automatically when you finish.")
+    : L("Gerakan dimuat ke catatan latihan dan timer sesi berjalan. Catat tiap set (istirahat otomatis mengikuti level), lalu tekan SELESAI. Hentikan bila terasa nyeri tajam atau pusing.", "The moves are loaded into your workout log and the session timer starts. Log each set (auto rest follows your level), then press FINISH. Stop if you feel sharp pain or dizziness.")));
+}
+/* menu dibiarkan terbuka melewati tengah malam: tampilkan tantangan hari yang baru */
+setInterval(() => { if(thKey && thKey !== lbDayKey(Date.now()) && tab === "fit" && view === "tab" && !gd && fit.st === "idle"){ thKey = lbDayKey(Date.now()); renderFit(); } }, 30000);
+function p30Fold(){
+  if(!("p30" in fitSecO)){ fitSecO.p30 = 1; save("fitsec", fitSecO); }   /* pertama kali: terbuka supaya terlihat; seterusnya mengikuti pilihanmu */
+  const p = p30Get(), tr = p.tr, dn = p[tr], nx = p30Next(tr, p), en = lang === "en";
+  let cnt = 0; for(let d = 1; d <= 30; d++) if(dn[d]) cnt++;
+  const sel = p30Sel >= 1 && p30Sel <= 30 ? p30Sel : Math.min(nx, 30), rest = P30_REST(sel), w = el("div");
+  w.append(el("p", "hint", L("Misi 30 hari: latihan makin berat setiap hari. Pilih kategori lalu ikuti hari demi hari. Hari ke-7, 14, 21, dan 28 adalah hari pemulihan.", "30-day mission: workouts get harder every day. Pick a category and follow it day by day. Days 7, 14, 21, and 28 are recovery days.")));
+  const ch = el("div", "chips"); ch.style.marginTop = "10px";
+  [["h", "🏠 " + L("Latihan Rumahan", "Home workout")], ["g", "🏋️ " + L("Latihan GYM", "GYM workout")]].forEach(o => {
+    const b = el("button", "chip" + (tr === o[0] ? " on" : ""), o[1]); b.type = "button";
+    b.onclick = () => { const q = p30Get(); q.tr = o[0]; save("fitp", q); p30Sel = 0; renderFit(); }; ch.append(b); });
+  w.append(ch, el("p", "hint", tr === "h" ? L("Tanpa alat dan tanpa beban. Dipandu timer, aba-aba suara, dan animasi cara melakukan gerakan.", "No equipment and no weights. Guided by a timer, voice cues, and how-to animations.") : L("Pakai beban: barbel, dumbbell, dan mesin. Catat set demi set, pantau PR, dengan istirahat otomatis.", "With weights: barbell, dumbbell, and machines. Log set by set, track PRs, with auto rest.")));
+  const pb = el("div", "p30bar"), pf = el("i"); pf.style.width = Math.round(cnt / 30 * 100) + "%"; pb.append(pf);
+  w.append(pb, el("p", "hint", cnt >= 30 ? "🎉 " + L("Misi selesai! 30 dari 30 hari.", "Mission complete! 30 of 30 days.") : L("Selesai ", "Done ") + cnt + "/30 · " + L("berikutnya: Hari ", "next: Day ") + nx));
+  const gr = el("div", "p30g");
+  for(let d = 1; d <= 30; d++){
+    const done = !!dn[d], b = el("button", "p30c" + (P30_REST(d) ? " rest" : "") + (done ? " done" : "") + (d === nx ? " cur" : "") + (d === sel ? " sel" : "") + (d > nx ? " lock" : ""), done ? "✓" : P30_REST(d) ? "🧘" : String(d));
+    b.type = "button"; b.setAttribute("aria-label", L("Hari ", "Day ") + d + (P30_REST(d) ? " · " + L("pemulihan", "recovery") : "")); b.onclick = () => { p30Sel = d; renderFit(); }; gr.append(b);
+  }
+  w.append(gr);
+  const dc = el("div", "p30d"), hd = el("div", "p30h"), lvl = Math.round(20 + 80 * (sel - 1) / 29);
+  hd.append(el("b", "", L("Hari ", "Day ") + sel + " · " + (rest ? L("Pemulihan", "Recovery") : P30_TN[P30_TIER(sel)][en ? 1 : 0])), el("small", "", L("Intensitas ", "Intensity ") + (rest ? L("ringan", "light") : lvl + "%")));
+  const ib = el("div", "p30bar"), ifl = el("i"); ifl.style.width = (rest ? 12 : lvl) + "%"; ib.append(ifl); dc.append(hd, ib);
+  const line = (a, b) => { const r = el("div", "p30l"); r.append(el("b", "", a), el("span", "", b)); return r; };
+  if(tr === "h" || rest){
+    const r = tr === "h" ? p30Home(sel) : p30RestG(sel), nm = c => GX[c][en ? 1 : 0];
+    dc.append(el("p", "hint", r.ex.length + " " + L("gerakan", "exercises") + " · " + r.w + " " + L("dtk kerja", "s work") + " / " + r.r + " " + L("dtk istirahat", "s rest") + " · ≈" + grMin(r) + " " + L("mnt", "min")));
+    dc.append(el("p", "hint", r.ex.map(nm).join(" → ")));
+  } else {
+    const pl = p30Gym(sel);
+    dc.append(el("p", "hint", pl.n[en ? 1 : 0] + " · " + pl.ex.length + " " + L("gerakan", "exercises") + " · " + L("istirahat antar set ≈", "rest between sets ≈") + " " + pl.rs + " " + L("dtk", "s")));
+    pl.ex.forEach(x => dc.append(line(x.n, x.tg.s + " set × " + x.tg.r + " " + (x.tg.h ? L("dtk", "s") : "rep") + " · " + L(x.tg.a, x.tg.b))));
+    dc.append(el("p", "hint", L("Pilih beban yang membuat 1–2 repetisi terakhir terasa berat tapi bentuk gerakan tetap rapi. Bila semua set tuntas, naikkan sedikit beban di sesi berikutnya (saran muncul otomatis di catatan). Pemula: mulai ringan dan minta teman menjaga saat beban berat. Dips atau Pull-up terlalu berat? Kurangi repetisinya.", "Pick a weight that makes the last 1–2 reps feel heavy while your form stays clean. When every set is done, add a little weight next session (the suggestion appears in the log automatically). Beginners: start light and use a spotter for heavy lifts. Dips or pull-ups too hard? Cut the reps.")));
+  }
+  const mkb = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
+  const today = Object.keys(dn).some(k => lbDayKey(dn[k]) === lbDayKey(Date.now())), go = () => { tr === "h" ? gdStart(p30Home(sel)) : p30StartG(sel); };
+  dc.append(el("div")); const act = dc.lastChild; act.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px";
+  if(dn[sel]){ act.append(el("p", "hint", "✓ " + L("Selesai ", "Done ") + fmtDate(dn[sel])), mkb("ghost", "🔁 " + L("Ulangi latihan ini", "Repeat this workout"), go)); }
+  else if(sel === nx){
+    if(today){ act.append(el("p", "hint", L("Satu hari program sudah selesai hari ini. Istirahat dulu, lanjut besok. 💪", "One program day is already done today. Rest up and continue tomorrow. 💪"))); }
+    else act.append(mkb("go", "▶  " + L("MULAI HARI ", "START DAY ") + sel, go));
+  } else if(sel > nx && nx <= 30){ act.append(el("p", "hint", L("Selesaikan Hari ", "Finish Day ") + nx + L(" dulu untuk membuka hari ini.", " first to unlock this day.")), mkb("ghost", L("Ke Hari ", "Go to Day ") + nx, () => { p30Sel = 0; renderFit(); })); }
+  w.append(dc);
+  if(cnt > 0){ const rb = mkb("ghost sm", L("Reset progres kategori ini", "Reset this category's progress"), () => { if(confirm(L("Ulangi program dari Hari 1? Riwayat sesi latihan tidak dihapus.", "Restart the program from Day 1? Your session history is not deleted."))){ const q = p30Get(); q[tr] = {}; save("fitp", q); p30Sel = 0; renderFit(); } }); rb.style.marginTop = "12px"; w.append(rb); }
+  const f = fitFold("p30", "🏆", L("Program 30 Hari", "30-Day Program"), cnt >= 30 ? L("Misi selesai ✓", "Mission complete ✓") : L("Hari ", "Day ") + nx + "/30 · " + (tr === "h" ? L("Rumahan", "Home") : L("Fitness", "Gym")), [w]); f.id = "fitP30"; return f;
+}
+/* ===== BAGIAN LIPAT (akordeon) + tampilan Fitness: semua kategori tertutup bawaannya, pilihan buka/tutup diingat ===== */
+let fitSecO = (() => { const o = load("fitsec", {}); return o && typeof o === "object" ? o : {}; })();
+const FIT_CSS = [
+  '.fitm body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}',
+  '.fitm button,.fitm input,.fitm select,.fitm textarea{font-family:inherit}',
+  '.fitm .brand h1{font-size:22px;font-weight:800;letter-spacing:.08em}',
+  '.fitm .sub{font-style:normal;font-size:13.5px}',
+  '.fitm .panel{border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.22)}',
+  '.fitm .label{font-size:12px;letter-spacing:.08em;font-weight:700}',
+  '.fitm .chip{min-height:42px;font-weight:600}',
+  '.fitm .btn{letter-spacing:.04em;font-weight:700}',
+  '.fitm .item .tx b{font-weight:700}',
+  '.fitm details.sec{margin-top:12px;padding:0;overflow:hidden;transition:border-color .2s}',
+  '.fitm details.sec[open]{border-color:rgba(212,169,79,.42)}',
+  '.fitm details.sec>summary{padding:12px 14px;min-height:62px;gap:12px;margin:0!important;-webkit-tap-highlight-color:transparent}',
+  '.fitm details.sec[open]>summary{border-bottom:1px solid var(--line)}',
+  '.fitm details.sec>summary:active{background:rgba(255,255,255,.04)}',
+  '.fitm details.sec>summary:focus-visible{outline:2px solid var(--gold2);outline-offset:-2px}',
+  '.fitm details.sec .si{flex:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:19px;border-radius:12px;background:rgba(212,169,79,.12);border:1px solid rgba(212,169,79,.22)}',
+  '.fitm details.sec .st{min-width:0;flex:1}',
+  '.fitm details.sec .st b{display:block;font-size:15px;font-weight:700;color:var(--text)}',
+  '.fitm details.sec .st small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.fitm details.sec>.sbody{padding:14px}',
+  '.fitm .p30bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}',
+  '.fitm .p30bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}',
+  '.fitm .p30g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}',
+  '.fitm .p30c{min-height:44px;padding:0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+  '.fitm .p30c.rest{border-style:dashed}',
+  '.fitm .p30c.done{background:rgba(212,169,79,.18);border-color:var(--gold);color:var(--gold2)}',
+  '.fitm .p30c.cur{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(240,207,134,.35)}',
+  '.fitm .p30c.lock{opacity:.55}',
+  '.fitm .p30c.sel{outline:2px solid var(--gold2);outline-offset:1px}',
+  '.fitm .p30d{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}',
+  '.fitm .p30h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}',
+  '.fitm .p30h b{font-size:15px}.fitm .p30h small{color:var(--muted);font-size:12.5px}',
+  '.fitm .p30l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}',
+  '.fitm .p30l span{color:var(--muted);text-align:right}',
+  '@media (prefers-reduced-motion:reduce){.fitm *{transition:none!important}}'
+].join("\n");
+if(FITM){ document.documentElement.classList.add("fitm"); const sty = document.createElement("style"); sty.textContent = FIT_CSS; (document.head || document.documentElement).appendChild(sty); }
+function fitFold(id, ic, title, sub, kids){
+  const d = el("details", "panel fold sec"); d.open = !!fitSecO[id] || !!window.__fitTour;   /* selama tur: semua bagian terbuka supaya sorotan tidak hilang */
+  const sm = el("summary"), tx = el("div", "st");
+  tx.append(el("b", "", title), el("small", "", sub || ""));
+  sm.append(el("span", "si", ic), tx); d.append(sm);
+  const bd = el("div", "sbody");
+  kids.forEach(k => { if(k.classList && k.classList.contains("panel")){ k.classList.remove("panel"); k.style.margin = "0"; } bd.append(k); });
+  d.append(bd);
+  sm.addEventListener("click", () => setTimeout(() => { fitSecO[id] = d.open ? 1 : 0; save("fitsec", fitSecO); }, 0));
+  return d;
+}
+function fitWrapRem(p){
+  const sm = p.querySelector("summary"), sb = sm && sm.querySelector("small");
+  return fitFold("rem", "⏰", L("Pengingat latihan", "Workout reminder"), sb ? sb.textContent : "", Array.prototype.filter.call(p.childNodes, n => n !== sm));
+}
+function fitAnFold(v){
+  Array.prototype.slice.call(v.children).forEach(n => {
+    if(!n.classList || !n.classList.contains("panel") || n.tagName === "DETAILS" || !n.querySelector("svg, select, input, button, .line, .tile")) return;
+    let title = n.dataset.fold, ic = n.dataset.ic || "📊";
+    if(!title){
+      const lb = n.firstChild; if(!(lb && lb.classList && lb.classList.contains("label"))) return;
+      title = lb.textContent.trim(); lb.remove();
+      const m = title.match(/^([\u2600-\u27BF\u{1F300}-\u{1FAFF}]\uFE0F?)\s*(.*)$/u); if(m && m[2]){ ic = m[1]; title = m[2]; }
+    }
+    v.replaceChild(fitFold("an:" + title, ic, title, "", Array.prototype.slice.call(n.childNodes)), n);
+  });
+}
 function fitTs(){ const a = load("fitt", []); return Array.isArray(a) ? a.filter(x => x && typeof x.n === "string" && Array.isArray(x.ex)).slice(0, 10) : []; }
 const FTK = Object.keys(FT), fitName = k => FT[k][lang === "en" ? "en" : "id"], fitKey = n => String(n).trim().toLowerCase();
 let fitT = "w", fit = {st:"idle", acc:0, t0:0, ts:0}, fitUpd = null, fitRestEnd = 0, fitOpen = null, fitPg = "", fitEd = null, gd = null, gdUi = {};
+let fitSum = null;   /* ringkasan sesi yang baru disimpan (tampil sekali di atas halaman Fitness) */
 let fitRest = +load("fitr", 90); if([0, 60, 90, 120].indexOf(fitRest) < 0) fitRest = 90;
 let fitEx = (() => { const a = load("fitd", []); return Array.isArray(a) ? a.filter(x => x && typeof x.n === "string" && Array.isArray(x.s)).slice(0, 20) : []; })();
 const fitDraft = () => save("fitd", fitEx);
-const fitVol = ex => (ex || []).reduce((q, e) => q + e.s.reduce((z, s) => z + s[0] * s[1], 0), 0);
+/* Gerakan tahan tidak memakai repetisi: setnya [detik, kg, 1]. Angka ke-3 menandai detik, jadi catatan lama (repetisi) tetap terbaca apa adanya.
+   Nilai 1 = boleh isi beban, 0 = tanpa beban (peregangan). */
+const HOLD = {plank:1, wallsit:1, neckstretch:0, cheststretch:0, quadstretch:0, hamstringstretch:0, childspose:0, pereganganleher:0, peregangandada:0, pereganganpahadepan:0, pereganganpahabelakang:0};
+const holdKey = n => fitKey(n).replace(/[^a-z]/g, "");
+const isHold = n => HOLD.hasOwnProperty(holdKey(n)), holdKg = n => !isHold(n) || HOLD[holdKey(n)] === 1;
+/* set yang bisa dibandingkan: pada gerakan tahan hanya catatan durasi (repetisi lama tidak setara dengan detik) */
+const fitSets = (n, sets) => isHold(n) ? sets.filter(s => s[2]) : sets;
+const secTxt = v => v + " " + L("dtk", "s");
+const holdTxt = s => secTxt(s[0]) + (s[1] > 0 ? " · " + fitKg(s[1]) + " kg" : "");
+/* a lebih baik dari b: repetisi = beban lalu repetisi; durasi = detik terlama lalu beban */
+const fitBetter = (a, b) => !!a[2] !== !!b[2] ? !!a[2] : a[2] ? (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) : (a[1] > b[1] || (a[1] === b[1] && a[0] > b[0]));
+const fitVol = ex => (ex || []).reduce((q, e) => q + e.s.reduce((z, s) => z + (s[2] ? 0 : s[0] * s[1]), 0), 0);
 const fitKg = n => fx(n, n % 1 ? 1 : 0);
 function fitList(){ const a = load("fit", []); return Array.isArray(a) ? a.filter(x => x && FT[x.t] && x.dur > 0 && x.ts > 0) : []; }
 function fitPut(a){ a.sort((x, y) => y.ts - x.ts); return save("fit", a.slice(0, 300)); }
 const fitKc = (t, dur, w) => Math.round(FT[t].met * (w > 0 ? w : weight()) * dur / 3600);
 const fitEl = () => fit.acc + (fit.st === "run" ? Date.now() - fit.t0 : 0);
-/* set terbaik: beban terbesar, lalu repetisi terbanyak */
-function fitBest(sets){ let b = null; sets.forEach(s => { if(!b || s[1] > b[1] || (s[1] === b[1] && s[0] > b[0])) b = s; }); return b; }
-function fitPR(name, list){ const k = fitKey(name); let all = []; list.forEach(x => (x.ex || []).forEach(e => { if(fitKey(e.n) === k) all = all.concat(e.s); })); return fitBest(all); }
+/* set terbaik: beban terbesar lalu repetisi terbanyak; gerakan tahan: durasi terlama */
+function fitBest(sets){ let b = null; sets.forEach(s => { if(!b || fitBetter(s, b)) b = s; }); return b; }
+/* Sesi tersimpan terbaru yang memuat gerakan ini: {ts, s (semua set), top (set terberat: beban lalu repetisi)}. */
+function fitLastEx(name, list){
+  const k = fitKey(name); let best = null;
+  list.forEach(x => { if(!x.ts || !Array.isArray(x.ex)) return; x.ex.forEach(e => { if(fitKey(e.n) !== k || !Array.isArray(e.s)) return; const q = fitSets(name, e.s); if(q.length && (!best || x.ts > best.ts)) best = {ts:x.ts, s:q}; }); });
+  if(!best) return null;
+  best.top = fitBest(best.s);
+  return best;
+}
+/* Saran naik bertahap (double progression): repetisi sudah 12 ke atas pada beban berat -> naik 2,5 kg dan kembali ke 8 repetisi; selain itu tambah 1 repetisi. */
+function fitSuggest(top){
+  const r = top[0], k = top[1];
+  if(top[2]) return [Math.min(3600, r + 5), k, 1];   /* gerakan tahan: tambah 5 detik */
+  if(k > 0 && r >= 12) return [8, Math.round((k + 2.5) * 100) / 100];
+  return [Math.min(999, r + 1), k];
+}
+function fitPR(name, list){ const k = fitKey(name); let all = []; list.forEach(x => (x.ex || []).forEach(e => { if(fitKey(e.n) === k) all = all.concat(e.s); })); return fitBest(fitSets(name, all)); }
 /* Alarm istirahat: di Android dijadwalkan ke alarm sistem (stNativeAlarm) supaya tetap berbunyi saat aplikasi di latar belakang atau layar terkunci.
    Suara dan kerasnya memakai aturan yang sama dengan adzan dan Timer: nada dari Pengaturan > Mode, kerasnya ikut Volume utama (alarm "Diam" = notifikasi senyap).
    Dipasang 1,5 dtk setelah istirahat habis: bila menu masih terbuka, jam di halaman membatalkannya lebih dulu sehingga tidak berbunyi dobel. */
@@ -20609,11 +20998,12 @@ function fitSave(dur, ts, t){
   if(dur > 43200){ toast(L("Maksimal 12 jam.", "Maximum 12 hours.")); return false; }
   const w = weight(), a = fitList(), ex = fitEx.filter(e => e.s.length).map(e => ({n:e.n, s:e.s}));
   const r = {id:Date.now().toString(36), t:t, ts:ts, dur:dur, kc:fitKc(t, dur, w), wt:w};
-  if(ex.length){ r.ex = ex; r.vol = Math.round(fitVol(ex)); }
+  if(ex.length){ r.ex = ex; r.vol = Math.round(fitVol(ex)); const pd = p30Link(t, ex); if(pd) r.pd = pd; }
   a.push(r);
   if(!fitPut(a)){ toast(L("Penyimpanan penuh.", "Storage full.")); return false; }
   fitEx = []; fitDraft(); fitRestEnd = 0; frestOff();
-  toast(L("Sesi tersimpan.", "Session saved.")); fremSync(); return true;
+  { const pm = fsPrs(r); fitSum = {id:r.id, dur:r.dur, kc:r.kc, vol:r.vol || 0, ns:ex.reduce((q, e) => q + e.s.length, 0), prs:ex.filter(e => pm[fitKey(e.n)]).map(e => e.n)}; }
+  toast(p30Fin(r) + L("Sesi tersimpan.", "Session saved.")); fremSync(); return true;
 }
 function fitStreak(a){
   const ds = {}; a.forEach(x => { ds[lbDayKey(x.ts)] = 1; });
@@ -20632,21 +21022,26 @@ function fitEditPanel(x){
   p.append(chips);
   const fl = el("label", "field"); fl.style.marginTop = "12px"; fl.append(el("span", "", L("Durasi (menit)", "Duration (minutes)")), inp(d.min, "45", "numeric", v => { d.min = v; })); p.append(fl);
   d.ex.forEach((e, i) => {
+    const hold = isHold(e.n), wOk = holdKg(e.n);
     const c = el("div"); c.style.cssText = "margin-top:12px;padding-top:10px;border-top:1px solid var(--line)";
     const hd = el("div"); hd.style.cssText = "display:flex;gap:8px;align-items:center";
-    const ni = inp(e.n, L("Nama gerakan", "Exercise name"), "text", v => { e.n = v; }); ni.maxLength = 40; ni.style.cssText = "flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:12px";
+    const ni = inp(e.n, L("Nama gerakan", "Exercise name"), "text", v => { e.n = v; }); ni.onchange = () => { if(isHold(e.n) !== hold || holdKg(e.n) !== wOk) renderFit(); }; ni.maxLength = 40; ni.style.cssText = "flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:12px";
     const dx = el("button", "btn sm danger", "✕"); dx.type = "button"; dx.setAttribute("aria-label", L("Hapus gerakan", "Remove exercise")); dx.onclick = () => { d.ex.splice(i, 1); renderFit(); };
     hd.append(ni, dx); c.append(hd);
     e.s.forEach((st, j) => {
       const r = el("div"); r.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px";
-      const a = inp(st[0], "10", "numeric", v => { st[0] = v; }), b = inp(st[1], "40", "decimal", v => { st[1] = v; });
+      /* jenis angka set tidak cocok dengan gerakannya (catatan repetisi lama pada gerakan tahan): kolom dikosongkan, isian baru disimpan di st[3] */
+      const other = !!st[2] !== hold;
+      const a = inp(other ? (st[3] || "") : st[0], hold ? "30" : "10", "numeric", v => { st[other ? 3 : 0] = v; }), b = inp(st[1], "40", "decimal", v => { st[1] = v; });
+      a.setAttribute("aria-label", hold ? L("Durasi (detik)", "Duration (sec)") : L("Repetisi", "Reps"));
       [a, b].forEach(z => { z.style.cssText = "flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:12px"; });
       const rm = el("button", "btn sm danger", "✕"); rm.type = "button"; rm.setAttribute("aria-label", L("Hapus set", "Remove set")); rm.onclick = () => { e.s.splice(j, 1); renderFit(); };
       const lb = el("span", "", "Set " + (j + 1)); lb.style.cssText = "flex:none;min-width:42px";
-      r.append(lb, a, el("span", "", "×"), b, el("span", "", "kg"), rm); c.append(r);
+      if(!hold) r.append(lb, a, el("span", "", "×"), b, el("span", "", "kg"), rm); else if(wOk) r.append(lb, a, el("span", "", L("dtk", "s")), b, el("span", "", "kg"), rm); else r.append(lb, a, el("span", "", L("dtk", "s")), rm);
+      c.append(r);
     });
     const ad = el("button", "btn ghost sm", "＋ Set"); ad.type = "button"; ad.style.marginTop = "8px";
-    ad.onclick = () => { if(e.s.length >= 30){ toast(L("Maksimal 30 set per gerakan.", "Maximum 30 sets per exercise.")); return; } const l = e.s[e.s.length - 1]; e.s.push(l ? [l[0], l[1]] : ["10", "0"]); renderFit(); };
+    ad.onclick = () => { if(e.s.length >= 30){ toast(L("Maksimal 30 set per gerakan.", "Maximum 30 sets per exercise.")); return; } const l = e.s[e.s.length - 1], h = isHold(e.n); e.s.push(l && !!l[2] === h ? [l[0], l[1], l[2]] : [h ? "30" : "10", l ? l[1] : "0", h ? 1 : 0]); renderFit(); };
     c.append(ad); p.append(c);
   });
   const er = el("p", "err"); er.setAttribute("role", "alert"); er.style.marginTop = "10px";
@@ -20661,10 +21056,12 @@ function fitEditPanel(x){
       const nm = String(e.n).trim().slice(0, 40); if(!nm){ er.textContent = L("Nama gerakan tidak boleh kosong.", "Exercise name can't be empty."); return; }
       const ss = [];
       for(const st of e.s){
-        const r = Math.round(+String(st[0]).replace(",", ".")), k = +String(st[1] === "" ? "0" : st[1]).replace(",", ".");
-        if(!(r >= 1 && r <= 999)){ er.textContent = L("Repetisi 1 sampai 999 (" + nm + ").", "Reps 1 to 999 (" + nm + ")."); return; }
+        const hold = isHold(nm), other = !!st[2] !== hold, keep = other && hold && !String(st[3] || "").trim();   /* catatan lama yang tidak diisi ulang dibiarkan */
+        const r = Math.round(+String(other && !keep ? st[3] || "" : st[0]).replace(",", ".")), k = !keep && !holdKg(nm) ? 0 : +String(st[1] === "" ? "0" : st[1]).replace(",", ".");
+        if(hold && !keep){ if(!(r >= 1 && r <= 3600)){ er.textContent = L("Durasi 1 sampai 3600 detik (" + nm + ").", "Duration 1 to 3600 seconds (" + nm + ")."); return; } }
+        else if(!(r >= 1 && r <= 999)){ er.textContent = L("Repetisi 1 sampai 999 (" + nm + ").", "Reps 1 to 999 (" + nm + ")."); return; }
         if(!(k >= 0 && k <= 999)){ er.textContent = L("Beban 0 sampai 999 kg (" + nm + ").", "Weight 0 to 999 kg (" + nm + ")."); return; }
-        ss.push([r, Math.round(k * 100) / 100]);
+        ss.push(hold && !keep ? [r, Math.round(k * 100) / 100, 1] : [r, Math.round(k * 100) / 100]);
       }
       if(ss.length) ex.push({n:nm, s:ss});
     }
@@ -20773,6 +21170,9 @@ function gdStart(r){
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if(gd) gd.wl = l; else l.release(); }).catch(() => {}); }catch(e){}
   r.ex.forEach(x => { const k = GFX[x] && fxKey(GFX[x]); if(k && FXV[k]) fxLoad(k).catch(() => {}); });
   gd.seen = {}; vxLoad(); gdCue("start", 80, ["start"], 0); renderFit();
+  /* mulai dari atas supaya timer dan nama gerakan langsung terlihat */
+  const top0 = () => { try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }catch(e){ window.scrollTo(0, 0); } };
+  top0(); requestAnimationFrame(top0); setTimeout(top0, 120);
 }
 /* cue + tutorial suara gerakan i (bila tombol aktif, Bahasa Indonesia, dan berkasnya ada): dibacakan setiap gerakan muncul */
 function gdCue(kind, vib, keys, i){
@@ -20788,13 +21188,15 @@ function gdReplay(){
   const hold = gd.run && sq.ph !== "work"; gd.tut = hold ? 1 : 0; gd.tutT0 = Date.now();
   cue("tick", 0, ["t:" + c], hold ? () => { if(gd){ gd.tut = 0; gd.end = Math.max(gd.end, Date.now() + 5000); } } : null);
 }
+/* menu ditutup di tengah sesi terpandu: simpan otomatis bila sudah berjalan minimal 1 menit, supaya latihannya tidak hilang */
+window.addEventListener("pagehide", () => { try{ if(gd && gd.act >= 60000){ gdSave(); gdEnd(); } }catch(e){} });
 function gdEnd(){ vxStop(); if(gd && gd.wl){ try{ gd.wl.release(); }catch(e){} } gd = null; gdUi = {}; }
 function gdSave(){
   const dur = Math.round(gd.act / 1000);
   if(dur < 60) return false;
-  const w = weight(), a = fitList(), r = {id:Date.now().toString(36), t:gd.r.t, ts:gd.ts, dur:dur, kc:fitKc(gd.r.t, dur, w), wt:w, rn:gd.r.k};
+  const w = weight(), a = fitList(), r = {id:Date.now().toString(36), t:gd.r.t, ts:gd.ts, dur:dur, kc:fitKc(gd.r.t, dur, w), wt:w, rn:gd.r.k, gn:gd.seq.slice(0, gd.p).filter(q => q.ph === "work").length};
   a.push(r); if(!fitPut(a)){ toast(L("Penyimpanan penuh.", "Storage full.")); return false; }
-  toast(L("Sesi tersimpan. ", "Session saved. ") + "≈ " + r.kc + " " + L("kkal", "kcal")); return true;
+  toast(p30Gd(r) + L("Sesi tersimpan. ", "Session saved. ") + "≈ " + r.kc + " " + L("kkal", "kcal")); return true;
 }
 function gdAdvance(skip){
   gd.p++; gd.tut = 0;
@@ -20845,7 +21247,7 @@ function renderGd(){
   const row = el("div", "row2");
   row.append(gd.run ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { gd.tut = 0; gd.left = gd.end - Date.now(); gd.run = false; cue("pause", 40, "pause"); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { const n = Date.now(); gd.end = n + gd.left; gd.lt = n; gd.run = true; cue("resume", 40, "resume"); renderFit(); }), mkb("ghost", L("⏭  LEWATI", "⏭  SKIP"), () => { if(!gd.run){ gd.run = true; gd.lt = Date.now(); } gdAdvance(true); }));
   bt.append(row, mkb("danger", L("■  SELESAI", "■  FINISH"), gdStop)); v.append(bt);
-  v.append(el("p", "hint", L("Layar dijaga tetap menyala bila perangkat mendukung. Bila menu ditutup, sesi terpandu berhenti dan tidak tersimpan.", "The screen is kept on when the device supports it. If the menu is closed, a guided session stops and is not saved.")));
+  v.append(el("p", "hint", L("Layar dijaga tetap menyala bila perangkat mendukung. Bila menu ditutup, sesi terpandu berhenti dan otomatis tersimpan bila sudah berjalan minimal 1 menit.", "The screen is kept on when the device supports it. If the menu is closed, a guided session stops and is saved automatically if it ran at least 1 minute.")));
   gdTick();
 }
 /* ===== PENGINGAT LATIHAN (Android: alarm sistem lewat stNativeAlarm, nomor 700000 + k; tanpa server) ===== */
@@ -20949,7 +21351,7 @@ function fremPanel(){
 /* ===== KARTU BAGIKAN SESI FITNESS (digambar di kanvas, tanpa data keluar dari perangkat) ===== */
 function fsPrs(x){   /* gerakan yang set terbaiknya melampaui semua sesi sebelumnya */
   const prior = fitList().filter(y => y.ts < x.ts), r = {};
-  (x.ex || []).forEach(e => { const b = fitBest(e.s), k = fitKey(e.n); let pb = null; prior.forEach(y => (y.ex || []).forEach(z => { if(fitKey(z.n) === k){ const q = fitBest(z.s); if(q && (!pb || q[1] > pb[1] || (q[1] === pb[1] && q[0] > pb[0]))) pb = q; } })); r[k] = !!(b && pb && (b[1] > pb[1] || (b[1] === pb[1] && b[0] > pb[0]))); });
+  (x.ex || []).forEach(e => { const b = fitBest(e.s), k = fitKey(e.n); let pb = null; prior.forEach(y => (y.ex || []).forEach(z => { if(fitKey(z.n) === k){ const q = fitBest(z.s); if(q && (!pb || fitBetter(q, pb))) pb = q; } })); r[k] = !!(b && pb && !!b[2] === !!pb[2] && fitBetter(b, pb)); });
   return r;
 }
 function fsDraw(cv, x, logo, S){
@@ -20971,7 +21373,7 @@ function fsDraw(cv, x, logo, S){
   if(x.ex && x.ex.length){
     const pr = fsPrs(x), max = 5; let y = 900;
     x.ex.slice(0, max).forEach(e => {
-      const b = fitBest(e.s), isPr = pr[fitKey(e.n)], bw = b && b[1] > 0 ? b[0] + " × " + fitKg(b[1]) + " kg" : (b ? b[0] + " " + L("repetisi", "reps") : "");
+      const b = fitBest(e.s), isPr = pr[fitKey(e.n)], bw = b && b[2] ? holdTxt(b) : b && b[1] > 0 ? b[0] + " × " + fitKg(b[1]) + " kg" : (b ? b[0] + " " + L("repetisi", "reps") : "");
       T((isPr ? "🏆 " : "") + e.n, 70, y, 40, 600, "#ffffff", "left", 600); T(bw, W - 70, y, 40, 700, isPr ? gold : "#aab1c5", "right"); y += 78;
     });
     if(x.ex.length > max) T("+" + (x.ex.length - max) + " " + L("gerakan lain", "more exercises"), 70, y, 32, 500, "#aab1c5");
@@ -21477,9 +21879,26 @@ function renderFit(){
   fitPersist();
   const v = $("vFit"); v.textContent = ""; const all = fitList();
   if(gd){ renderGd(); return; }
+  if(thUi && fit.st === "idle" && !window.__fitTour){ thPage(v); return; }
   const chips = el("div", "chips");
   FTK.forEach(k => { const b = el("button", "chip" + (fitT === k ? " on" : ""), FT[k].ic + " " + fitName(k)); b.type = "button"; b.disabled = fit.st !== "idle"; b.onclick = () => { fitT = k; renderFit(); }; chips.append(b); });
   v.append(chips);
+  if(fitSum && fit.st === "idle"){
+    const sm = el("div", "panel"); sm.style.marginTop = "14px";
+    sm.append(el("h3", "", "🎉 " + L("Sesi selesai", "Session complete")));
+    const tl = el("div", "tiles t4");
+    const tile = (lb, val, un, hl) => { const d = el("div", "tile" + (hl ? " hl" : "")); d.append(el("small", "", lb), el("b", "", val)); if(un) d.append(el("em", "", un)); tl.append(d); };
+    tile(L("DURASI", "DURATION"), fmtDur(fitSum.dur), "");
+    tile(L("KALORI", "CALORIES"), String(fitSum.kc), L("kkal", "kcal"));
+    if(fitSum.ns){ tile(L("VOLUME", "VOLUME"), fitKg(fitSum.vol), "kg"); tile("SET", String(fitSum.ns), ""); }
+    sm.append(tl);
+    if(fitSum.prs.length){ const pp = el("p", "hint", "🏆 " + L("Rekor baru: ", "New records: ") + fitSum.prs.join(", ")); pp.style.cssText = "margin:12px 0 0;color:var(--gold2);font-weight:700"; sm.append(pp); }
+    else if(fitSum.ns) sm.append(el("p", "hint", L("Belum ada rekor baru kali ini. Terus konsisten, rekor datang dari latihan yang rutin.", "No new records this time. Stay consistent, records come from regular training.")));
+    const sr = el("div", "row2"); sr.style.marginTop = "12px";
+    const sh = el("button", "btn ghost sm", "📤 " + L("Bagikan", "Share")); sh.type = "button"; sh.onclick = () => { const q = fitList().find(y => y.id === fitSum.id); if(q) fsOpen(q); };
+    const cl = el("button", "btn go sm", L("Tutup", "Close")); cl.type = "button"; cl.onclick = () => { fitSum = null; renderFit(); };
+    sr.append(sh, cl); sm.append(sr); v.append(sm);
+  }
   if(fit.st === "idle" && !all.length && !+load("fitwel", 0)){
     const wc = el("div", "panel welcome"); wc.style.marginTop = "14px";
     const stp = el("div", "steps"); [[L("Pilih jenis latihan", "Pick a workout type"), "1"], [L("Tekan MULAI, catat gerakan", "Press START, log exercises"), "2"], [L("Lihat progres di Analisis", "See progress in Analysis"), "3"]].forEach(z => { const d = el("div"); d.append(el("i", "", z[1]), el("span", "", z[0])); stp.append(d); });
@@ -21507,17 +21926,23 @@ function renderFit(){
   const mkb = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
   const bt = el("div"); bt.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:14px";
   const pause = () => { if(fit.st === "run"){ fit.acc += Date.now() - fit.t0; fit.st = "pause"; } };
-  const finish = () => { pause(); if(fitSave(fit.acc / 1000, fit.ts, fitT)){ fit = {st:"idle", acc:0, t0:0, ts:0}; sfx("done", [150, 60, 150]); } renderFit(); };
-  if(fit.st === "idle") bt.append(mkb("go", L("▶  MULAI", "▶  START"), () => { fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; sfx("start", 60); renderFit(); }));
+  const finish = () => { pause(); let fd = fit.acc / 1000;
+    if(fd < 60){   /* sesi singkat: tawarkan simpan sebagai 1 menit, bukan menolak diam-diam */
+      if(confirm(L("Sesi baru berjalan " + Math.round(fd) + " detik. Simpan sebagai 1 menit?", "Session ran only " + Math.round(fd) + " seconds. Save it as 1 minute?"))) fd = 60;
+      else { renderFit(); return; }
+    }
+    if(fitSave(fd, fit.ts, fitT)){ fit = {st:"idle", acc:0, t0:0, ts:0}; sfx("done", [150, 60, 150]); } renderFit(); };
+  if(fit.st === "idle") bt.append(mkb("go", L("▶  MULAI", "▶  START"), () => { fitSum = null; fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; if(fitT === "w" || fitT === "b"){ fitSecO.log = 1; save("fitsec", fitSecO); } sfx("start", 60); renderFit(); }));
   else {
     const r = el("div", "row2");
     r.append(fit.st === "run" ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { pause(); sfx("pause", 40); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { fit.t0 = Date.now(); fit.st = "run"; sfx("resume", 40); renderFit(); }), mkb("", L("■  SELESAI", "■  FINISH"), finish));
-    bt.append(r, mkb("danger", L("Buang sesi", "Discard session"), () => { if(confirm(L("Buang sesi ini?", "Discard this session?"))){ fit = {st:"idle", acc:0, t0:0, ts:0}; fitEx = []; fitDraft(); fitRestEnd = 0; frestOff(); renderFit(); } }));
+    bt.append(r, mkb("danger", L("Buang sesi", "Discard session"), () => { if(confirm(L("Buang sesi ini?", "Discard this session?"))){ fit = {st:"idle", acc:0, t0:0, ts:0}; drop("fitpd"); fitEx = []; fitDraft(); fitRestEnd = 0; frestOff(); renderFit(); } }));
   }
   v.append(bt);
   if(fit.st === "idle"){
-    const rp = el("div", "panel"); rp.id = "fitRt"; rp.style.marginTop = "14px";
-    const rh = el("p", "hint", L("Rutinitas terpandu (tanpa alat)", "Guided routines (no equipment)")); rh.style.cssText = "margin:0 0 10px;font-weight:700;color:var(--text)"; rp.append(rh);
+    v.append(p30Fold());
+    v.append(thFold());
+    const rp = el("div", "panel");
     { const tv = tutRow(); tv.style.marginBottom = "12px"; rp.append(tv); }
     GR.forEach(r => {
       const it = el("div", "item"), ic = el("div", "ic", r.ic), tx = el("div", "tx"); it.style.cursor = "pointer";
@@ -21526,15 +21951,13 @@ function renderFit(){
       it.onclick = () => gdStart(r); go.onclick = ev => { ev.stopPropagation(); gdStart(r); };
       it.append(ic, tx, go); rp.append(it);
     });
-    v.append(rp);
+    { const fr = fitFold("rt", "🧭", L("Rutinitas terpandu", "Guided routines"), GR.length + " " + L("rutinitas tanpa alat", "no-equipment routines"), [rp]); fr.id = "fitRt"; v.append(fr); }
   }
 
   /* ---- catatan gerakan: set x repetisi x beban (jenis Beban dan Tanpa alat) ---- */
   if(fitT === "w" || fitT === "b"){
-    const wp = el("div", "panel"); wp.style.marginTop = "14px";
+    const wp = el("div", "panel");
     const vol = fitVol(fitEx);
-    wp.append(el("p", "hint", L("Catatan latihan", "Workout log") + " · " + fitEx.length + " " + L("gerakan", "exercises") + " · " + L("volume ", "volume ") + fitKg(vol) + " kg"));
-    wp.firstChild.style.cssText = "margin:0 0 8px;font-weight:700;color:var(--text)";
     wp.append(el("p", "hint", L("Istirahat otomatis setelah tiap set:", "Auto rest after each set:")));
     const rr = el("div", "chips"); rr.style.marginTop = "6px";
     [[0, L("Mati", "Off")], [60, "60 " + L("dtk", "s")], [90, "90 " + L("dtk", "s")], [120, "120 " + L("dtk", "s")]].forEach(o => { const b = el("button", "chip" + (fitRest === o[0] ? " on" : ""), (o[0] ? "⏱ " : "") + o[1]); b.type = "button"; b.onclick = () => { fitRest = o[0]; save("fitr", fitRest); if(!o[0]) fitRestEnd = 0; renderFit(); }; rr.append(b); });
@@ -21558,32 +21981,43 @@ function renderFit(){
       const dx = el("button", "btn sm danger", "✕"); dx.type = "button"; dx.setAttribute("aria-label", L("Hapus gerakan", "Remove exercise"));
       dx.onclick = () => { if(!e.s.length || confirm(L("Hapus gerakan ini beserta set-nya?", "Remove this exercise and its sets?"))){ fitEx.splice(i, 1); fitDraft(); renderFit(); } };
       hd.append(nm, dx); c.append(hd);
+      if(e.tg){ const tg = e.tg, tp = el("p", "hint", "🎯 " + L("Target program: ", "Program target: ") + tg.s + " set × " + tg.r + " " + (tg.h ? L("dtk", "s") : "rep") + " · " + L(tg.a, tg.b)); tp.style.cssText = "margin:4px 0 0;color:var(--gold2);font-weight:700"; c.append(tp); }
       const hw = fxHow(e.n, true); if(hw) c.append(hw);
       const pr = fitPR(e.n, all);
-      if(pr) c.append(el("p", "hint", "🏆 PR: " + fitKg(pr[1]) + " kg × " + pr[0]));
+      if(pr) c.append(el("p", "hint", "🏆 PR: " + (pr[2] ? holdTxt(pr) : fitKg(pr[1]) + " kg × " + pr[0])));
+      const lx = fitLastEx(e.n, all), sg = lx ? fitSuggest(lx.top) : null;
+      if(lx){
+        const dt = new Date(lx.ts).toLocaleDateString(locale(), {day:"numeric", month:"short"});
+        const lp = el("p", "hint", "🕘 " + L("Terakhir ", "Last time ") + dt + ": " + lx.s.length + " set · " + (lx.top[2] ? L("terlama ", "longest ") + holdTxt(lx.top) : L("terberat ", "heaviest ") + lx.top[0] + " × " + fitKg(lx.top[1]) + " kg")); lp.style.margin = "4px 0 0"; c.append(lp);
+        if(!e.s.length){
+          const sp = el("p", "hint", "💡 " + L("Saran hari ini: ", "Suggestion today: ") + (sg[2] ? holdTxt(sg) : sg[0] + " × " + fitKg(sg[1]) + " kg") + " · " + L("naik sedikit demi sedikit", "progress a little at a time")); sp.style.cssText = "margin:4px 0 0;color:var(--gold2);font-weight:700"; c.append(sp);
+        }
+      }
       e.s.forEach((st, j) => {
         const ln = el("div", "line"), g = el("div"); g.style.cssText = "display:flex;gap:8px;align-items:center";
         const rm = el("button", "btn sm danger", "✕"); rm.type = "button"; rm.setAttribute("aria-label", L("Hapus set", "Remove set"));
         rm.onclick = () => { e.s.splice(j, 1); fitDraft(); renderFit(); };
-        g.append(el("b", "", st[0] + " × " + fitKg(st[1]) + " kg"), rm); ln.append(el("span", "", "Set " + (j + 1)), g); c.append(ln);
+        g.append(el("b", "", st[2] ? holdTxt(st) : st[0] + " × " + fitKg(st[1]) + " kg"), rm); ln.append(el("span", "", "Set " + (j + 1)), g); c.append(ln);
       });
-      const last = e.s[e.s.length - 1] || pr;
-      const ri = el("input"), ki = el("input"); ri.inputMode = "numeric"; ri.placeholder = "10"; ri.value = last ? String(last[0]) : ""; ki.inputMode = "decimal"; ki.placeholder = "40"; ki.value = last ? String(last[1]) : "";
+      const hold = isHold(e.n), wOk = holdKg(e.n), mine = fitSets(e.n, e.s), last = mine[mine.length - 1] || sg || pr;
+      const ri = el("input"), ki = el("input"); ri.inputMode = "numeric"; ri.placeholder = hold ? "30" : "10"; ri.value = last ? String(last[0]) : ""; ki.inputMode = "decimal"; ki.placeholder = "40"; ki.value = last ? String(last[1]) : "";
       ri.autocomplete = ki.autocomplete = "off";
       const f1 = el("label", "field"), f2 = el("label", "field"); f1.style.marginBottom = f2.style.marginBottom = "0";
-      f1.append(el("span", "", L("Repetisi", "Reps")), ri); f2.append(el("span", "", L("Beban (kg)", "Weight (kg)")), ki);
+      f1.append(el("span", "", hold ? L("Durasi (detik)", "Duration (sec)") : L("Repetisi", "Reps")), ri); f2.append(el("span", "", L("Beban (kg)", "Weight (kg)")), ki);
       const sb = mkb("ghost sm", "＋ Set", () => {
-        const r = Math.round(+String(ri.value).replace(",", ".")), k = +String(ki.value || "0").replace(",", ".");
-        if(!(r >= 1 && r <= 999)){ toast(L("Isi repetisi (1–999).", "Enter reps (1–999).")); return; }
+        const r = Math.round(+String(ri.value).replace(",", ".")), k = wOk ? +String(ki.value || "0").replace(",", ".") : 0;
+        if(hold && !(r >= 1 && r <= 3600)){ toast(L("Isi durasi (1–3600 detik).", "Enter the duration (1–3600 seconds).")); return; }
+        if(!hold && !(r >= 1 && r <= 999)){ toast(L("Isi repetisi (1–999).", "Enter reps (1–999).")); return; }
         if(!(k >= 0 && k <= 999)){ toast(L("Beban 0–999 kg.", "Weight 0–999 kg.")); return; }
         if(e.s.length >= 30){ toast(L("Maksimal 30 set per gerakan.", "Maximum 30 sets per exercise.")); return; }
         const pr0 = fitPR(e.n, all.concat([{ex:fitEx}]));
-        e.s.push([r, Math.round(k * 100) / 100]); fitDraft(); fitRestStart();
-        if(pr0 && pr0[1] > 0 && k > pr0[1]){ toast("🏆 " + L("Rekor beban baru!", "New weight record!")); cue("pr", [100, 60, 100, 60, 200], "record"); } else sfx("set", 40);
+        e.s.push(hold ? [r, Math.round(k * 100) / 100, 1] : [r, Math.round(k * 100) / 100]); fitDraft(); fitRestStart();
+        if(hold && pr0 && r > pr0[0]){ toast("🏆 " + L("Rekor durasi baru!", "New duration record!")); sfx("pr", [100, 60, 100, 60, 200]); }
+        else if(!hold && pr0 && pr0[1] > 0 && k > pr0[1]){ toast("🏆 " + L("Rekor beban baru!", "New weight record!")); cue("pr", [100, 60, 100, 60, 200], "record"); } else sfx("set", 40);
         renderFit();
       });
       sb.style.flex = "none"; sb.style.minHeight = "44px";
-      const ir = el("div", "row2"); ir.style.cssText = "margin-top:10px;align-items:flex-end"; ir.append(f1, f2, sb); c.append(ir); wp.append(c);
+      const ir = el("div", "row2"); ir.style.cssText = "margin-top:10px;align-items:flex-end"; if(wOk) ir.append(f1, f2, sb); else ir.append(f1, sb); c.append(ir); wp.append(c);
     });
     if(!fitEx.length) wp.append(el("p", "empty", L("Tambah gerakan, lalu catat set demi set.", "Add an exercise, then log set by set.")));
     if(!fitEx.length){
@@ -21614,21 +22048,21 @@ function renderFit(){
       const rb = mkb("ghost sm", "🔁 " + L("Ulangi sesi terakhir", "Repeat last session") + " · " + lastW.ex.length + " " + L("gerakan", "ex."), () => { fitEx = lastW.ex.slice(0, 20).map(e => ({n:e.n, s:[]})); fitDraft(); renderFit(); });
       rb.style.marginTop = "12px"; wp.append(rb);
     }
-    v.append(wp);
+    v.append(fitFold("log", "📝", L("Catatan latihan", "Workout log"), fitEx.length + " " + L("gerakan", "exercises") + " · " + L("volume ", "volume ") + fitKg(vol) + " kg", [wp]));
   }
 
   if(fit.st === "idle"){
-    const m = el("div", "panel"); m.style.marginTop = "14px";
+    const m = el("div");
     const mi = el("input"); mi.inputMode = "numeric"; mi.placeholder = "45"; mi.autocomplete = "off";
-    const fl = el("label", "field"); fl.append(el("span", "", L("Atau input manual: durasi (menit)", "Or manual entry: duration (minutes)")), mi);
+    const fl = el("label", "field"); fl.append(el("span", "", L("Durasi (menit)", "Duration (minutes)")), mi);
     const ok = mkb("ghost", L("Simpan sesi", "Save session"), () => { const n = Math.round(+String(mi.value).replace(",", ".")); if(!(n >= 1)){ toast(L("Isi durasi dalam menit.", "Enter the duration in minutes.")); return; } if(fitSave(n * 60, Date.now() - n * 60000, fitT)) renderFit(); });
-    ok.style.marginTop = "0"; m.append(fl, ok); v.append(m);
+    ok.style.marginTop = "0"; m.append(fl, ok); v.append(fitFold("man", "✍️", L("Input manual", "Manual entry"), L("Catat sesi tanpa timer", "Log a session without the timer"), [m]));
   }
-  if(fit.st === "idle"){ v.append(fremPanel()); fremSync(); }
+  if(fit.st === "idle"){ v.append(fitWrapRem(fremPanel())); fremSync(); }
   const ws = weekStart(Date.now()), wk = all.filter(x => x.ts >= ws);
   const tiles = el("div", "tiles"); tiles.style.marginTop = "14px";
   [[L("LATIHAN", "SESSIONS"), wk.length, "×"], [L("MENIT", "MINUTES"), Math.round(wk.reduce((q, x) => q + x.dur, 0) / 60), L("mnt", "min")], [L("STREAK", "STREAK"), fitStreak(all), L("hari", "days")]].forEach(r => { const t = el("div", "tile"); t.append(el("small", "", r[0]), el("b", "", String(r[1])), el("em", "", r[2])); tiles.append(t); });
-  v.append(el("p", "hint", L("Minggu ini", "This week")), tiles);
+  v.append(fitFold("wk", "📊", L("Ringkasan minggu ini", "This week"), wk.length + " " + L("latihan", "sessions") + " · " + Math.round(wk.reduce((q, x) => q + x.dur, 0) / 60) + " " + L("mnt", "min") + " · streak " + fitStreak(all), [tiles]));
 
   /* ---- progres per gerakan ---- */
   const names = fitNames(all);
@@ -21641,32 +22075,33 @@ function renderFit(){
     const k = fitKey(fitPg || sel.value); let n = 0;
     all.forEach(x => { if(n >= 8) return; const e = (x.ex || []).filter(y => fitKey(y.n) === k)[0]; if(!e || !e.s.length) return; n++;
       const b = fitBest(e.s), ln = el("div", "line");
-      ln.append(el("span", "", new Date(x.ts).toLocaleDateString(locale(), {day:"numeric", month:"short"})), el("b", "", fitKg(b[1]) + " kg × " + b[0] + " · " + L("vol ", "vol ") + fitKg(fitVol([e])) + " kg")); pp.append(ln); });
-    v.append(pp);
+      ln.append(el("span", "", new Date(x.ts).toLocaleDateString(locale(), {day:"numeric", month:"short"})), el("b", "", b[2] ? holdTxt(b) + " · total " + secTxt(fitSets(e.n, e.s).reduce((q, s) => q + s[0], 0)) : fitKg(b[1]) + " kg × " + b[0] + " · " + L("vol ", "vol ") + fitKg(fitVol([e])) + " kg")); pp.append(ln); });
+    v.append(fitFold("prog", "📈", L("Progres per gerakan", "Progress per exercise"), names.length + " " + L("gerakan", "exercises"), [pp]));
   }
 
-  const lst = el("div"); lst.style.marginTop = "14px";
+  const lst = el("div");
   if(!all.length) lst.append(el("p", "empty", L("Belum ada sesi fitness.", "No fitness sessions yet.")));
   all.slice(0, 15).forEach(x => {
     const it = el("div", "item"), ic = el("div", "ic", FT[x.t].ic), tx = el("div", "tx"), kk = el("div", "kk");
     it.style.cursor = x.ex ? "pointer" : "default";
-    tx.append(el("b", "", fitName(x.t) + (x.rn && RN[x.rn] ? " · " + grName(RN[x.rn]) : "")), el("span", "", fmtDate(x.ts) + " · " + Math.round(x.dur / 60) + " " + L("mnt", "min") + (x.ex ? " · " + x.ex.length + " " + L("gerakan", "ex.") + " · " + fitKg(x.vol || 0) + " kg" : "")));
+    const xpr = x.ex ? fsPrs(x) : {};
+    tx.append(el("b", "", fitName(x.t) + (x.rn && RN[x.rn] ? " · " + grName(RN[x.rn]) : x.pd ? " · " + L("Program Hari ", "Program Day ") + x.pd : "") + (Object.keys(xpr).some(k => xpr[k]) ? " 🏆" : "")), el("span", "", fmtDate(x.ts) + " · " + Math.round(x.dur / 60) + " " + L("mnt", "min") + (x.ex ? " · " + x.ex.length + " " + L("gerakan", "ex.") + " · " + fitKg(x.vol || 0) + " kg" : x.gn && x.rn && RN[x.rn] ? " · " + x.gn + "/" + RN[x.rn].ex.length + " " + L("gerakan selesai", "moves done") : "")));
     kk.append(el("b", "", String(x.kc)), el("span", "", L("kkal", "kcal")));
     const del = el("button", "btn sm danger", "✕"); del.type = "button"; del.setAttribute("aria-label", L("Hapus", "Delete"));
     del.onclick = ev => { ev.stopPropagation(); if(confirm(L("Hapus sesi ini?", "Delete this session?"))){ fitPut(fitList().filter(y => y.id !== x.id)); renderFit(); } };
     if(x.ex) it.onclick = () => { fitOpen = fitOpen === x.id ? null : x.id; renderFit(); };
     const ed = el("button", "btn sm ghost", "✎"); ed.type = "button"; ed.setAttribute("aria-label", L("Ubah sesi", "Edit session"));
-    ed.onclick = ev => { ev.stopPropagation(); fitEd = fitEd && fitEd.id === x.id ? null : {id:x.id, t:x.t, min:String(Math.round(x.dur / 60)), ex:(x.ex || []).map(e => ({n:e.n, s:e.s.map(z => [String(z[0]), String(z[1])])}))}; fitOpen = null; renderFit(); };
+    ed.onclick = ev => { ev.stopPropagation(); fitEd = fitEd && fitEd.id === x.id ? null : {id:x.id, t:x.t, min:String(Math.round(x.dur / 60)), ex:(x.ex || []).map(e => ({n:e.n, s:e.s.map(z => [String(z[0]), String(z[1]), z[2] ? 1 : 0])}))}; fitOpen = null; renderFit(); };
     const shr = el("button", "btn sm ghost", "📤"); shr.type = "button"; shr.setAttribute("aria-label", L("Bagikan sesi", "Share session")); shr.onclick = ev => { ev.stopPropagation(); fsOpen(x); };
     it.append(ic, tx, kk, shr, ed, del); lst.append(it);
     if(fitEd && fitEd.id === x.id){ lst.append(fitEditPanel(x)); return; }
     if(x.ex && fitOpen === x.id){
       const d = el("div"); d.style.cssText = "margin:-2px 0 10px;padding:4px 12px;border:1px solid var(--line);border-radius:12px";
-      x.ex.forEach(e => { const ln = el("div", "line"); ln.style.flexDirection = "column"; ln.append(el("b", "", e.n), el("span", "", e.s.map(s => s[0] + "×" + fitKg(s[1])).join("  ·  ") + " kg")); d.append(ln); });
+      x.ex.forEach(e => { const ln = el("div", "line"); ln.style.flexDirection = "column"; ln.append(el("b", "", (xpr[fitKey(e.n)] ? "🏆 " : "") + e.n), el("span", "", e.s.some(s => s[2]) ? e.s.map(s => s[2] ? holdTxt(s) : s[0] + "×" + fitKg(s[1]) + " kg").join("  ·  ") : e.s.map(s => s[0] + "×" + fitKg(s[1])).join("  ·  ") + " kg")); d.append(ln); });
       lst.append(d);
     }
   });
-  v.append(lst, el("p", "hint", L("Data fitness tersimpan di perangkat dan belum ikut Tantangan, Feed, atau peringkat. Bila menu ditutup saat sesi berjalan, sesi dipulihkan dalam keadaan jeda (waktu saat menu tertutup tidak dihitung). Kalori hanya perkiraan.", "Fitness data is stored on your device and is not part of Challenges, Feed, or rankings yet. If the menu is closed during a session, it is restored paused (time while closed is not counted). Calories are only an estimate.")));
+  v.append(fitFold("hist", "🕘", L("Riwayat sesi", "Session history"), all.length ? all.length + " " + L("sesi tersimpan", "saved sessions") : L("Belum ada sesi", "No sessions yet"), [lst]), el("p", "hint", L("Data fitness tersimpan di perangkat dan belum ikut Tantangan, Feed, atau peringkat. Bila menu ditutup saat sesi berjalan, sesi dipulihkan dalam keadaan jeda (waktu saat menu tertutup tidak dihitung). Kalori hanya perkiraan.", "Fitness data is stored on your device and is not part of Challenges, Feed, or rankings yet. If the menu is closed during a session, it is restored paused (time while closed is not counted). Calories are only an estimate.")));
 }
 setInterval(() => { if(tab === "fit" && view === "tab" && fitUpd && (fit.st === "run" || fitRestEnd > 0)) fitUpd(); }, 500);
 setTimeout(() => { try{ if(fremCfg().on) fremSync(); }catch(e){} }, 1500);   /* pasang ulang pengingat begitu menu dimuat, juga saat dijalankan tersembunyi oleh beranda */
@@ -21717,6 +22152,7 @@ window.__stLayers = function(){
   const o = [];
   if(rec.st === "run") o.push(() => holdRec());
   if(gd) o.push(() => gdStop());
+  else if(view === "tab" && tab === "fit" && thUi && fit.st === "idle") o.push(() => thBack());
   if(view === "detail") o.push(() => closeDetail());
   else if(manualOpen && tab === "rec" && rec.st === "idle") o.push(() => { manualOpen = false; renderRec(); });
   else if(view === "tab" && tab === "rt" && rtSel) o.push(() => { rtSel = null; rtRev = null; renderRt(); });
@@ -21877,12 +22313,14 @@ paint();
     clearInterval(T.iv); clearInterval(T.pi); ["tutB", "tutP", "tutO"].forEach(i => { const x = $(i); if(x) x.remove(); });
     window.removeEventListener("resize", place); document.removeEventListener("keydown", kh, true);
     try{ if(T.f && T.f.focus) T.f.focus(); }catch(e){}
-    T = null; DEMO = false; MEM = {}; lbMode = "rank";
-    tab = S0.tab; view = S0.view; detId = S0.detId; histF = S0.histF; statP = S0.statP; rec.sp = S0.sp; manualOpen = false; S0 = null;
+    T = null; DEMO = false; MEM = {}; lbMode = "rank"; window.__fitTour = 0;
+    tab = S0.tab; view = S0.view; detId = S0.detId; histF = S0.histF; statP = S0.statP; rec.sp = S0.sp; manualOpen = false; if(S0.fitT) fitT = S0.fitT; S0 = null;
     paint(); window.scrollTo(0, 0);
   }
-  function done(){ if(!T) return; if(T.lb) lmark(); else if(T.ch) cmark(); else if(T.fd) fmark(); else if(T.sg) smark(); else if(T.rt) rtTutMark(); else if(T.ft) ftTutMark(); else{ tmark(); lmark(); cmark(); fmark(); smark(); rtTutMark(); ftTutMark(); } end(); }
+  function done(){ if(!T) return; if(T.lb) lmark(); else if(T.ch) cmark(); else if(T.fd) fmark(); else if(T.sg) smark(); else if(T.rt) rtTutMark(); else if(T.ft) ftTutMark(); else{ tmark(); lmark(); cmark(); fmark(); smark(); rtTutMark(); } end(); }
   function kh(e){ if(T && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } }
+  /* tombol Kembali HP: selama tur tampil, tur menjadi lapisan paling atas, jadi tur ditutup dulu (menu tetap terbuka) */
+  const layersNoTour = window.__stLayers; window.__stLayers = () => { const o = layersNoTour(); if(T) o.push(() => done()); return o; };
   function place(){
     if(!T) return; const s = T.s[T.i], o = $("tutO"), h = $("tutH"), c = $("tutC"); if(!o || !h || !c) return;
     const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = tgt(s); let y;
@@ -21976,16 +22414,18 @@ paint();
   const stepsFt = () => [
     {scr:"fit", q:"#tabs .tab:nth-child(" + TABN.fit + ")", t:L("🏋️ Fitness tanpa GPS", "🏋️ Fitness without GPS"), d:L("Tab <b>Fitness</b> untuk latihan di dalam ruangan: beban, kardio, HIIT, tanpa alat, dan yoga. Tidak memakai GPS dan semua data hanya di perangkatmu.", "The <b>Fitness</b> tab is for indoor workouts: weights, cardio, HIIT, bodyweight, and yoga. It uses no GPS and all data stays on your device.")},
     {scr:"fit", q:"#vFit .chips", t:L("Pilih jenis latihan", "Pick a workout type"), d:L("Pilih jenis dulu, karena kalori dihitung dari <b>MET</b> tiap jenis.", "Pick the type first, since calories use each type's <b>MET</b>.")},
-    {scr:"fit", q:"#fitRt", t:L("Rutinitas terpandu", "Guided routines"), d:L("Ketuk salah satu rutinitas untuk mengikuti latihan <b>langkah demi langkah</b>: bersiap 5 detik, lalu mulai dan istirahat bergantian dengan <b>suara dan getar</b>. Selesai otomatis tersimpan.", "Tap a routine to follow it <b>step by step</b>: 5 seconds to get ready, then alternating work and rest with <b>sound and vibration</b>. It saves automatically when finished.")},
+    {scr:"fit", q:"#fitRt", t:L("Rutinitas terpandu", "Guided routines"), d:L("Ketuk salah satu rutinitas untuk mengikuti latihan <b>langkah demi langkah</b>: bersiap 5 detik, lalu mulai dan istirahat bergantian dengan <b>suara dan getar</b>. Selesai otomatis tersimpan beserta jumlah gerakan yang selesai; bila menu ditutup di tengah sesi (minimal 1 menit), sesinya juga tersimpan.", "Tap a routine to follow it <b>step by step</b>: 5 seconds to get ready, then alternating work and rest with <b>sound and vibration</b>. It saves automatically when finished, with the number of moves completed; if the menu is closed mid-session (at least 1 minute), the session is saved too.")},
     {scr:"fit", q:"#vFit .clock", t:L("Timer sesi", "Session timer"), d:L("Ketuk <b>MULAI</b>, lalu <b>JEDA</b> atau <b>SELESAI</b>. Bila menu tertutup saat berjalan, sesi dipulihkan dalam keadaan jeda. Bisa juga <b>input manual</b> durasi.", "Tap <b>START</b>, then <b>PAUSE</b> or <b>FINISH</b>. If the menu closes mid-session, it is restored paused. You can also <b>enter a duration manually</b>.")},
-    {scr:"fit", q:() => Array.prototype.find.call(document.querySelectorAll("#vFit > .panel"), p => /Catatan latihan|Workout log/.test(p.textContent)), t:L("Catatan latihan", "Workout log"), d:L("Untuk Beban dan Tanpa alat: tambah gerakan, catat set (repetisi × beban), dan atur <b>istirahat otomatis</b>. <b>Volume</b> dan <b>🏆 PR</b> dihitung otomatis. <b>🔁 Ulangi sesi terakhir</b> menyalin daftar gerakanmu.", "For Weights and Bodyweight: add exercises, log sets (reps × weight), and set the <b>auto rest</b>. <b>Volume</b> and <b>🏆 PR</b> are calculated automatically. <b>🔁 Repeat last session</b> copies your exercise list.")},
+    {scr:"fit", q:() => Array.prototype.find.call(document.querySelectorAll("#vFit > .panel"), p => /Catatan latihan|Workout log/.test(p.textContent)), t:L("Catatan latihan", "Workout log"), d:L("Untuk Beban dan Tanpa alat: tambah gerakan, catat set (repetisi × beban, atau <b>durasi</b> untuk gerakan tahan), dan atur <b>istirahat otomatis</b>. <b>Volume</b> dan <b>🏆 PR</b> dihitung otomatis. <b>🔁 Ulangi sesi terakhir</b> menyalin daftar gerakanmu.", "For Weights and Bodyweight: add exercises, log sets (reps × weight, or <b>duration</b> for holds), and set the <b>auto rest</b>. <b>Volume</b> and <b>🏆 PR</b> are calculated automatically. <b>🔁 Repeat last session</b> copies your exercise list.")},
     {scr:"fit", q:"#vFit .tiles", t:L("Ringkasan minggu ini", "This week"), d:L("Jumlah latihan, menit, dan <b>streak</b> hari beruntun. Di bawahnya ada progres per gerakan dan riwayat sesi.", "Sessions, minutes, and your day <b>streak</b>. Below are per-exercise progress and the session history.")},
     {c:1, scr:"fit", t:L("Siap! 🚀", "All set! 🚀"), d:L("Tur ini bisa diulang lewat <b>📖 Panduan</b> lalu <b>Tur Fitness</b>.", "You can replay this tour from <b>📖 Guide</b> and then <b>Fitness tour</b>."), nl:L("Mengerti ✓", "Got it ✓")}];
   function startFt(force){
     if(T) return; if(!force && ftTutDone()) return;
     if(rec.st !== "idle" || fit.st !== "idle"){ if(force) toast(L("Selesaikan atau buang sesi yang berjalan dulu.", "Finish or discard the current session first."), 3500); return; }
-    S0 = {tab, view, detId, histF, statP, sp:rec.sp};
-    showScr("fit");
+    S0 = {tab, view, detId, histF, statP, sp:rec.sp, fitT};
+    if(fitT !== "w" && fitT !== "b") fitT = "w";   /* langkah "Catatan latihan" hanya ada untuk Beban dan Tanpa alat */
+    window.__fitTour = 1; showScr("fit");
+    try{ document.querySelectorAll("#vFit details.sec").forEach(d => { d.open = true; }); }catch(e){}
     T = {s:stepsFt(), i:0, f:document.activeElement, iv:0, pi:0, ft:1}; mount();
     window.addEventListener("resize", place); document.addEventListener("keydown", kh, true); T.iv = setInterval(place, 400); render();
   }
@@ -22053,7 +22493,7 @@ paint();
       L("Hanya aktivitas GPS yang valid yang dihitung (bukan input manual atau bertanda ⚠). Pace dihitung dari aktivitas minimal 1 km (sepeda minimal 3 km). Semua dihitung di perangkatmu tanpa mengirim data.", "Only valid GPS activities are counted (not manual entries or flagged ⚠). Pace uses activities of at least 1 km (rides at least 3 km). Everything is calculated on your device and no data is sent.")]) +
     "<h3>" + L("7b. Analisis Fitness", "7b. Fitness Analysis") + "</h3>" + li([
       L("Bila sudah ada sesi fitness, tab <b>Analisis</b> punya tombol <b>🏃 GPS</b> dan <b>🏋️ Fitness</b>. Pilih Fitness untuk melihat ringkasan sesi, menit, kalori, dan volume dibanding periode sebelumnya, serta grafik volume dan durasi per minggu atau bulan.", "Once you have fitness sessions, the <b>Analysis</b> tab has <b>🏃 GPS</b> and <b>🏋️ Fitness</b> buttons. Choose Fitness to see sessions, minutes, calories, and volume versus the previous period, plus volume and duration charts per week or month."),
-      L("<b>Progres per gerakan</b>: pilih gerakan lalu ukuran <b>Beban terbaik</b>, <b>Est. 1RM</b>, atau <b>Volume</b> (gerakan tanpa beban memakai Repetisi terbaik atau Total repetisi). Garis emas putus-putus adalah rekor terbaik dan cincin emas menandai rekor baru. Est. 1RM = beban × (1 + repetisi ÷ 30), hanya perkiraan kasar.", "<b>Progress per exercise</b>: pick an exercise and a measure: <b>Best weight</b>, <b>Est. 1RM</b>, or <b>Volume</b> (bodyweight exercises use Best reps or Total reps). The dashed gold line is your best and a gold ring marks a new record. Est. 1RM = weight × (1 + reps ÷ 30), only a rough estimate."),
+      L("<b>Progres per gerakan</b>: pilih gerakan lalu ukuran <b>Beban terbaik</b>, <b>Est. 1RM</b>, atau <b>Volume</b> (gerakan tanpa beban memakai Repetisi terbaik atau Total repetisi; gerakan tahan memakai Durasi terlama atau Total durasi). Garis emas putus-putus adalah rekor terbaik dan cincin emas menandai rekor baru. Est. 1RM = beban × (1 + repetisi ÷ 30), hanya perkiraan kasar.", "<b>Progress per exercise</b>: pick an exercise and a measure: <b>Best weight</b>, <b>Est. 1RM</b>, or <b>Volume</b> (bodyweight exercises use Best reps or Total reps; holds use Longest hold or Total time). The dashed gold line is your best and a gold ring marks a new record. Est. 1RM = weight × (1 + reps ÷ 30), only a rough estimate."),
       L("Ketuk gerakan di <b>Rekor per gerakan</b> untuk langsung membuka grafiknya. Semua dihitung di perangkatmu tanpa mengirim data.", "Tap an exercise under <b>Records per exercise</b> to open its chart right away. Everything is calculated on your device and no data is sent."),
       L("<b>Pengingat latihan</b>: di tab Fitness pilih hari dan jam, lalu ketuk <b>Aktifkan</b>. Alarm berbunyi di aplikasi Android, juga saat aplikasi ditutup, dengan nada dan volume yang sama seperti adzan (Pengaturan > Mode). Hari yang sudah ada sesinya dilewati. Di browser tidak ada notifikasi.", "<b>Workout reminder</b>: in the Fitness tab pick days and a time, then tap <b>Turn on</b>. An alarm rings in the Android app, even when it is closed, with the same tone and volume as the adhan (Settings > Mode). Days that already have a session are skipped. A browser shows no notification."),
       L("<b>Bagikan sesi</b>: ketuk 📤 di riwayat sesi fitness untuk membuat kartu gambar berisi durasi, kalori, volume, dan gerakan terbaik (🏆 menandai rekor baru). Pilih Bagikan atau Simpan gambar. Kartu digambar di perangkatmu.", "<b>Share a session</b>: tap 📤 in the fitness session history to make an image card with duration, calories, volume, and best sets (🏆 marks a new record). Choose Share or Save image. The card is drawn on your device."),
@@ -22100,19 +22540,41 @@ paint();
       L("<b>Tandai sudah kuselesaikan</b> hanya berhasil bila ada aktivitas GPS valid di Riwayat yang mengikuti rute itu (dicek di perangkatmu dan diperiksa lagi oleh server), direkam setelah rute itu dibagikan. Rute buatanmu sendiri tidak dihitung. Setelah itu kamu bisa memberi bintang dan ulasan singkat.", "<b>Mark as completed</b> only works if a valid GPS activity in History follows that route (checked on your device and again by the server), recorded after the route was shared. Your own routes do not count. Then you can leave a star rating and short review."),
       L("Membagikan rute opsional dan bawaannya tidak ada yang dibagikan. Buka Riwayat, ketuk aktivitas GPS valid, lalu <b>Bagikan sebagai rute publik</b>. Awal dan akhir dipangkas 300, 500, atau 1.000 m, dan yang dikirim hanya nama, jenis, panjang, estimasi durasi, tanjakan, maksimal 80 titik rute, dan kode area, tanpa waktu, judul aktivitas, atau rute asli. Rute tampil bagi semua pengguna yang masuk akun.", "Sharing a route is optional and nothing is shared by default. Open History, tap a valid GPS activity, then <b>Share as a public route</b>. The start and end are trimmed by 300, 500, or 1,000 m, and only the name, sport, length, estimated duration, elevation gain, up to 80 route points, and an area code are sent, with no times, activity title, or original route. The route is visible to all signed-in users."),
       L("<b>Hapus dari Jelajahi Rute</b> menghapus satu rute. Tombol <b>Hapus semua data Jelajahi Rute-ku</b> di tab Rute menghapus rute, tanda selesai, ulasan, dan laporanmu dari server. <b>Laporkan rute</b> menyembunyikan rute itu darimu dan memberi tahu pengelola.", "<b>Remove from Explore Routes</b> deletes one route. <b>Delete all my Explore Routes data</b> in the Routes tab removes your routes, completions, reviews, and reports from the server. <b>Report route</b> hides that route for you and notifies the maintainer.")]) +
-    "<h3>" + L("15. Fitness (tanpa GPS)", "15. Fitness (no GPS)") + "</h3>" + li([
-      L("Buka tab <b>Fitness</b>, pilih jenis (<b>Beban, Kardio, HIIT, Tanpa alat, Yoga</b>), lalu ketuk <b>MULAI</b>. Atau isi <b>durasi manual</b> (1 menit sampai 12 jam) dan ketuk <b>Simpan sesi</b>.", "Open the <b>Fitness</b> tab, pick a type (<b>Weights, Cardio, HIIT, Bodyweight, Yoga</b>), then tap <b>START</b>. Or enter a <b>manual duration</b> (1 minute to 12 hours) and tap <b>Save session</b>."),
-      L("Untuk <b>Beban</b> dan <b>Tanpa alat</b>, tambah gerakan lalu catat tiap set (repetisi × beban). <b>Volume</b> dan <b>🏆 PR</b> dihitung otomatis. <b>Ulangi sesi terakhir</b> menyalin daftar gerakan sesi sebelumnya. Pilih <b>rutinitas terpandu</b> (7 Menit Tanpa Alat, HIIT 10 Menit, Perut 6 Menit, Peregangan 5 Menit) untuk diikuti langkah demi langkah dengan timer mulai dan istirahat, suara, dan getar. Tutorial suara tiap gerakan dibacakan setiap gerakan muncul (Bahasa Indonesia, hidupkan atau matikan kapan saja lewat tombol Tutorial suara gerakan). Di catatan beban ada <b>templat</b> (Dada & Trisep, Kaki, dll) dan kamu bisa <b>💾 menyimpan rutinitas sendiri</b> (maksimal 10). Salah catat? Ketuk <b>✎</b> di riwayat untuk mengubah jenis, durasi, gerakan, atau set.", "For <b>Weights</b> and <b>Bodyweight</b>, add exercises and log each set (reps × weight). <b>Volume</b> and <b>🏆 PR</b> are calculated automatically. <b>Repeat last session</b> copies the exercise list from your previous session. Pick a <b>guided routine</b> (7-Minute No Equipment, 10-Minute HIIT, 6-Minute Abs, 5-Minute Stretch) to follow step by step with work and rest timers, sound, and vibration. A voice tutorial for each exercise plays every time it appears (Indonesian only, switch it on or off anytime with the Exercise tutorial voice button). The weight log has <b>templates</b> (Chest & Triceps, Legs, etc.) and you can <b>💾 save your own routines</b> (up to 10). Logged something wrong? Tap <b>✎</b> in the history to change the type, duration, exercises, or sets."),
+    "<h3>" + L("15. Fitness (tanpa GPS): cara memakai", "15. Fitness (no GPS): how to use it") + "</h3>" + li([
+      L("<b>Fitness</b> adalah menu untuk mencatat latihan di dalam ruangan atau di rumah tanpa GPS: angkat beban, senam, HIIT, sampai peregangan. Kamu bisa mencatat durasi, gerakan, set, dan beban, lalu melihat kemajuanmu. Semua data tersimpan di HP dan bisa dipakai tanpa internet.", "<b>Fitness</b> is the menu for logging indoor or at-home workouts without GPS: weights, bodyweight, HIIT, and stretching. You can log duration, exercises, sets, and weights, then watch your progress. All data stays on your phone and works without internet."),
+      L("<b>Cara mulai</b>: (1) pilih jenis latihan di deretan atas (kegunaan tiap jenis dijelaskan di bagian berikutnya), (2) ketuk <b>▶ MULAI</b> lalu berlatih, (3) ketuk <b>■ SELESAI</b> untuk menyimpan. Sesi yang kurang dari 1 menit akan ditanya dulu apakah mau disimpan sebagai 1 menit.", "<b>How to start</b>: (1) pick a workout type in the top row (what each type is for is explained in the next section), (2) tap <b>▶ START</b> and train, (3) tap <b>■ FINISH</b> to save. A session under 1 minute will ask whether to save it as 1 minute."),
+      L("<b>⏸ JEDA</b> menghentikan waktu sementara dan <b>▶ LANJUT</b> meneruskannya. <b>Buang sesi</b> membatalkan sesi yang sedang berjalan. Bila menu tertutup saat sesi berjalan, sesi dipulihkan dalam <b>keadaan jeda</b> (maksimal 24 jam) dan waktu saat menu tertutup tidak dihitung.", "<b>⏸ PAUSE</b> stops the clock for a moment and <b>▶ RESUME</b> continues it. <b>Discard session</b> cancels the running session. If the menu closes during a session, it is restored <b>paused</b> (up to 24 hours) and time while closed is not counted."),
+      L("<b>Lupa menyalakan timer?</b> Buka bagian <b>Input manual</b>, isi durasi (1 menit sampai 12 jam), lalu ketuk <b>Simpan sesi</b>.", "<b>Forgot to start the timer?</b> Open the <b>Manual entry</b> section, enter the duration (1 minute to 12 hours), then tap <b>Save session</b>."),
+      L("<b>Istilah dasar</b>: <b>repetisi</b> (rep) = berapa kali satu gerakan diulang berturut-turut; <b>set</b> = satu rangkaian repetisi tanpa jeda; <b>beban</b> = berat yang diangkat dalam kg. Contoh: 3 set × 10 repetisi × 40 kg berarti kamu mengulang gerakan 10 kali, istirahat, lalu melakukannya 3 putaran dengan beban 40 kg. <b>Volume</b> = total repetisi × beban dari semua set, dan <b>🏆 PR</b> = set terbaikmu untuk satu gerakan.", "<b>Basic terms</b>: <b>reps</b> = how many times you repeat one movement in a row; <b>set</b> = one run of reps without a break; <b>weight</b> = the load you lift, in kg. Example: 3 sets × 10 reps × 40 kg means you repeat the move 10 times, rest, and do 3 rounds with 40 kg. <b>Volume</b> = total reps × weight over all sets, and <b>🏆 PR</b> = your best set for one exercise."),
+      L("<b>Catatan latihan</b> (jenis <b>Beban</b> dan <b>Tanpa alat</b>): tambah gerakan, lalu ketuk <b>＋ Set</b> setiap selesai satu set dan isi repetisi serta bebannya. <b>Volume</b> dan <b>🏆 PR</b> dihitung otomatis. Maksimal 30 set per gerakan.", "<b>Workout log</b> (<b>Weights</b> and <b>Bodyweight</b> types): add an exercise, then tap <b>＋ Set</b> after each set and fill in the reps and weight. <b>Volume</b> and <b>🏆 PR</b> are calculated automatically. Up to 30 sets per exercise."),
+      L("<b>Gerakan tahan</b> (Plank, Wall sit, peregangan leher, dada, paha, dan Child's pose) dicatat <b>durasinya dalam detik</b>, bukan repetisi. Beban hanya untuk Plank dan Wall sit.", "<b>Holds</b> (Plank, Wall sit, and the neck, chest, quad, hamstring and Child's pose stretches) are logged as <b>duration in seconds</b>, not reps. Only Plank and Wall sit take a weight."),
+      L("Bingung memilih gerakan? Pakai <b>templat</b> (Dada & Trisep, Punggung & Bisep, Kaki, Full body) atau ketuk <b>🔁 Ulangi sesi terakhir</b> untuk menyalin daftar gerakan sesi sebelumnya. Rutinitas favoritmu bisa disimpan lewat <b>💾 Simpan rutinitas</b> (maksimal 10). Salah catat? Ketuk <b>✎</b> di riwayat untuk mengubah jenis, durasi, gerakan, atau set.", "Not sure which exercises to pick? Use a <b>template</b> (Chest & Triceps, Back & Biceps, Legs, Full body) or tap <b>🔁 Repeat last session</b> to copy the exercise list from your previous session. Save your favorites with <b>💾 Save routine</b> (up to 10). Logged something wrong? Tap <b>✎</b> in the history to change the type, duration, exercises, or sets."),
+      L("Tidak tahu cara melakukan sebuah gerakan? Setelah gerakan ditambahkan, ketuk <b>📖 Cara melakukan</b> untuk melihat animasi gerakan, otot yang bekerja (menyala oranye), dan tips singkat.", "Not sure how to do an exercise? After adding it, tap <b>📖 How to do it</b> to see the animation, the working muscles (lit orange), and short tips."),
+      L("<b>Rutinitas terpandu</b> cocok untuk pemula karena tinggal mengikuti: 7 Menit Tanpa Alat, HIIT 10 Menit, Perut 6 Menit, dan Peregangan 5 Menit. Ketuk <b>▶</b> pada rutinitas, lalu aplikasi mengatur waktu gerak dan istirahat, memberi nada dan getar, serta membacakan tutorial suara tiap gerakan (Bahasa Indonesia, bisa dimatikan lewat tombol Tutorial suara gerakan).", "<b>Guided routines</b> suit beginners because you just follow along: 7-Minute No Equipment, 10-Minute HIIT, 6-Minute Abs, and 5-Minute Stretch. Tap <b>▶</b> on a routine and the app handles work and rest timing, plays tones and vibration, and reads a voice tutorial for each exercise (Indonesian only, switch it off with the Exercise tutorial voice button)."),
+      L("<b>Tantangan Hari Ini</b> merekomendasikan satu kelompok otot tiap hari: Senin sampai Sabtu berisi kaki, dada, lengan, punggung, perut, dan bahu dengan urutan yang diacak tiap pekan (otot yang saling membantu tidak berurutan), Minggu untuk pemulihan. Ketuk rekomendasinya, pilih level <b>Pemula</b>, <b>Standar</b>, atau <b>Profesional</b>, lalu ketuk <b>MULAI TANTANGAN</b>.", "<b>Today's Challenge</b> recommends one muscle group per day: Monday to Saturday cover legs, chest, arms, back, abs, and shoulders in an order reshuffled weekly (muscles that assist each other are not back to back), and Sunday is for recovery. Tap the recommendation, choose <b>Beginner</b>, <b>Intermediate</b>, or <b>Advanced</b>, then tap <b>START CHALLENGE</b>."),
       L("<b>Istirahat otomatis</b> (60, 90, atau 120 detik) mulai setelah tiap set dan memberi tahu saat selesai. Di Android alarmnya tetap berbunyi saat aplikasi di latar belakang atau layar terkunci, dengan nada dan volume yang sama seperti adzan.", "<b>Auto rest</b> (60, 90, or 120 seconds) starts after each set and alerts you when it ends. On Android the alarm still rings when the app is in the background or the screen is locked, with the same tone and volume as the adhan."),
-      L("Kalori = MET × berat badan × jam (isi berat badan di kotak yang muncul di atas tab Fitness; sebelum diisi dipakai 60 kg) (Beban 5, Kardio 7, HIIT 8, Tanpa alat 5, Yoga 2,5). Ini <b>perkiraan kasar</b>.", "Calories = MET × body weight × hours (set your weight in the box at the top of the Fitness tab; until then 60 kg is used) (Weights 5, Cardio 7, HIIT 8, Bodyweight 5, Yoga 2.5). This is a <b>rough estimate</b>."),
-      L("Bila menu ditutup saat sesi berjalan, sesi dipulihkan dalam <b>keadaan jeda</b> (maksimal 24 jam) dan waktu saat menu tertutup tidak dihitung.", "If the menu closes during a session, it is restored <b>paused</b> (up to 24 hours) and time while closed is not counted."),
+      L("<b>Kalori</b> = MET × berat badan × jam. Isi berat badan di kotak atas tab Fitness (sebelum diisi dipakai 60 kg). Nilai MET tiap jenis latihan ada di bagian berikutnya. Ini <b>perkiraan kasar</b>, bukan hasil ukur.", "<b>Calories</b> = MET × body weight × hours. Set your weight in the box at the top of the Fitness tab (until then 60 kg is used). The MET value of each workout type is in the next section. This is a <b>rough estimate</b>, not a measurement."),
       L("Data fitness hanya di perangkatmu (maksimal 300 sesi) dan belum ikut Tantangan, Feed, atau peringkat teman.", "Fitness data stays on your device (up to 300 sessions) and is not part of Challenges, Feed, or friends ranking.")]) +
+    "<h3>" + L("15b. Kegunaan tiap jenis latihan", "15b. What each workout type is for") + "</h3>" + li([
+      L("Ada 5 jenis latihan di deretan atas. Pilih sebelum menekan <b>▶ MULAI</b>. Jenis latihan menentukan cara mencatat dan perkiraan kalori lewat nilai <b>MET</b>, yaitu ukuran seberapa berat sebuah aktivitas dibanding diam: makin besar angkanya, makin banyak kalori yang terbakar per jam.", "There are 5 workout types in the top row. Pick one before tapping <b>▶ START</b>. The type decides how you log and the calorie estimate through its <b>MET</b> value, a measure of how demanding an activity is compared with resting: the bigger the number, the more calories burned per hour."),
+      L("<b>🏋️ Beban</b> (MET 5): latihan mengangkat, mendorong, atau menarik beban, seperti barbel, dumbel, atau mesin di gym.<br><b>Kegunaan:</b> membuat otot lebih kuat dan besar, menguatkan tulang dan sendi, membantu tubuh membakar lemak, dan membuat tugas sehari-hari seperti mengangkat galon atau naik tangga terasa lebih ringan.<br><b>Cocok untuk:</b> kamu yang ingin badan lebih kuat atau berotot dan punya akses ke alat (di gym atau di rumah).<br><b>Contoh gerakan:</b> Squat, Bench press, Deadlift, Lat pulldown, Biceps curl.<br><b>Di aplikasi:</b> catat tiap gerakan lengkap dengan set, repetisi, dan beban. Aplikasi menghitung <b>volume</b> dan memberi tanda <b>🏆</b> saat kamu memecahkan rekor.<br><b>Tips pemula:</b> mulai dari beban ringan sampai gerakannya benar, misalnya 2–3 set × 8–12 repetisi, lalu naikkan beban sedikit demi sedikit.", "<b>🏋️ Weights</b> (MET 5): lifting, pushing, or pulling a load, such as barbells, dumbbells, or gym machines.<br><b>What it is for:</b> making muscles stronger and bigger, strengthening bones and joints, helping the body burn fat, and making daily tasks like carrying a water jug or climbing stairs feel easier.<br><b>Good for:</b> anyone who wants to get stronger or more muscular and has access to equipment (at a gym or at home).<br><b>Example exercises:</b> Squat, Bench press, Deadlift, Lat pulldown, Biceps curl.<br><b>In the app:</b> log each exercise with its sets, reps, and weight. The app calculates <b>volume</b> and marks a <b>🏆</b> when you break a record.<br><b>Beginner tip:</b> start light until the movement is right, for example 2–3 sets × 8–12 reps, then add weight little by little."),
+      L("<b>🚴 Kardio</b> (MET 7): latihan yang membuat jantung dan napas bekerja lebih cepat selama beberapa menit tanpa henti, seperti sepeda statis, treadmill, elliptical, lompat tali, atau senam aerobik.<br><b>Kegunaan:</b> menguatkan jantung dan paru-paru, menambah stamina, membantu membakar kalori dan menurunkan berat badan, serta membuat badan lebih segar.<br><b>Cocok untuk:</b> pemula yang ingin stamina lebih baik, program menurunkan berat badan, atau pemanasan sebelum latihan beban.<br><b>Di aplikasi:</b> pilih Kardio, ketuk <b>▶ MULAI</b>, lalu <b>■ SELESAI</b> (atau pakai Input manual). Kalori dihitung dari durasi. Untuk jalan, lari, atau bersepeda di luar ruangan yang ingin dicatat jaraknya, pakai menu <b>Lari & Jelajah</b> (GPS).<br><b>Tips pemula:</b> mulai 15–20 menit dengan tempo sedang, yaitu napas lebih cepat tetapi kamu masih bisa mengobrol.", "<b>🚴 Cardio</b> (MET 7): exercise that keeps your heart and breathing working harder for several minutes without stopping, such as a stationary bike, treadmill, elliptical, jump rope, or aerobics.<br><b>What it is for:</b> strengthening the heart and lungs, building stamina, helping burn calories and lose weight, and leaving you feeling fresher.<br><b>Good for:</b> beginners who want better stamina, weight-loss plans, or a warm-up before weights.<br><b>In the app:</b> pick Cardio, tap <b>▶ START</b>, then <b>■ FINISH</b> (or use Manual entry). Calories come from the duration. For outdoor walks, runs, or rides where you want the distance logged, use the <b>Run & Explore</b> menu (GPS).<br><b>Beginner tip:</b> start with 15–20 minutes at a moderate pace, meaning faster breathing but you can still hold a conversation."),
+      L("<b>🔥 HIIT</b> (MET 8): <i>High-Intensity Interval Training</i>, yaitu bergantian antara gerakan keras dalam waktu singkat (misalnya 40 detik) dan istirahat sebentar (misalnya 20 detik).<br><b>Kegunaan:</b> membakar banyak kalori dalam waktu singkat, melatih stamina dan kekuatan sekaligus, dan praktis bagi yang waktunya terbatas.<br><b>Cocok untuk:</b> yang sudah terbiasa berolahraga ringan dan ingin latihan singkat tapi padat. Intensitasnya tinggi, jadi pemula sebaiknya mencoba pelan-pelan.<br><b>Contoh gerakan:</b> Burpee, Mountain climber, Jumping jack, Lutut tinggi, Squat lompat.<br><b>Di aplikasi:</b> coba rutinitas terpandu <b>HIIT 10 Menit</b> (40 detik gerak, 20 detik istirahat) yang mengatur waktunya untukmu, atau catat sesi dengan timer.<br><b>Tips pemula:</b> cukup 1–2 kali seminggu dengan jeda sehari di antaranya. Berhenti bila pusing, mual, atau sesak berlebihan, dan jangan lupa pemanasan.", "<b>🔥 HIIT</b> (MET 8): <i>High-Intensity Interval Training</i>, alternating hard bursts of movement (for example 40 seconds) with short rests (for example 20 seconds).<br><b>What it is for:</b> burning lots of calories in a short time, training stamina and strength together, and fitting a busy schedule.<br><b>Good for:</b> people already used to light exercise who want a short but intense workout. The intensity is high, so beginners should ease in.<br><b>Example exercises:</b> Burpees, Mountain climbers, Jumping jacks, High knees, Jump squats.<br><b>In the app:</b> try the guided <b>10-Minute HIIT</b> routine (40 seconds work, 20 seconds rest), which handles the timing for you, or log a session with the timer.<br><b>Beginner tip:</b> 1–2 times a week with a rest day in between is enough. Stop if you feel dizzy, nauseous, or extremely out of breath, and don't skip the warm-up."),
+      L("<b>💪 Tanpa alat</b> (MET 5): latihan memakai berat badan sendiri sebagai beban, jadi tidak perlu alat dan bisa dilakukan di mana saja.<br><b>Kegunaan:</b> membangun kekuatan dasar, melatih otot inti (perut dan punggung bawah), keseimbangan, dan koordinasi. Cocok untuk membentuk kebiasaan olahraga sebelum beralih ke beban.<br><b>Cocok untuk:</b> pemula, yang berlatih di rumah, atau yang sedang bepergian.<br><b>Contoh gerakan:</b> Push-up, Sit-up, Squat, Lunges, Glute bridge, Plank.<br><b>Di aplikasi:</b> catat gerakan, set, dan repetisi (beban boleh diisi 0). Plank dan Wall sit dicatat dalam detik. Coba rutinitas terpandu <b>7 Menit Tanpa Alat</b> atau <b>Perut 6 Menit</b>.<br><b>Tips pemula:</b> mulai 2 set × 8–10 repetisi. Bila terlalu berat, kurangi repetisi atau pilih versi yang lebih mudah, misalnya push-up dengan lutut menyentuh lantai.", "<b>💪 Bodyweight</b> (MET 5): training that uses your own body weight as the load, so no equipment is needed and you can do it anywhere.<br><b>What it is for:</b> building basic strength, training the core (abs and lower back), balance, and coordination. A good way to build an exercise habit before moving on to weights.<br><b>Good for:</b> beginners, people training at home, or anyone traveling.<br><b>Example exercises:</b> Push-ups, Sit-ups, Squats, Lunges, Glute bridge, Plank.<br><b>In the app:</b> log exercises, sets, and reps (weight can be 0). Plank and Wall sit are logged in seconds. Try the guided <b>7-Minute No Equipment</b> or <b>6-Minute Abs</b> routines.<br><b>Beginner tip:</b> start with 2 sets × 8–10 reps. If it is too hard, lower the reps or choose an easier version, such as push-ups with your knees on the floor."),
+      L("<b>🧘 Yoga / peregangan</b> (MET 2,5): gerakan lembut yang menahan posisi dengan napas teratur untuk melenturkan dan merilekskan tubuh.<br><b>Kegunaan:</b> membuat badan lebih lentur, mengurangi rasa kaku setelah duduk lama atau setelah latihan, membantu otot pulih, memperbaiki postur, dan menenangkan pikiran.<br><b>Cocok untuk:</b> pemanasan atau pendinginan, hari istirahat yang tetap aktif, pagi hari, dan siapa saja yang ingin mulai pelan-pelan.<br><b>Contoh gerakan:</b> Cat-cow, Child's pose, peregangan paha depan dan paha belakang.<br><b>Di aplikasi:</b> catat dengan timer atau Input manual, atau ikuti rutinitas terpandu <b>Peregangan 5 Menit</b>. Kalorinya paling kecil, tetapi manfaat kelenturan dan pemulihannya penting.<br><b>Tips pemula:</b> tahan tiap peregangan sekitar 20–30 detik sambil bernapas pelan. Cukup terasa tertarik, jangan sampai nyeri.", "<b>🧘 Yoga / stretch</b> (MET 2.5): gentle movements that hold positions with steady breathing to loosen and relax the body.<br><b>What it is for:</b> making the body more flexible, easing stiffness after sitting for long or after training, helping muscles recover, improving posture, and calming the mind.<br><b>Good for:</b> warm-ups or cool-downs, active rest days, mornings, and anyone who wants to start slowly.<br><b>Example exercises:</b> Cat-cow, Child's pose, quad and hamstring stretches.<br><b>In the app:</b> log with the timer or Manual entry, or follow the guided <b>5-Minute Stretch</b> routine. It burns the fewest calories, but the flexibility and recovery benefits matter.<br><b>Beginner tip:</b> hold each stretch for about 20–30 seconds while breathing slowly. You should feel a pull, never pain.")]) +
+    "<h3>" + L("15c. Memilih, jadwal, dan keamanan untuk pemula", "15c. Choosing, schedule, and safety for beginners") + "</h3>" + li([
+      L("<b>Bingung memilih?</b> Ingin lebih kuat atau berotot: <b>Beban</b> (atau <b>Tanpa alat</b> bila di rumah). Ingin stamina dan jantung lebih sehat: <b>Kardio</b>. Waktu hanya 10 menit dan sudah terbiasa bergerak: <b>HIIT</b>. Baru mulai atau tidak punya alat: <b>Tanpa alat</b>. Badan kaku atau butuh rileks: <b>Yoga / peregangan</b>.", "<b>Not sure what to pick?</b> Want to get stronger or more muscular: <b>Weights</b> (or <b>Bodyweight</b> at home). Want better stamina and heart health: <b>Cardio</b>. Only 10 minutes and already used to moving: <b>HIIT</b>. Just starting or no equipment: <b>Bodyweight</b>. Stiff body or need to relax: <b>Yoga / stretch</b>."),
+      L("<b>Contoh jadwal pemula (1 minggu)</b>: Senin Tanpa alat, Selasa Kardio 20 menit, Rabu Yoga / peregangan, Kamis Tanpa alat atau Beban, Jumat Kardio 20 menit, Sabtu Yoga / peregangan, Minggu istirahat. Ubah sesuai kemampuan dan waktumu. Ringkasan minggu ini di tab Fitness membantu melihat apakah jadwalnya terpenuhi.", "<b>Sample beginner week</b>: Monday Bodyweight, Tuesday Cardio 20 minutes, Wednesday Yoga / stretch, Thursday Bodyweight or Weights, Friday Cardio 20 minutes, Saturday Yoga / stretch, Sunday rest. Adjust it to your ability and time. The weekly summary in the Fitness tab helps you see whether you stuck to it."),
+      L("<b>Acuan umum</b>: WHO menganjurkan orang dewasa bergerak sedikitnya 150 menit per minggu dengan intensitas sedang, ditambah latihan penguat otot sedikitnya 2 hari per minggu. Tidak perlu langsung mengejar angka ini; mulai dari yang terasa ringan, lalu tambah pelan-pelan.", "<b>General guideline</b>: WHO recommends that adults get at least 150 minutes of moderate activity per week, plus muscle-strengthening activity on at least 2 days per week. You don't need to chase this number right away; start with what feels easy, then build up slowly."),
+      L("<b>Pemanasan dan pendinginan</b>: mulai dengan 3–5 menit gerakan ringan (jalan di tempat, putar bahu) dan akhiri dengan peregangan. Rutinitas <b>Peregangan 5 Menit</b> cocok untuk keduanya.", "<b>Warm-up and cool-down</b>: start with 3–5 minutes of light movement (marching in place, shoulder rolls) and finish with stretching. The <b>5-Minute Stretch</b> routine works for both."),
+      L("<b>Utamakan teknik</b>: pelajari gerakan lewat <b>📖 Cara melakukan</b> sebelum menambah beban atau kecepatan. Naikkan beban atau repetisi sedikit demi sedikit tiap minggu, dan beri otot jeda satu sampai dua hari sebelum melatih bagian yang sama lagi.", "<b>Technique first</b>: learn the movement with <b>📖 How to do it</b> before adding weight or speed. Raise the weight or reps a little each week, and give your muscles one to two days of rest before training the same area again."),
+      L("<b>Dengarkan tubuhmu</b>: hentikan latihan bila terasa nyeri tajam, pusing, sesak berat, atau nyeri dada. Bila punya kondisi kesehatan (misalnya jantung, tekanan darah, hamil, atau cedera) atau sudah lama tidak berolahraga, tanyakan dokter dulu. Angka kalori di aplikasi hanya perkiraan, jadi jangan dipakai untuk memaksa diri.", "<b>Listen to your body</b>: stop if you feel sharp pain, dizziness, severe shortness of breath, or chest pain. If you have a health condition (for example heart problems, blood pressure, pregnancy, or an injury) or haven't exercised in a long time, ask a doctor first. The calorie numbers in the app are only estimates, so don't use them to push yourself too hard.")]) +
     "<h3>" + L("16. Tanya jawab singkat", "16. Quick Q&A") + "</h3>" + li([
       L("<b>GPS lama siap?</b> Pindah ke tempat terbuka, pastikan izin lokasi aktif, lalu tunggu titik GPS berubah hijau sebelum mulai bergerak.", "<b>GPS slow to get ready?</b> Move somewhere open, make sure location permission is on, and wait for the GPS dot to turn green before you move."),
       L("<b>Salah pilih jenis olahraga?</b> Jenis tidak bisa diubah setelah tersimpan. Hapus aktivitasnya lalu catat ulang lewat Input manual.", "<b>Picked the wrong sport?</b> The type can't be changed once saved. Delete the activity and log it again with Manual entry."),
       L("<b>Kalori beda dari jam pintar?</b> Wajar, ini perkiraan dari MET, berat badan, dan kecepatan.", "<b>Calories differ from your smartwatch?</b> That's normal, this is an estimate from MET, weight, and speed."),
       L("<b>Pindah HP?</b> Data ikut tersalin ke akun bila kamu masuk dan sinkronisasi aktif. Kamu juga bisa memakai Cadangkan data di Pengaturan beranda.", "<b>Switching phones?</b> Data is copied to your account if you're signed in with sync on. You can also use Back up data in the home Settings.")]) +
-    "<h3>" + L("16. Tips pemula", "16. Beginner tips") + "</h3>" + li([
+    "<h3>" + L("17. Tips pemula", "17. Beginner tips") + "</h3>" + li([
       L("Tunggu indikator GPS hijau sebelum mulai bergerak supaya jarak awal akurat.", "Wait for the GPS indicator to turn green before you move so the start is accurate."),
       L("Isi berat badan dulu supaya kalori lebih mendekati.", "Set your weight first so calories are closer."),
       L("Ekspor GPX untuk rute yang ingin kamu simpan lama.", "Export GPX for routes you want to keep long-term.")]);
@@ -22120,17 +22582,17 @@ paint();
   /* Panduan dipisah per menu: Olahraga tanpa bagian Fitness; Fitness hanya bagian Fitness. */
   function rulesHtml(){
     const parts = rulesHtmlAll().split(/(?=<h3>)/), intro = parts.shift();
-    const isFit = q => /^<h3>(7b|15)\./.test(q);
-    if(!FITM) return intro + parts.filter(q => !isFit(q)).join("");
+    const isFit = q => /^<h3>(7b|15|15b|15c)\./.test(q);
+    if(!FITM) return intro + parts.filter(q => !isFit(q)).map(q => q.replace(/^<h3>(16|17)\./, (m, n) => "<h3>" + (n - 1) + ".")).join("");   /* tanpa bagian Fitness, nomor Tanya jawab dan Tips naik berurutan setelah 14 */
     const pick = k => parts.find(q => q.indexOf("<h3>" + k + ".") === 0) || "";
     const an = pick("7b").replace(/<ul><li>.*?<\/li>/, "<ul><li>" + L("Tab <b>Analisis</b> menampilkan jumlah sesi, menit, kalori, dan volume dibanding periode sebelumnya, serta grafik volume dan durasi per minggu atau bulan.", "The <b>Analysis</b> tab shows sessions, minutes, calories, and volume compared with the previous period, plus volume and duration charts by week or month.") + "</li>");
     return "<p>" + L("Panduan lengkap Fitness. Data tersimpan di perangkatmu dan bisa dipakai tanpa internet.", "The full guide to Fitness. Data is stored on your device and works without internet.") + "</p>" +
-      pick("15").replace(/^<h3>15\./, "<h3>1.") + an.replace(/^<h3>7b\./, "<h3>2.") +
-      "<h3>" + L("3. Efek suara", "3. Sound effects") + "</h3>" + li([
+      pick("15").replace(/^<h3>15\./, "<h3>1.") + pick("15b").replace(/^<h3>15b\./, "<h3>2.") + pick("15c").replace(/^<h3>15c\./, "<h3>3.") + an.replace(/^<h3>7b\./, "<h3>4.") +
+      "<h3>" + L("5. Efek suara", "5. Sound effects") + "</h3>" + li([
         L("Nada indikator berbunyi saat <b>mulai</b>, <b>jeda/lanjut</b>, <b>set tercatat</b>, <b>🏆 rekor beban baru</b>, 3 detik terakhir <b>istirahat</b>, <b>istirahat selesai</b>, dan <b>sesi selesai</b>. Pada rutinitas terpandu ada nada beda untuk mulai dan istirahat, plus <b>detak detik</b> tiap detik di semua fitur Fitness (latihan berjalan, istirahat, dan rutinitas terpandu). Semua suara ini otomatis bunyi bila <b>Mode</b> di Pengaturan aktif, dan kerasnya mengikuti <b>Volume utama</b>.", "Indicator tones play on <b>start</b>, <b>pause/resume</b>, <b>set logged</b>, <b>🏆 new weight record</b>, the last 3 seconds of <b>rest</b>, <b>rest over</b>, and <b>session finished</b>. Guided routines use different tones for work and rest, plus a <b>clock tick</b> every second across Fitness (running workouts, rest, and guided routines). All of these sounds play automatically when <b>Mode</b> in Settings is on, at the loudness of the <b>Master volume</b>."),
         L("Volume nada dan suara pelatih mengikuti <b>Volume utama</b> di Pengaturan, sama seperti suara lain di aplikasi. Nada dibuat di perangkat, tanpa unduhan.", "Tone and coach-voice volume follow the <b>Master volume</b> in Settings, like every other sound in the app. Tones are generated on your device, no download."),
         L("Agar nada pasti terdengar, biarkan layar menyala dan menu terbuka. Bila layar terkunci, nada indikator bisa tertunda, tetapi alarm istirahat tetap berbunyi lewat alarm sistem di Android.", "To be sure you hear the tones, keep the screen on and the menu open. If the screen is locked, the indicator tones may be delayed, but the rest alarm still rings through the Android system alarm.")]) +
-      "<h3>" + L("4. Berat badan", "4. Body weight") + "</h3>" + li([
+      "<h3>" + L("6. Berat badan", "6. Body weight") + "</h3>" + li([
         L("Isi berat badan (30 sampai 250 kg) lewat kotak di atas tab Fitness. Sebelum diisi, kalori dihitung dengan 60 kg.", "Set your body weight (30 to 250 kg) in the box at the top of the Fitness tab. Until then, calories use 60 kg."),
         L("<b>Riwayat berat badan</b> dan <b>Pengingat timbang mingguan</b> ada di bagian bawah tab <b>Analisis</b>. Satu catatan per hari, dan berat terbaru dipakai untuk kalori sesi berikutnya.", "<b>Body weight history</b> and the <b>weekly weigh-in reminder</b> are at the bottom of the <b>Analysis</b> tab. One log per day, and the latest weight is used for the next session's calories.")]);
   }
