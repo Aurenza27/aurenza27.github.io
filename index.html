@@ -20594,12 +20594,13 @@ const GE = [
 GE.forEach(r => { RN[r.k] = r; });
 /* Tombol saklar "Pakai alat" (sama seperti tombol tutorial suara): hidup = daftar rutinitas mencampur gerakan tanpa alat dan pakai alat; mati = hanya gerakan tanpa alat. Bawaan: mati. */
 let eqOn = +load("fiteq", 0) ? 1 : 0;
+function eqCount(on){ const u = {}; (on ? GR.concat(GE) : GR).forEach(r => r.ex.forEach(c => { u[c] = 1; })); return Object.keys(u).length; }
 function eqRow(){
   const on = !!eqOn, b = el("button", "tvr" + (on ? " on" : "")); b.type = "button";
   b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on ? "true" : "false");
-  const tx = el("span", "tx");
+  const tx = el("span", "tx"), nEx = eqCount(on);   /* total gerakan berbeda yang tampil di daftar rutinitas terpandu, sesuai status tombol */
   tx.append(el("b", "", L("Pakai alat", "Use equipment")),
-    el("small", "", on ? L("Aktif · campur gerakan tanpa alat dan pakai alat (berlaku di semua kategori)", "On · mix of no-equipment and equipment moves (applies to every category)") : L("Mati · hanya gerakan tanpa alat (berlaku di semua kategori)", "Off · no-equipment moves only (applies to every category)")));
+    el("small", "", on ? L("Aktif · " + nEx + " gerakan tampil · campur gerakan tanpa alat dan pakai alat (berlaku di semua kategori)", "On · " + nEx + " exercises shown · mix of no-equipment and equipment moves (applies to every category)") : L("Mati · " + nEx + " gerakan tampil · hanya gerakan tanpa alat (berlaku di semua kategori)", "Off · " + nEx + " exercises shown · no-equipment moves only (applies to every category)")));
   b.append(el("span", "ic", "🏋️"), tx, el("span", "sw"));
   b.onclick = () => { eqOn = eqOn ? 0 : 1; save("fiteq", eqOn); renderFit(); };
   return b;
