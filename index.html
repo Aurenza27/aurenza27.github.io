@@ -20660,7 +20660,8 @@ function p30StartG(d){
   if(fitEx.some(e => e.s.length) && !confirm(L("Catatan gerakan yang sedang dibuat akan diganti. Lanjutkan?", "The exercise log in progress will be replaced. Continue?"))) return;
   fitT = "w"; fitEx = pl.ex.map(x => ({n:x.n, s:[], tg:x.tg})); fitDraft(); fitRest = pl.rs; fitRestEnd = 0;
   save("fitpd", {d:d, ts:Date.now()});
-  fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; fitSecO.log = 1; save("fitsec", fitSecO); sfx("start", 60); renderFit();
+  fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; fitSecO.log = 1; save("fitsec", fitSecO); sfx("start", 60);
+  gsMan = 0; gsV = null; gsHold = null; gsLast = -1; renderFit(); setTimeout(() => { if(fit.st !== "idle") gsVoice(gsCur()); }, 700);
 }
 let p30Sel = 0;
 /* ===== TANTANGAN HARI INI: rekomendasi kelompok otot harian + program 3 level.
@@ -20954,9 +20955,10 @@ function p30Fold(){
     dc.append(el("p", "hint", r.ex.map(nm).join(" → ")));
   } else {
     const pl = p30Gym(sel);
-    dc.append(el("p", "hint", pl.n[en ? 1 : 0] + " · " + pl.ex.length + " " + L("gerakan", "exercises") + " · " + L("istirahat antar set ≈", "rest between sets ≈") + " " + pl.rs + " " + L("dtk", "s")));
-    pl.ex.forEach(x => dc.append(line(x.n, x.tg.s + " set × " + x.tg.r + " " + (x.tg.h ? L("dtk", "s") : "rep") + " · " + L(x.tg.a, x.tg.b))));
-    dc.append(el("p", "hint", L("Pilih beban yang membuat 1–2 repetisi terakhir terasa berat tapi bentuk gerakan tetap rapi. Bila semua set tuntas, naikkan sedikit beban di sesi berikutnya (saran muncul otomatis di catatan). Pemula: mulai ringan dan minta teman menjaga saat beban berat. Dips atau Pull-up terlalu berat? Kurangi repetisinya.", "Pick a weight that makes the last 1–2 reps feel heavy while your form stays clean. When every set is done, add a little weight next session (the suggestion appears in the log automatically). Beginners: start light and use a spotter for heavy lifts. Dips or pull-ups too hard? Cut the reps.")));
+    /* gaya sama dengan mode rumahan: satu baris ringkasan + rangkaian nama gerakan dengan panah */
+    const nSet = pl.ex.reduce((a, x) => a + x.tg.s, 0), tSec = pl.ex.reduce((a, x) => a + x.tg.s * (x.tg.h ? x.tg.r : x.tg.r * 3), 0) + (nSet - 1) * pl.rs;
+    dc.append(el("p", "hint", pl.n[en ? 1 : 0] + " · " + pl.ex.length + " " + L("gerakan", "exercises") + " · " + pl.sets + " set × " + pl.reps + " rep / " + pl.rs + " " + L("dtk istirahat", "s rest") + " · ≈" + Math.round(tSec / 60) + " " + L("mnt", "min")));
+    dc.append(el("p", "hint", pl.ex.map(x => x.n + (x.tg.h ? " (" + x.tg.r + " " + L("dtk", "s") + ")" : "")).join(" → ")));
   }
   const mkb = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
   const today = Object.keys(dn).some(k => lbDayKey(dn[k]) === lbDayKey(Date.now())), go = () => { tr === "h" ? gdStart(p30Home(sel)) : p30StartG(sel); };
@@ -21089,6 +21091,133 @@ function frestSet(){
 }
 function frestOff(){ const n = fremNat(); if(!n) return; try{ Promise.resolve(n.cancel(FREST_ID)).catch(() => {}); }catch(e){} }
 function fitRestStart(){ if(fitRest > 0){ fitRestEnd = Date.now() + fitRest * 1000; fitTk = 0; frestSet(); } }
+/* ===== LAYAR TERPANDU PER SET (Program 30 Hari, mode Pakai alat): satu set per layar, angka terisi otomatis, satu ketukan mencatat set,
+   istirahat otomatis, dan suara tutorial gerakan berikutnya diputar saat istirahat. Data tetap masuk ke catatan (set, repetisi, beban, PR).
+   Gerakan sekarang = gerakan program pertama yang setnya belum penuh dan tidak dilewati (e.sk), jadi tidak ada indeks yang perlu disimpan. ===== */
+let gsMan = 0, gsV = null, gsHold = null, gsLast = -1;
+const gsActive = () => fit.st !== "idle" && fitT === "w" && fitEx.some(e => e.tg);
+function gsCur(){
+  for(let i = 0; i < fitEx.length; i++){ const e = fitEx[i]; if(!e.tg || e.sk) continue; const n = fitSets(e.n, e.s).length; if(n < e.tg.s) return {i:i, e:e, n:n}; }
+  return null;
+}
+function gsProg(){ let t = 0, d = 0; fitEx.forEach(e => { if(!e.tg) return; t += e.tg.s; d += e.sk ? e.tg.s : Math.min(e.tg.s, fitSets(e.n, e.s).length); }); return {t:t, d:d}; }
+/* angka awal: repetisi = target program (atau set terakhir sesi ini); beban = set terakhir sesi ini, lalu saran sesi lalu, lalu PR */
+function gsDef(e, all){
+  const wOk = holdKg(e.n), mine = fitSets(e.n, e.s), last = mine[mine.length - 1];
+  const lx = fitLastEx(e.n, all), sg = lx ? fitSuggest(lx.top) : null, pr = fitPR(e.n, all), ref = last || sg || pr;
+  return {r:last ? last[0] : e.tg.r, k:wOk && ref ? ref[1] : 0};
+}
+const gsVoiceOn = () => Object.keys(vxEls).some(k => k.indexOf("t:") === 0 && !vxEls[k].paused && !vxEls[k].ended);
+function gsVoice(c){
+  try{
+    if(!c || !tutOn || !sfxLv || !soundOn() || lang === "en") return;
+    const f = FXA[fxKey(c.e.n)]; if(!f || vxBad["t:" + f]) return;
+    cue("tick", 0, ["t:" + f]);
+  }catch(x){}
+}
+function gsRestEnd(){ const b = $("gsRestBox"); if(b) b.style.display = "none"; }
+function gsCommit(e, r, k){
+  const hold = isHold(e.n), all = fitList();
+  if(hold && !(r >= 1 && r <= 3600)){ toast(L("Isi durasi (1–3600 detik).", "Enter the duration (1–3600 seconds).")); return false; }
+  if(!hold && !(r >= 1 && r <= 999)){ toast(L("Isi repetisi (1–999).", "Enter reps (1–999).")); return false; }
+  if(!(k >= 0 && k <= 999)){ toast(L("Beban 0–999 kg.", "Weight 0–999 kg.")); return false; }
+  if(e.s.length >= 30){ toast(L("Maksimal 30 set per gerakan.", "Maximum 30 sets per exercise.")); return false; }
+  const pr0 = fitPR(e.n, all.concat([{ex:fitEx}])), ci = fitEx.indexOf(e), kk = Math.round(k * 100) / 100;
+  e.s.push(hold ? [r, kk, 1] : [r, kk]); fitDraft(); gsLast = ci; gsHold = null;
+  const nx = gsCur();
+  if(nx) fitRestStart(); else { fitRestEnd = 0; frestOff(); }
+  let hit = false;
+  if(hold && pr0 && r > pr0[0]){ hit = true; toast("🏆 " + L("Rekor durasi baru!", "New duration record!")); sfx("pr", [100, 60, 100, 60, 200]); }
+  else if(!hold && pr0 && pr0[1] > 0 && kk > pr0[1]){ hit = true; toast("🏆 " + L("Rekor beban baru!", "New weight record!")); cue("pr", [100, 60, 100, 60, 200], "record"); }
+  else sfx("set", 40);
+  if(nx && nx.i !== ci) setTimeout(() => { if(fit.st !== "idle") gsVoice(gsCur()); }, hit ? 1800 : 300);   /* suara gerakan berikutnya dibacakan saat istirahat */
+  renderFit(); return true;
+}
+function gsTick(){
+  if(!gsHold) return;
+  if(fit.st === "idle"){ gsHold = null; return; }
+  const n = Date.now(), rem = Math.ceil((gsHold.end - n) / 1000), t = $("gsHoldT");
+  if(t && rem > 0) t.textContent = fmtDur(rem);
+  if(rem > 0 && rem <= 3 && gsHold.tk !== rem){ gsHold.tk = rem; sfx("tick", 40); }
+  if(n >= gsHold.end){ const h = gsHold; gsHold = null; const e = fitEx[h.i]; if(e) gsCommit(e, h.r, h.kg); else renderFit(); }
+}
+/* kolom angka dengan tombol − dan +: bisa ditekan tanpa keyboard, dan angkanya tetap bisa diketik */
+function gsStep(label, val, step, min, max, dec, onCh){
+  const box = el("div"); box.style.cssText = "flex:1;min-width:0";
+  const lb = el("span", "", label); lb.style.cssText = "display:block;font-size:12px;color:var(--muted);text-align:center;margin-bottom:4px";
+  const row = el("div"); row.style.cssText = "display:flex;gap:6px;align-items:center";
+  const inp = el("input"); inp.inputMode = dec ? "decimal" : "numeric"; inp.autocomplete = "off"; inp.value = String(val);
+  inp.style.cssText = "flex:1;min-width:0;width:100%;min-height:48px;text-align:center;font:inherit;font-size:20px;font-weight:700;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:12px";
+  const num = () => +String(inp.value || "0").replace(",", ".") || 0;
+  inp.oninput = () => onCh(num());
+  const mk = (t, d, al) => { const b = el("button", "btn ghost sm", t); b.type = "button"; b.setAttribute("aria-label", al); b.style.cssText = "flex:none;width:46px;min-height:48px;padding:0;letter-spacing:0;font-size:20px";
+    b.onclick = () => { const n = Math.max(min, Math.min(max, Math.round((num() + d) * 100) / 100)); inp.value = String(n); onCh(n); }; return b; };
+  row.append(mk("−", -step, label + " −"), inp, mk("+", step, label + " +")); box.append(lb, row);
+  return {box:box, inp:inp, num:num};
+}
+function gsCard(){
+  const all = fitList(), c = gsCur(), pg = gsProg(), tgl = fitEx.filter(e => e.tg);
+  const w = el("div", "panel"); w.style.marginTop = "14px";
+  const hd = el("div"); hd.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px";
+  hd.append(el("span", "label", c ? L("Gerakan ", "Exercise ") + (tgl.indexOf(c.e) + 1) + "/" + tgl.length + " · Set " + (c.n + 1) + "/" + c.e.tg.s : "🎉 " + L("Semua set tuntas", "All sets done")));
+  const mb = el("button", "btn ghost sm", "✍️ " + L("Catat manual", "Manual log")); mb.type = "button"; mb.style.cssText = "width:auto;min-height:36px;padding:0 12px;letter-spacing:0;flex:none";
+  mb.onclick = () => { gsMan = 1; gsHold = null; renderFit(); };
+  hd.append(mb); w.append(hd);
+  const pb = el("div", "p30bar"), pf = el("i"); pf.style.width = (pg.t ? Math.round(pg.d / pg.t * 100) : 0) + "%"; pb.append(pf); pb.style.marginTop = "8px"; w.append(pb);
+  const pt = el("p", "hint", pg.d + "/" + pg.t + " set"); pt.style.cssText = "text-align:center;margin:6px 0 0"; w.append(pt);
+  if(!c){
+    const m = el("p", "hint", L("Tekan ■ SELESAI di atas untuk menyimpan sesi. Mau menambah gerakan lain? Ketuk Catat manual.", "Press ■ FINISH above to save the session. Want to add another exercise? Tap Manual log.")); m.style.textAlign = "center"; w.append(m); return w;
+  }
+  const e = c.e, tg = e.tg, hold = isHold(e.n), wOk = holdKg(e.n);
+  const nm = el("div", "", e.n); nm.style.cssText = "text-align:center;font-size:24px;font-weight:800;margin:12px 0 2px;overflow-wrap:anywhere"; w.append(nm);
+  const tp = el("p", "hint", "🎯 " + L("Target: ", "Target: ") + tg.s + " set × " + tg.r + " " + (hold ? L("dtk", "s") : "rep") + " · " + L(tg.a, tg.b)); tp.style.cssText = "text-align:center;margin:0;color:var(--gold2);font-weight:700"; w.append(tp);
+  /* kotak istirahat: hitung mundur diperbarui oleh jam sesi (fitUpd), disembunyikan tanpa render ulang supaya angka yang sedang diubah tidak hilang */
+  const rb = el("div"); rb.id = "gsRestBox"; rb.style.cssText = "margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;text-align:center;background:rgba(255,255,255,.03)";
+  if(!(fitRestEnd > 0)) rb.style.display = "none";
+  const rt = el("b"); rt.id = "gsRs"; rt.style.cssText = "display:block;font-size:30px;color:var(--gold2)"; rt.textContent = fitRestEnd > 0 ? fmtDur(Math.max(0, Math.ceil((fitRestEnd - Date.now()) / 1000))) : "";
+  const rl = el("small", "", "⏱ " + L("Istirahat. Berikutnya: ", "Rest. Next: ") + e.n + " · Set " + (c.n + 1)); rl.style.cssText = "display:block;color:var(--muted)";
+  const rk = el("button", "btn ghost sm", "⏭ " + L("Lewati istirahat", "Skip rest")); rk.type = "button"; rk.style.cssText = "width:auto;min-height:36px;padding:0 14px;letter-spacing:0;margin-top:8px";
+  rk.onclick = () => { fitRestEnd = 0; frestOff(); gsRestEnd(); };
+  rb.append(rt, rl, rk); w.append(rb);
+  const vb = fxVoiceBtn(fxKey(e.n), el("div")); if(vb) w.append(vb);
+  const lx = fitLastEx(e.n, all);
+  if(lx && !e.s.length){ const sg = fitSuggest(lx.top), sp = el("p", "hint", "💡 " + L("Saran hari ini: ", "Suggestion today: ") + (sg[2] ? holdTxt(sg) : sg[0] + " × " + fitKg(sg[1]) + " kg")); sp.style.cssText = "text-align:center;margin:8px 0 0;color:var(--gold2);font-weight:700"; w.append(sp); }
+  const hw = fxHow(e.n, false); if(hw){ if(c.n === 0) hw.open = true; w.append(hw); }
+  const key = c.i + "|" + e.n;
+  if(!gsV || gsV.key !== key) gsV = Object.assign({key:key}, gsDef(e, all));
+  const sr = el("div"); sr.style.cssText = "display:flex;gap:12px;margin-top:14px";
+  const rs = gsStep(hold ? L("Durasi (dtk)", "Duration (s)") : L("Repetisi", "Reps"), gsV.r, hold ? 5 : 1, 1, hold ? 3600 : 999, false, n => { gsV.r = n; });
+  sr.append(rs.box);
+  let ks = null; if(wOk){ ks = gsStep(L("Beban (kg)", "Weight (kg)"), gsV.k, 2.5, 0, 999, true, n => { gsV.k = n; }); sr.append(ks.box); }
+  w.append(sr);
+  const rv = () => Math.round(rs.num()), kv = () => ks ? ks.num() : 0;
+  const go = el("button", "btn go"); go.type = "button"; go.style.cssText = "margin-top:14px;min-height:56px;font-size:18px;width:100%";
+  if(hold && gsHold && gsHold.i === c.i){
+    const hb = el("div"); hb.style.cssText = "margin-top:14px;text-align:center"; const ht = el("b"); ht.id = "gsHoldT"; ht.style.cssText = "display:block;font-size:44px;color:var(--gold2)"; ht.textContent = fmtDur(Math.max(0, Math.ceil((gsHold.end - Date.now()) / 1000)));
+    hb.append(el("small", "", L("TAHAN POSISI", "HOLD THE POSITION")), ht); w.append(hb);
+    go.textContent = "■ " + L("BATAL", "CANCEL"); go.classList.remove("go"); go.classList.add("ghost"); go.onclick = () => { gsHold = null; renderFit(); };
+  } else if(hold){
+    go.textContent = "▶ " + L("MULAI TAHAN", "START HOLD");
+    go.onclick = () => { const r = rv(); if(!(r >= 1 && r <= 3600)){ toast(L("Isi durasi (1–3600 detik).", "Enter the duration (1–3600 seconds).")); return; } gsHold = {i:c.i, end:Date.now() + r * 1000, r:r, kg:kv()}; sfx("start", 40); renderFit(); };
+  } else {
+    go.textContent = "✓ " + L("SET ", "SET ") + (c.n + 1) + " " + L("SELESAI", "DONE"); go.onclick = () => gsCommit(e, rv(), kv());
+  }
+  w.append(go);
+  if(hold && !(gsHold && gsHold.i === c.i)){ const nt = el("button", "btn ghost sm", L("Catat tanpa timer", "Log without timer")); nt.type = "button"; nt.style.cssText = "margin-top:8px;width:100%;letter-spacing:0"; nt.onclick = () => gsCommit(e, rv(), kv()); w.append(nt); }
+  const r2 = el("div", "row2"); r2.style.marginTop = "10px";
+  const lastOk = gsLast >= 0 && fitEx[gsLast] && fitEx[gsLast].s.length > 0;
+  const ub = el("button", "btn ghost sm", "↩ " + L("Batalkan set", "Undo set")); ub.type = "button"; ub.disabled = !lastOk; ub.style.letterSpacing = "0";
+  ub.onclick = () => { const x = fitEx[gsLast]; if(x && x.s.length){ x.s.pop(); fitDraft(); fitRestEnd = 0; frestOff(); gsHold = null; renderFit(); } };
+  const sk = el("button", "btn ghost sm", "⏭ " + L("Lewati gerakan", "Skip exercise")); sk.type = "button"; sk.style.letterSpacing = "0";
+  sk.onclick = () => { e.sk = 1; fitDraft(); fitRestEnd = 0; frestOff(); gsHold = null; const nx = gsCur(); renderFit(); if(nx) setTimeout(() => { if(fit.st !== "idle") gsVoice(gsCur()); }, 300); };
+  r2.append(ub, sk); w.append(r2);
+  const after = fitEx.filter((x, i) => x.tg && !x.sk && i > c.i);
+  if(after.length){ const nx = el("p", "hint", L("Berikutnya: ", "Up next: ") + after.map(x => x.n).join(" → ")); nx.style.marginTop = "12px"; w.append(nx); }
+  w.append(el("p", "hint", L("Pilih beban yang membuat 1–2 repetisi terakhir terasa berat tapi bentuk gerakan tetap rapi. Bila semua set tuntas, naikkan sedikit beban di sesi berikutnya.", "Pick a weight that makes the last 1–2 reps feel heavy while your form stays clean. When every set is done, add a little weight next session.")));
+  const tv = tutRow(); tv.style.marginTop = "10px"; w.append(tv);
+  return w;
+}
+setInterval(gsTick, 250);
 function fitSave(dur, ts, t){
   dur = Math.round(dur);
   if(!(dur >= 60)){ toast(L("Minimal 1 menit.", "Minimum 1 minute.")); return false; }
@@ -22054,11 +22183,11 @@ function renderFit(){
   fitUpd = () => {
     const s = Math.floor(fitEl() / 1000); tm.textContent = fmtDur(s); kc.textContent = "≈ " + fitKc(fitT, s, 0) + " " + L("kkal", "kcal");
     /* detak detik: tiap detik selama latihan berjalan (semua jenis), termasuk saat istirahat antar set, kecuali 3 detik terakhir istirahat yang sudah ada nada hitungnya */
-    if(sfxLv && soundOn() && fit.st === "run" && fitCk !== s){ fitCk = s; if(!(fitRestEnd > 0 && Math.ceil((fitRestEnd - Date.now()) / 1000) <= 3)) clockTick(s % 2); }
+    if(sfxLv && soundOn() && fit.st === "run" && fitCk !== s){ fitCk = s; if(!(fitRestEnd > 0 && Math.ceil((fitRestEnd - Date.now()) / 1000) <= 3) && !gsVoiceOn()) clockTick(s % 2); }
     if(fitRestEnd > 0){
       const rem = Math.ceil((fitRestEnd - Date.now()) / 1000);
-      if(rem > 0){ rs.textContent = "⏱ " + L("Istirahat ", "Rest ") + fmtDur(rem); if(rem <= 3 && fitTk !== rem){ fitTk = rem; sfx("tick", 40); } }
-      else { fitRestEnd = 0; frestOff(); fitTk = 0; rs.textContent = ""; toast(L("Istirahat selesai. Set berikutnya!", "Rest over. Next set!")); sfx("go", [200, 100, 200]); }
+      if(rem > 0){ rs.textContent = "⏱ " + L("Istirahat ", "Rest ") + fmtDur(rem); { const g2 = $("gsRs"); if(g2) g2.textContent = fmtDur(rem); } if(rem <= 3 && fitTk !== rem){ fitTk = rem; sfx("tick", 40); } }
+      else { fitRestEnd = 0; frestOff(); fitTk = 0; rs.textContent = ""; gsRestEnd(); toast(L("Istirahat selesai. Set berikutnya!", "Rest over. Next set!")); sfx("go", [200, 100, 200]); }
     } else rs.textContent = "";
   };
   fitUpd(); v.append(p);
@@ -22095,8 +22224,12 @@ function renderFit(){
     { const fr = fitFold("rt", "🧭", L("Rutinitas terpandu", "Guided routines"), (eqOn ? GR.length + GE.length : GR.length) + " " + (eqOn ? L("rutinitas (campur alat)", "routines (mixed equipment)") : L("rutinitas tanpa alat", "no-equipment routines")), [rp]); fr.id = "fitRt"; v.append(fr); }
   }
 
+  /* ---- layar terpandu per set (Program 30 Hari mode alat); "Catat manual" kembali ke daftar catatan biasa ---- */
+  const gsOn = gsActive() && !gsMan;
+  if(gsOn) v.append(gsCard());
+  else if(gsActive() && gsMan){ const bk = mkb("ghost sm", "🎯 " + L("Kembali ke mode terpandu", "Back to guided mode"), () => { gsMan = 0; renderFit(); }); bk.style.marginTop = "14px"; v.append(bk); }
   /* ---- catatan gerakan: set x repetisi x beban (jenis Beban dan Tanpa alat) ---- */
-  if(fitT === "w" || fitT === "b"){
+  if((fitT === "w" || fitT === "b") && !gsOn){
     const wp = el("div", "panel");
     const vol = fitVol(fitEx);
     wp.append(el("p", "hint", L("Istirahat otomatis setelah tiap set:", "Auto rest after each set:")));
