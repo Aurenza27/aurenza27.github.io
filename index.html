@@ -21543,7 +21543,7 @@ function vxEl(k){
   if(!a){ a = new Audio(k.indexOf("t:") === 0 ? "assets/tutorial/" + (GTV[k.slice(2)] || k.slice(2)) + ".mp3" : "assets/sfx/" + k + ".mp3"); a.preload = "auto"; a.addEventListener("error", () => { vxBad[k] = 1; }); vxEls[k] = a; }
   return a;
 }
-function vxLoad(){ ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe"].forEach(k => { try{ vxEl(k); }catch(e){} }); }
+function vxLoad(){ ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "perut-kencang", "rileks-bahu", "jeda"].forEach(k => { try{ vxEl(k); }catch(e){} }); }
 function vxStop(){ vxSeq++; Object.keys(vxEls).forEach(k => { try{ vxEls[k].pause(); vxEls[k].onended = null; }catch(e){} }); }
 /* cue: getar + suara (daftar berkas diputar berurutan). Tanpa suara (Mati / berkas hilang): nada lama dipakai. */
 function cue(kind, vib, keys, fin){
@@ -21566,6 +21566,65 @@ function cueId(kind, vib, keys, fin){ if(!vxId()){ sfx(kind, vib); if(fin) fin()
 const vxBusy = () => Object.keys(vxEls).some(k => !vxEls[k].paused && !vxEls[k].ended);
 const l3ok = () => !!(sfxLv && soundOn() && vxId() && !vxBad.last3);
 function warmCue(){ vxLoad(); if(fitT === "y") sfx("start", 60); else cueId("start", 60, "warmup"); }
+/* ===== SARAN TUTOR SUARA (Indonesia): assets/sfx/{bersiap,berikutnya,atur-napas,minum,perut-kencang,rileks-bahu,jeda}.mp3 =====
+   Hanya sesi terpandu menu Fitness. Aturan anti-bentrok:
+   1) tidak pernah memotong suara lain: baru mulai bila saluran suara sepi minimal 0,7 detik;
+   2) tidak pernah dipotong: baru mulai bila selesai SEBELUM aba-aba terjadwal berikutnya (tutorial gerakan, "Bersiap" + 3-2-1, "sisa 10 detik", "setengah jalan", "3 detik terakhir", pindah fase);
+   3) selang-seling: tip hanya muncul tiap 2 fase (KERJA gerakan genap, ISTIRAHAT menuju gerakan ganjil) supaya pelatih tidak cerewet;
+   4) tidak ada tip saat tutorial gerakan memegang timer; detak detik dibisukan selama tip berbunyi;
+   5) berkas hilang = diam (tanpa nada pengganti). Bahasa Inggris = tidak ada tip. */
+const TIPD = {"bersiap":1907, "berikutnya":1437, "atur-napas":6374, "minum":5982, "perut-kencang":2952, "rileks-bahu":3109, "jeda":6557};
+const TIP_REST = ["atur-napas", "minum"], TIP_WORK = ["perut-kencang", "rileks-bahu"];
+function tipMs(k){ try{ const d = vxEls[k] && vxEls[k].duration; return d && isFinite(d) ? Math.ceil(d * 1000) : (TIPD[k] || 3000); }catch(e){ return TIPD[k] || 3000; } }
+const tipOk = k => !vxBad[k];
+function tipPlay(k){
+  try{ const a = vxEl(k); a.pause(); a.currentTime = 0; a.volume = VX_G[sfxLv]; a.onended = null; const q = a.play(); if(q && q.catch) q.catch(() => {}); return true; }catch(e){ return false; }
+}
+/* muat tidak? d = lama tip (ms), left = sisa waktu fase (ms). Dihitung terhadap semua aba-aba terjadwal di gdTick. */
+function gdFits(sq, left, d){
+  const end = left - d;
+  if(sq.ph === "work"){
+    if(end < 600) return false;
+    if(sq.sec >= 20 && !gd.t10 && left > 8000 && end < 10300) return false;
+    if(sq.sec >= 20 && !gd.hf && gd.r.ex.length >= 4 && sq.i === Math.floor((gd.r.ex.length - 1) / 2) && left > sq.sec * 500 && end < sq.sec * 500 + 300) return false;
+    if(sq.sec >= 10 && l3ok() && gd.l3 !== gd.p && end < 4300) return false;
+    return true;
+  }
+  return end >= (sq.sec >= 7 ? 3850 + (tipOk("bersiap") ? tipMs("bersiap") + 450 : 300) : 600);
+}
+function gdTips(sq, left){
+  try{
+    if(!FITM || !gd || gd.tut || !sfxLv || !soundOn() || !vxId() || sq.ph === "ready") return;
+    const n = Date.now(), p = gd.p;
+    if(vxBusy()){ gd.vb = n; return; }
+    /* "Bersiap" tepat sebelum hitung mundur 3-2-1 (istirahat 7 dtk ke atas; jendela dihitung dari lama berkas) */
+    if(sq.ph === "rest" && sq.sec >= 7 && gd.bs !== p && tipOk("bersiap") && !gd.cd){
+      const bd = tipMs("bersiap");
+      if(left <= 3850 + bd + 60){ gd.bs = p; }
+      else if(left <= 3850 + bd + 350){ gd.bs = p; gd.te = n + bd; tipPlay("bersiap"); return; }
+    }
+    if(n - (gd.vb || 0) < 700) return;
+    if(gd.tp !== p){ gd.tp = p; gd.tq = 0; }
+    if((sq.ph === "work") !== (sq.i % 2 === 0)) return;
+    if(gd.tq >= (sq.ph === "rest" ? 2 : 1)) return;
+    if(sq.ph === "work"){ if(sq.sec < 20 || gd.br !== p) return; }   /* setelah slot "breathe" (25% waktu kerja) */
+    else if(sq.sec * 1000 - left < 1500 || gd.cd) return;
+    const ck = sq.ph === "rest" ? "tr" : "tw", pool = sq.ph === "rest" ? TIP_REST : TIP_WORK;
+    let k = null;
+    for(let j = 0; j < pool.length; j++){ const c = pool[((gd[ck] || 0) + j) % pool.length]; if(tipOk(c) && gdFits(sq, left, tipMs(c) + 150)){ k = c; break; } }
+    if(!k) return;
+    gd.tq++; gd[ck] = (gd[ck] || 0) + 1; gd.te = n + tipMs(k) + 150; tipPlay(k);
+  }catch(e){}
+}
+/* istirahat pendek (< 10 dtk) tidak punya suara "next": isi "Berikutnya" bila muat sebelum 3-2-1 / pindah fase (atau bila tutorial gerakan memegang timer) */
+function gdNextShort(sq){
+  try{
+    if(!FITM || !vxId() || !tipOk("berikutnya")) return [];
+    const c = gd.r.ex[sq.i], tut = tutOn && sfxLv && soundOn() && GTV[c] && !vxBad["t:" + c];
+    if(!tut){ const rd = vxEls.rest && vxEls.rest.duration; if(!(rd && isFinite(rd) && rd * 1000 + tipMs("berikutnya") + 250 <= sq.sec * 1000 - (sq.sec >= 7 ? 3850 : 0))) return []; }
+    return ["berikutnya"];
+  }catch(e){ return []; }
+}
 function gdStart(r){
   const q = [{ph:"ready", sec:5, i:0}];
   r.ex.forEach((x, i) => { q.push({ph:"work", sec:r.w, i:i}); if(i < r.ex.length - 1) q.push({ph:"rest", sec:r.r, i:i + 1}); });
@@ -21640,7 +21699,7 @@ function gdAdvance(skip){
   if(gd.p >= gd.seq.length){ cue("done", [200, 80, 200], "done"); gdSave(); gdEnd(); if(tab === "fit" && view === "tab") renderFit(); return; }
   gd.end = Date.now() + gd.seq[gd.p].sec * 1000; gd.bp = -1; gd.cd = gd.t10 = gd.hf = 0; gd.ck = 0;
   if(gd.seq[gd.p].ph === "work") cue("go", [200, 80, 200], "go");
-  else gdCue("rest", 80, (skip ? ["skip"] : []).concat(["rest"], gd.seq[gd.p].sec >= 10 ? ["next"] : []), gd.seq[gd.p].i);
+  else gdCue("rest", 80, (skip ? ["skip"] : []).concat(["rest"], gd.seq[gd.p].sec >= 10 ? ["next"] : gdNextShort(gd.seq[gd.p])), gd.seq[gd.p].i);
   if(tab === "fit" && view === "tab"){ renderFit(); gdFocus(); }
 }
 function gdStop(){
@@ -21663,10 +21722,10 @@ function gdTick(){
       if(!gd.hf && gd.r.ex.length >= 4 && sq.i === Math.floor((gd.r.ex.length - 1) / 2) && left <= sq.sec * 500){ gd.hf = 1; cue("set", 40, "half"); }
       else if(!gd.t10 && rem <= 10 && rem > 8){ gd.t10 = 1; cue("tick", 40, "ten"); }
     }
-    if(sfxLv && soundOn() && !gd.tut && rem > 3 && gd.ck !== rem){ gd.ck = rem; clockTick(rem % 2); }
+    if(sfxLv && soundOn() && !gd.tut && rem > 3 && gd.ck !== rem){ gd.ck = rem; if(!(gd.te > n)) clockTick(rem % 2); }
     if(sq.ph === "work" && sq.sec >= 10 && l3ok()){ if(!gd.tut && gd.l3 !== gd.p && left <= 3900 && left > 0){ gd.l3 = gd.p; cue("tick", 40, "last3"); } }
     else if(!gd.tut && rem <= 3 && rem > 0 && gd.bp !== rem){ gd.bp = rem; if(!gd.cd) sfx("tick", 40); }
-    if(sq.ph === "work" && sq.sec >= 20 && !gd.tut && gd.br !== gd.p && sq.sec - rem >= sq.sec * 0.25){ gd.br = gd.p; if(rem > 8 && !vxBusy() && coachLines(GFX[gd.r.ex[sq.i]]).st) cueId("tick", 0, "breathe"); } }
+    if(sq.ph === "work" && sq.sec >= 20 && !gd.tut && gd.br !== gd.p && sq.sec - rem >= sq.sec * 0.25){ gd.br = gd.p; if(rem > 8 && !vxBusy() && coachLines(GFX[gd.r.ex[sq.i]]).st) cueId("tick", 0, "breathe"); } gdTips(sq, left); }
   if(gdUi.tm && tab === "fit" && view === "tab"){
     gdUi.tm.textContent = fmtDur(Math.max(0, Math.ceil((gd.run ? gd.end - n : gd.left) / 1000)));
     const q = gd.seq[gd.p];
@@ -21699,7 +21758,7 @@ function renderGd(){
   const mkb = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
   const bt = el("div"); bt.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:14px";
   const row = el("div", "row2");
-  row.append(gd.run ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { gd.tut = 0; gd.left = gd.end - Date.now(); gd.run = false; cue("pause", 40, "pause"); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { const n = Date.now(); gd.end = n + gd.left; gd.lt = n; gd.run = true; cue("resume", 40, "resume"); renderFit(); }), mkb("ghost", L("⏭  LEWATI", "⏭  SKIP"), () => { if(!gd.run){ gd.run = true; gd.lt = Date.now(); } gdAdvance(true); }));
+  row.append(gd.run ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { gd.tut = 0; gd.left = gd.end - Date.now(); gd.run = false; cue("pause", 40, vxId() ? ["pause", "jeda"] : "pause"); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { const n = Date.now(); gd.end = n + gd.left; gd.lt = n; gd.run = true; cue("resume", 40, "resume"); renderFit(); }), mkb("ghost", L("⏭  LEWATI", "⏭  SKIP"), () => { if(!gd.run){ gd.run = true; gd.lt = Date.now(); } gdAdvance(true); }));
   bt.append(row, mkb("danger", L("■  SELESAI", "■  FINISH"), gdStop)); v.append(bt);
   v.append(el("p", "hint", L("Layar dijaga tetap menyala bila perangkat mendukung. Bila menu ditutup, sesi terpandu berhenti dan otomatis tersimpan bila sudah berjalan minimal 1 menit.", "The screen is kept on when the device supports it. If the menu is closed, a guided session stops and is saved automatically if it ran at least 1 minute.")));
   gdTick();
