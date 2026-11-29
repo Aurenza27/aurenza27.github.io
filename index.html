@@ -1251,11 +1251,12 @@ h1{font-size:26px;line-height:1.15}
   </div>
   <div id="svSound" hidden>
     <button class="sc" id="sbSound" type="button"></button>
-    <div class="rl open" id="rlMaster"><div class="rlw"><div class="rlc"><span class="rlt" id="mvL"></span><input type="range" id="mV" min="10" max="100" step="5"><p class="abp" id="mvNote" style="margin:8px 0 0"></p></div></div></div>
+    <div class="rl" id="rlMaster"><div class="rlw"><div class="rlc"><span class="rlt" id="mvL"></span><input type="range" id="mV" min="10" max="100" step="5"><p class="abp" id="mvNote" style="margin:8px 0 0"></p></div></div></div>
     <button class="sc" id="sbMusic" type="button" style="display:none"></button>
     <div class="rl" id="rlMusic" style="display:none"><div class="rlw"><div class="rlc"><span class="rlt" id="spML"></span><input type="range" id="spM" min="0" max="100" step="5"></div></div></div>
     <button class="sc" id="sbVibe" type="button"></button>
     <div class="rl" id="rlVibe"><div class="rlw"><div class="rlc"><div class="seg s3" data-k="vlevel"><button class="sg" data-v="low" type="button"></button><button class="sg" data-v="mid" type="button"></button><button class="sg" data-v="high" type="button"></button></div></div></div></div>
+    <button class="sc" id="sbAlVib" type="button"></button>
     <button class="sc" id="sbAlarm" type="button"></button>
     <div class="rl" id="rlAlarm"><div class="rlw"><div class="rlc"><div class="seg" id="alSeg"><button class="sa" data-v="classic" type="button"></button><button class="sa" data-v="beep" type="button"></button><button class="sa" data-v="bell" type="button"></button><button class="sa" data-v="melody" type="button"></button><button class="sa" data-v="siren" type="button"></button></div></div></div></div>
     <button class="sc" id="sbAdz" type="button"></button>
@@ -1787,7 +1788,7 @@ const unesc = s => s.split("</scr@@" + "ipt").join("</scr" + "ipt").split("<!@@"
    Disimpan di satu kunci, lalu ditulis ke kunci tiap menu sebelum menu dibuka dan diterapkan langsung bila menu sedang terbuka.
    Panel ⚙️ di dalam tiap menu disembunyikan. Menu baru: tambahkan kunci & id tombolnya di writeKeys, TOG, dan RNG. */
 const SKEY = "titikhilangs_settings", GAPS = [3, 5, 8, 12, 20, 30];
-const DEF = {sound:true, music:true, read:true, auto:false, scroll:true, mvol:70, aivol:100, gap:8, lang:"id", theme:"navy", fsize:100, fmode:"serif", anim:true, vibe:true, vlevel:"mid", alsnd:"classic", alvol:100, master:50, alarm:true, mmute:false, cc:{}};
+const DEF = {sound:true, music:true, read:true, auto:false, scroll:true, mvol:70, aivol:100, gap:8, lang:"id", theme:"navy", fsize:100, fmode:"serif", anim:true, vibe:true, vlevel:"mid", alvib:true, alsnd:"classic", alvol:100, master:50, alarm:true, mmute:false, cc:{}};
 let S = Object.assign({}, DEF), curMenu = null;
 try{ Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || "{}")); }catch(e){}
 if(!GAPS.includes(S.gap)) S.gap = 8;
@@ -1801,9 +1802,9 @@ S.mvol = Math.min(100, Math.max(0, +S.mvol || 0)); S.aivol = Math.min(100, Math.
 /* ===== Alarm Timer: pilihan suara + volume (dipakai panel Pengaturan, menu Timer, dan alarm native Android) ===== */
 const ALARMS = [["classic","Sirene dua nada","Two-tone siren"],["beep","Bip-bip-bip","Triple beep"],["bell","Lonceng","Bell"],["melody","Nada naik","Rising notes"],["siren","Darurat (sapuan)","Emergency sweep"]];
 if(!ALARMS.some(a => a[0] === S.alsnd)) S.alsnd = "classic";
-S.alvol = 100; /* volume alarm tidak punya pengaturan sendiri: ikut Volume utama */ S.alarm = S.alarm !== false; S.mmute = S.mmute === true;
+S.alvol = 100; /* volume alarm tidak punya pengaturan sendiri: ikut Volume utama */ S.alarm = S.alarm !== false; S.mmute = S.mmute === true; S.alvib = S.alvib !== false;
 window.stAlarmList = ALARMS;
-window.stAlarmCfg = () => ({snd:S.alarm ? S.alsnd : "off", vol:S.alvol, on:S.alarm});
+window.stAlarmCfg = () => ({snd:S.alarm ? S.alsnd : "off", vol:S.alvol, on:S.alarm, vib:S.alvib !== false});
 /* ===== VOLUME UTAMA: satu pengali (S.master, 10-100%) untuk SEMUA suara aplikasi. Dipasang di Home dan di tiap menu (iframe) tanpa mengubah kode menu:
    - WebAudio: semua keluaran lewat satu GainNode di "destination" (nada, efek, alarm web)
    - elemen audio/video: properti volume dibungkus (backsound, suara pelatih, tutorial, adzan web); kode menu tetap membaca nilai aslinya
@@ -1994,9 +1995,19 @@ function watchFrame(){
 }
 /* Ganti tema, mode font, atau ukuran huruf: berpindah dengan crossfade halus (View Transitions). Cadangan untuk WebView lama: transisi warna singkat.
    Tidak dipakai bila Animasi dimatikan atau perangkat meminta gerak dikurangi. Geser slider warna tidak dianimasikan agar tetap ringan. */
+/* Getar alarm: nilainya dikirim ke plugin native StopwatchAlarm (disimpan di HP) supaya alarm, pengingat, dan adzan
+   tetap mengikuti pilihan ini walau aplikasi sedang tertutup. Di web/PWA tidak ada yang perlu dikirim. */
+function syncAlVib(){
+  try{
+    const on = S.alvib !== false; if(window.__alVibSent === on) return;
+    const C = window.Capacitor; if(!(C && C.isNativePlatform && C.isNativePlatform())){ window.__alVibSent = on; return; }
+    const P = (C.Plugins && C.Plugins.StopwatchAlarm) || (C.registerPlugin ? C.registerPlugin("StopwatchAlarm") : null);
+    if(P && P.setVibrate) Promise.resolve(P.setVibrate({on:on})).then(() => { window.__alVibSent = on; }).catch(() => {});
+  }catch(e){}
+}
 function setS(patch){
   S = Object.assign({}, S, patch);
-  const paint = () => { try{ applyToFrame(); }catch(e){} writeKeys(S); paintPanel(); };
+  const paint = () => { try{ applyToFrame(); }catch(e){} writeKeys(S); syncAlVib(); paintPanel(); };
   let calm = false; try{ calm = matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){}
   if(!calm && S.anim !== false && ["theme","fmode","fsize"].some(k => k in patch) && !document.hidden){
     if(document.startViewTransition){ try{ document.startViewTransition(paint); return; }catch(e){} }
@@ -2020,8 +2031,8 @@ const PIC = {
 PIC.vibe = GI('<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 8v8M19.5 8v8M2 10.5v3M22 10.5v3"/>');
 PIC.mode = GI('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>');
 const VB = {
-  id:{on:["📳 Getar: aktif","📳 Getar: diam"], lvs:["Ringan","Sedang","Kuat"]},
-  en:{on:["📳 Vibration: active","📳 Vibration: silent"], lvs:["Light","Medium","Strong"]}
+  id:{on:["📳 Getar: aktif","📳 Getar: diam"], av:["📳 Getar alarm: aktif","📳 Getar alarm: mati"], lvs:["Ringan","Sedang","Kuat"]},
+  en:{on:["📳 Vibration: active","📳 Vibration: silent"], av:["📳 Alarm vibration: on","📳 Alarm vibration: off"], lvs:["Light","Medium","Strong"]}
 };
 PIC.user = GI('<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5"/>');
 PIC.mail = GI('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/>');
@@ -2385,10 +2396,11 @@ function paintPanel(){
   pb("sbAnim", "anim", S.anim, A.anim);
   { const V = VB[S.lang];
     pb("sbVibe", "vibe", S.vibe, V.on);
+    pb("sbAlVib", "vibe", S.alvib !== false, V.av);
     document.querySelectorAll("#svSound .seg .sg").forEach((x, i) => { x.textContent = V.lvs[i]; x.setAttribute("aria-pressed", String(S.vlevel === x.dataset.v)); x.disabled = !S.vibe; });
     $("spML").textContent = t.mv.replace("{n}", S.mvol).replace(/^[^\p{L}\p{N}]+/u, "");
     /* volume musik dan kekuatan getar menggulung turun otomatis saat tombolnya aktif, dan naik lagi saat diam */
-    [["rlMusic", "sbMusic", S.music], ["rlVibe", "sbVibe", S.vibe]].forEach(([r, bt, on]) => { const e = $(r); e.classList.toggle("open", !!on); e.inert = !on; $(bt).classList.toggle("rlon", !!on); }); }
+    [["rlMaster", "sbSound", S.sound], ["rlMusic", "sbMusic", S.music], ["rlVibe", "sbVibe", S.vibe]].forEach(([r, bt, on]) => { const e = $(r); e.classList.toggle("open", !!on); e.inert = !on; $(bt).classList.toggle("rlon", !!on); }); }
   { const L = ALT[S.lang];
     pb("sbAlarm", "sound", S.alarm, L.on);
         document.querySelectorAll("#alSeg .sa").forEach(b => { const a = ALARMS.find(x => x[0] === b.dataset.v); b.textContent = a[S.lang === "en" ? 2 : 1]; b.setAttribute("aria-pressed", String(S.alsnd === a[0])); });
@@ -2419,6 +2431,7 @@ function alWebPreview(){
 }
 async function alPreview(){
   if(!S.alarm) return;
+  if(S.alvib !== false) nativeVibrate([300, 120, 300]);
   const N = window.stNativeAlarm;
   if(N && N.available && N.available() && N.preview){ if(await N.preview(S.alsnd)) return; }
   alWebPreview();
@@ -2431,6 +2444,7 @@ function adzStop(){
 /* tes adzan: memakai suara yang sama dengan menu Jadwal Sholat; kerasnya ikut Volume utama, jadi bisa diuji sambil menggeser slider */
 async function adzPlay(){
   adzOn = true; paintPanel();
+  if(S.alvib !== false) nativeVibrate([500, 300, 500]);
   const N = window.stNativeAlarm;
   if(N && N.available && N.available() && N.preview){ try{ await N.setVolume(); if(await N.preview("adzan")) return; }catch(e){} }
   try{
@@ -2442,6 +2456,8 @@ async function adzPlay(){
 $("sbAdz").addEventListener("click", () => { if(adzOn) adzStop(); else adzPlay(); });
 $("alSeg").addEventListener("click", e => { const b = e.target.closest(".sa"); if(!b) return; setS({alsnd:b.dataset.v}); alPreview(); });
 $("sbAlarm").addEventListener("click", () => { setS({alarm:!S.alarm}); if(S.alarm) alPreview(); });
+$("sbAlVib").addEventListener("click", () => { setS({alvib: S.alvib === false}); if(S.alvib !== false) nativeVibrate([300, 120, 300]); });
+syncAlVib();
 $("mV").addEventListener("input", e => { setS({master:+e.target.value}); stMasterApply(); });
 $("mV").addEventListener("change", () => { const N = window.stNativeAlarm; try{ if(N && N.setVolume) N.setVolume(); }catch(e){} stMasterBeep(); });
 function stMasterBeep(){   /* bunyi pendek agar terdengar seberapa keras volume utamanya */
@@ -15886,7 +15902,7 @@ function beep(){
       }
     }
   }catch(e){}
-  try{if(navigator.vibrate)navigator.vibrate([400,150,400,150,400])}catch(e){}
+  try{var _P=window.parent;if(navigator.vibrate&&(!(_P&&_P.stAlarmCfg)||_P.stAlarmCfg().vib!==false))navigator.vibrate([400,150,400,150,400])}catch(e){}
 }
 function showRing(){
   while(Q.length&&!byId(Q[0]))Q.shift();
@@ -20538,6 +20554,7 @@ const RN = {}; GR.forEach(r => { RN[r.k] = r; });
 const GTV = {jj:"jumping-jack",wi:"wall-sit",pu:"push-up",cr:"crunch",sq:"squat",tr:"chair-dips",pl:"plank",hk:"high-knees",lu:"alternating-lunge",bc:"bicycle-crunch",bk:"burpee",mc:"mountain-climber",js:"jump-squat",lg:"leg-raise",sr:"shoulder-roll",nk:"neck-stretch",cs:"chest-stretch",qd:"quad-stretch",hs:"hamstring-stretch",cc:"cat-cow",cp:"childs-pose"};
 /* TUTORIAL SUARA GERAKAN: assets/tutorial/<nama>.mp3 (Bahasa Indonesia). Dibacakan sekali saat gerakan pertama kali muncul di rutinitas terpandu; timer ditahan selama suara berjalan. */
 let tutOn = +load("fittut", 1) ? 1 : 0;
+let clkOn = +load("fitclk", 1) ? 1 : 0;   /* detak detik rutinitas terpandu */
 /* gerakan rutinitas yang punya animasi "Cara melakukan": kode di GX -> nama di FXI */
 const GFX = {pu:"Push-up", sq:"Squat", pl:"Plank", lu:"Lunges", bc:"Bicycle crunch", cr:"Crunch", mc:"Mountain climber", jj:"Jumping jack", hk:"High knees", wi:"Wall sit", tr:"Chair dips", bk:"Burpee", js:"Jump squat", lg:"Leg raises", sr:"Shoulder rolls", nk:"Neck stretch", cs:"Chest stretch", qd:"Quad stretch", hs:"Hamstring stretch", cc:"Cat-cow", cp:"Child's pose"};
 const grName = r => r[lang === "en" ? "en" : "id"], grMin = r => Math.round((5 + r.ex.length * r.w + (r.ex.length - 1) * r.r) / 60);
@@ -20677,6 +20694,31 @@ function sfx(kind, vib){
     }catch(e){}
   });
 }
+/* Detak detik: tingkat dasarnya sama dengan suara pelatih (VX_G, bukan nada indikator yang jauh lebih kecil), lalu diskalakan Volume utama
+   oleh stMasterHook lewat AudioContext.destination, sama seperti semua suara menu lain. */
+/* Detak detik: klik pendek bergantian tik (tinggi) dan tok (rendah), sekali tiap detik selama sesi terpandu berjalan. */
+function clockTick(odd){
+  if(!clkOn || !sfxLv) return;
+  const c = sfxCtx(); if(!c) return;
+  try{
+    const t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = "triangle"; o.frequency.setValueAtTime(odd ? 1500 : 1000, t0); o.frequency.exponentialRampToValueAtTime(odd ? 900 : 600, t0 + 0.04);
+    f.type = "bandpass"; f.frequency.value = odd ? 1500 : 1000; f.Q.value = 1.2;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(VX_G[sfxLv] * 0.85, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+    o.connect(f); f.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.08);
+  }catch(e){}
+}
+function clkRow(){
+  const w = el("div"); w.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px solid var(--line)";
+  const h = el("p", "hint", "⏱️ " + L("Detak detik", "Clock ticking")); h.style.cssText = "margin:0 0 6px;text-align:center";
+  const c = el("div", "chips"); c.style.justifyContent = "center";
+  [[1, L("Hidup", "On")], [0, L("Mati", "Off")]].forEach(o => {
+    const b = el("button", "chip" + (clkOn === o[0] ? " on" : ""), o[1]); b.type = "button";
+    b.onclick = () => { clkOn = o[0]; save("fitclk", clkOn); if(o[0]) clockTick(1); renderFit(); }; c.append(b);
+  });
+  w.append(h, c, el("p", "hint", L("Bunyi tik-tok tiap detik saat bersiap, kerja, dan istirahat. Berhenti saat jeda, saat tutorial suara dibacakan, dan 3 detik terakhir.", "A tick-tock every second during get ready, work, and rest. Stops while paused, while the tutorial voice plays, and in the last 3 seconds.")));
+  w.lastChild.style.cssText = "margin:6px 0 0;text-align:center"; return w;
+}
 /* ===== SUARA PELATIH: rekaman pendek di assets/sfx/*.mp3. Volume mengikuti Volume utama di Pengaturan. Bila berkas tidak ada, otomatis kembali ke nada. ===== */
 const VX_G = [0, 0.4, 0.75, 1], vxEls = {}, vxBad = {};
 let vxSeq = 0;
@@ -20747,7 +20789,7 @@ function gdSave(){
 function gdAdvance(skip){
   gd.p++; gd.tut = 0;
   if(gd.p >= gd.seq.length){ cue("done", [200, 80, 200], "done"); gdSave(); gdEnd(); if(tab === "fit" && view === "tab") renderFit(); return; }
-  gd.end = Date.now() + gd.seq[gd.p].sec * 1000; gd.bp = -1; gd.cd = gd.t10 = gd.hf = 0;
+  gd.end = Date.now() + gd.seq[gd.p].sec * 1000; gd.bp = -1; gd.cd = gd.t10 = gd.hf = 0; gd.ck = 0;
   if(gd.seq[gd.p].ph === "work") cue("go", [200, 80, 200], "go");
   else gdCue("rest", 80, (skip ? ["skip"] : []).concat(["rest"], gd.seq[gd.p].sec >= 10 ? ["next"] : []), gd.seq[gd.p].i);
   if(tab === "fit" && view === "tab") renderFit();
@@ -20772,6 +20814,7 @@ function gdTick(){
       if(!gd.hf && gd.r.ex.length >= 4 && sq.i === Math.floor((gd.r.ex.length - 1) / 2) && left <= sq.sec * 500){ gd.hf = 1; cue("set", 40, "half"); }
       else if(!gd.t10 && rem <= 10 && rem > 8){ gd.t10 = 1; cue("tick", 40, "ten"); }
     }
+    if(clkOn && sfxLv && !gd.tut && rem > 3 && gd.ck !== rem){ gd.ck = rem; clockTick(rem % 2); }
     if(!gd.tut && rem <= 3 && rem > 0 && gd.bp !== rem){ gd.bp = rem; if(!gd.cd) sfx("tick", 40); } }
   if(gdUi.tm && tab === "fit" && view === "tab") gdUi.tm.textContent = fmtDur(Math.max(0, Math.ceil((gd.run ? gd.end - n : gd.left) / 1000)));
 }
@@ -20791,7 +20834,7 @@ function renderGd(){
   const row = el("div", "row2");
   row.append(gd.run ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { gd.tut = 0; gd.left = gd.end - Date.now(); gd.run = false; cue("pause", 40, "pause"); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { const n = Date.now(); gd.end = n + gd.left; gd.lt = n; gd.run = true; cue("resume", 40, "resume"); renderFit(); }), mkb("ghost", L("⏭  LEWATI", "⏭  SKIP"), () => { if(!gd.run){ gd.run = true; gd.lt = Date.now(); } gdAdvance(true); }));
   if(GTV[r.ex[sq.i]] && lang !== "en") bt.append(mkb("ghost", "🗣️ " + L("Dengar tutorial gerakan", "Hear exercise tutorial"), gdReplay));
-  bt.append(row, mkb("danger", L("■  SELESAI", "■  FINISH"), gdStop)); v.append(bt); v.append(tutRow());
+  bt.append(row, mkb("danger", L("■  SELESAI", "■  FINISH"), gdStop)); v.append(bt); v.append(tutRow()); v.append(clkRow());
   v.append(el("p", "hint", L("Layar dijaga tetap menyala bila perangkat mendukung. Bila menu ditutup, sesi terpandu berhenti dan tidak tersimpan.", "The screen is kept on when the device supports it. If the menu is closed, a guided session stops and is not saved.")));
   gdTick();
 }
@@ -22040,7 +22083,7 @@ paint();
     return "<p>" + L("Panduan lengkap Fitness. Data tersimpan di perangkatmu dan bisa dipakai tanpa internet.", "The full guide to Fitness. Data is stored on your device and works without internet.") + "</p>" +
       pick("15").replace(/^<h3>15\./, "<h3>1.") + an.replace(/^<h3>7b\./, "<h3>2.") +
       "<h3>" + L("3. Efek suara", "3. Sound effects") + "</h3>" + li([
-        L("Nada indikator berbunyi saat <b>mulai</b>, <b>jeda/lanjut</b>, <b>set tercatat</b>, <b>🏆 rekor beban baru</b>, 3 detik terakhir <b>istirahat</b>, <b>istirahat selesai</b>, dan <b>sesi selesai</b>. Pada rutinitas terpandu ada nada beda untuk kerja dan istirahat.", "Indicator tones play on <b>start</b>, <b>pause/resume</b>, <b>set logged</b>, <b>🏆 new weight record</b>, the last 3 seconds of <b>rest</b>, <b>rest over</b>, and <b>session finished</b>. Guided routines use different tones for work and rest."),
+        L("Nada indikator berbunyi saat <b>mulai</b>, <b>jeda/lanjut</b>, <b>set tercatat</b>, <b>🏆 rekor beban baru</b>, 3 detik terakhir <b>istirahat</b>, <b>istirahat selesai</b>, dan <b>sesi selesai</b>. Pada rutinitas terpandu ada nada beda untuk kerja dan istirahat, plus <b>detak detik</b> tiap detik yang bisa dimatikan di bawah layar sesi.", "Indicator tones play on <b>start</b>, <b>pause/resume</b>, <b>set logged</b>, <b>🏆 new weight record</b>, the last 3 seconds of <b>rest</b>, <b>rest over</b>, and <b>session finished</b>. Guided routines use different tones for work and rest, plus a <b>clock tick</b> every second that you can turn off below the session screen."),
         L("Volume nada dan suara pelatih mengikuti <b>Volume utama</b> di Pengaturan, sama seperti suara lain di aplikasi. Nada dibuat di perangkat, tanpa unduhan.", "Tone and coach-voice volume follow the <b>Master volume</b> in Settings, like every other sound in the app. Tones are generated on your device, no download."),
         L("Agar nada pasti terdengar, biarkan layar menyala dan menu terbuka. Bila layar terkunci, nada indikator bisa tertunda, tetapi alarm istirahat tetap berbunyi lewat alarm sistem di Android.", "To be sure you hear the tones, keep the screen on and the menu open. If the screen is locked, the indicator tones may be delayed, but the rest alarm still rings through the Android system alarm.")]) +
       "<h3>" + L("4. Berat badan", "4. Body weight") + "</h3>" + li([
@@ -27903,7 +27946,7 @@ textarea:focus,input:focus{outline:2px solid var(--gold2);outline-offset:1px}
           if(P && P.stAlarmSynth) P.stAlarmSynth(ac, g, cfg.snd, ac.currentTime + .05);
         }
       }catch(e){}
-      try{ if(navigator.vibrate) navigator.vibrate([400, 200, 400]); }catch(e){}
+      try{ if(navigator.vibrate && (!(P && P.stAlarmCfg) || P.stAlarmCfg().vib !== false)) navigator.vibrate([400, 200, 400]); }catch(e){}
     }
     beep(); ringT = setInterval(function(){ if(++cnt > 40) stopRing(); else beep(); }, 1500);
   }
@@ -32394,6 +32437,9 @@ var STEPS = [
   { st:"s:sound", q:"#sbVibe", t:L("Getar", "Vibration"),
     d:L("Menghidupkan getar HP di menu yang memakainya. Saat aktif, pilih kekuatannya: <b>Ringan</b>, <b>Sedang</b>, atau <b>Kuat</b>.",
         "Turns on phone vibration in menus that use it. When on, pick its strength: <b>Light</b>, <b>Medium</b>, or <b>Strong</b>.") },
+  { st:"s:sound", q:"#sbAlVib", t:L("Getar alarm", "Alarm vibration"),
+    d:L("Mengatur apakah HP bergetar saat <b>alarm</b>, <b>pengingat</b>, dan <b>adzan</b> berbunyi. Berlaku untuk semua menu (Timer, Jadwal Sholat, Fitness, dan lainnya) dan terpisah dari tombol <b>Getar</b> di atas. Mengetuk tombolnya saat aktif memberi contoh getarnya.",
+        "Sets whether the phone vibrates when an <b>alarm</b>, <b>reminder</b>, or <b>adhan</b> goes off. Applies to every menu (Timer, Prayer Times, Fitness, and more) and is separate from the <b>Vibration</b> button above. Tapping it while on gives a sample.") },
   { st:"s:sound", q:"#sbAlarm", t:L("Alarm Timer", "Timer alarm"),
     d:L("Mengatur alarm menu Timer. Saat aktif, pilih nada (<b>Sirene dua nada, Bip-bip-bip, Lonceng, Nada naik, Darurat</b>). Keras-pelannya ikut <b>Volume utama</b>. Mengetuk sebuah nada memutar contohnya. Di bawahnya ada <b>Tes adzan</b> untuk menguji seberapa keras adzan saat kamu mengatur Volume utama.",
         "Controls the Timer menu alarm. When on, pick a tone (<b>Two-tone siren, Triple beep, Bell, Rising notes, Emergency sweep</b>). Its loudness follows the <b>Master volume</b>. Tapping a tone plays a preview. Below it, <b>Test adhan</b> lets you check how loud the adhan is while you adjust the Master volume.") },
