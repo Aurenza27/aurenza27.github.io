@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TIMER</title>
+<style>
+:root{--bg:#0e1015;--card:#171a22;--line:#262b38;--text:#eceae4;--muted:#8a90a0;--gold:#d4a94f;--gold2:#f0cf86;--red:#e0453a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:16px 16px calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.06em}
+.sub{color:var(--muted);font-size:13px;line-height:1.4;margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.hint{font-size:12px;line-height:1.4;color:var(--muted);margin:8px 0 0}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:2px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);font-size:12.5px;line-height:1.35}
+.sum:empty{display:none}
+.sum .k{color:var(--muted)}
+.sum .v{text-align:right;color:var(--text);font-variant-numeric:tabular-nums}
+.sum .v b{color:var(--gold2);font-weight:700}
+.sum .v i{font-style:normal;color:var(--muted)}
+.sum .w{grid-column:1/-1;color:#e57b72}
+.rg{margin-top:3px;font-size:12px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.rg b{color:var(--text);font-weight:600}
+.ok{color:#7fd69b}.warn{color:#f0a35a}
+.seg{display:flex;gap:2px;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.seg button{min-height:32px;padding:0 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:transparent;border:0;border-radius:999px;cursor:pointer}
+.seg button.on{color:#1a1405;background:var(--gold)}
+input.txt:focus{outline:2px solid var(--gold);outline-offset:1px}
+.pk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.lb{display:block;margin:0 0 6px 2px;font-size:13px;color:var(--muted)}
+.tp{position:relative;display:flex;align-items:stretch;height:180px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wl{flex:1;min-width:0;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.wl::-webkit-scrollbar{display:none}
+.sp{height:72px}
+.wi{height:36px;line-height:36px;text-align:center;font-size:17px;font-weight:600;color:var(--muted);scroll-snap-align:center;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none;-webkit-user-select:none}
+.wi.sel{color:var(--text);font-size:20px}
+.tc{display:flex;align-items:center;font-size:18px;font-weight:700;color:var(--muted)}
+.band{position:absolute;left:6px;right:6px;top:72px;height:34px;margin-top:1px;border-radius:8px;background:rgba(212,169,79,.12);border:1px solid rgba(212,169,79,.4);pointer-events:none}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:2px 0 10px;padding-bottom:2px}
+.chip{flex:0 0 auto;min-height:34px;padding:0 12px;font:inherit;font-size:13px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chip:active{background:rgba(212,169,79,.14)}
+#modeBox{margin-bottom:12px}#modeBox button{flex:1}
+.cust{display:flex;gap:6px;align-items:center;margin:0 0 10px}
+.cust input{flex:1;min-width:0;min-height:40px;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;color-scheme:dark}
+.cust input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.cust .seg button{min-height:34px}
+.cust .chip{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+input.txt{width:100%;min-height:44px;font:inherit;font-size:15px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 12px;color-scheme:dark}
+.go{width:100%;min-height:48px;font:inherit;font-size:15px;font-weight:700;letter-spacing:.08em;color:#1a1405;background:var(--gold);border:0;border-radius:12px;cursor:pointer}
+.go:active{opacity:.85}
+.ghost{width:100%;min-height:44px;font:inherit;font-size:14px;font-weight:600;color:var(--gold2);background:transparent;border:1px dashed var(--line);border-radius:12px;cursor:pointer}
+.lnk{align-self:center;min-height:36px;padding:0 12px;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline}
+#list{display:flex;flex-direction:column;gap:10px}
+.card{padding:12px 14px}
+.hd{display:flex;align-items:center;gap:4px}
+input.nm{flex:1;min-width:0;min-height:36px;font:inherit;font-size:16px;font-weight:600;color:var(--text);background:transparent;border:0;border-bottom:1px solid transparent;border-radius:0;padding:0;color-scheme:dark}
+input.nm:focus{outline:0;border-bottom-color:var(--gold)}
+.ic{flex:0 0 auto;width:36px;height:36px;font:inherit;font-size:15px;color:var(--muted);background:none;border:0;border-radius:8px;cursor:pointer}
+.ic:active{background:rgba(255,255,255,.08)}
+.sl{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.big{font-size:clamp(32px,10vw,40px);font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1.1;margin:8px 0 10px}
+.fin .big{color:var(--muted)}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.meta{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#ring{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:rgba(14,16,21,.96)}
+#ring .bell{font-size:72px;animation:sh .5s ease-in-out infinite}
+@keyframes sh{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+#ring h2{margin:0;font-size:26px;color:var(--gold2)}
+#ring p{margin:0;color:var(--muted)}
+#ring .go{max-width:320px;min-height:56px;background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:86%;padding:10px 16px;border-radius:12px;background:rgba(20,20,24,.95);color:#fff;font:600 14px system-ui,sans-serif;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+/* tutorial pemula */
+#tutO{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:#131822;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .25s ease-out}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tutC .tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+#tutC .tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+#tutC .tutf .tnx{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+#tutC .tutf .tsk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:8px 12px}
+#tutP{position:fixed;display:none;z-index:60;border:3px solid var(--gold);border-radius:16px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+#tutB{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:#131822;border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;font:inherit;font-size:12px;padding:9px 12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2);cursor:pointer}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#tutP,#tutC{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <h1>⏱️ <span id="t">TIMER</span></h1>
+    <div class="seg" id="fmtBox"><button type="button" data-f="12" id="fB12"></button><button type="button" data-f="24" id="fB24"></button></div>
+  </div>
+  <p class="sub" id="sub"></p>
+
+  <div id="list" hidden></div>
+  <button class="ghost" id="addBtn" type="button" hidden></button>
+
+  <div class="panel" id="setup">
+    <div class="seg" id="modeBox"><button type="button" data-m="clock" id="mClock"></button><button type="button" data-m="dur" id="mDur"></button></div>
+    <div class="pk" id="pk">
+      <div><span class="lb" id="lbS"></span><div class="tp" id="ts"></div></div>
+      <div><span class="lb" id="lbE"></span><div class="tp" id="te"></div></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="cust" id="cust"><input type="text" id="cuV" inputmode="decimal" autocomplete="off" maxlength="6"><div class="seg" id="cuU"><button type="button" data-u="m"></button><button type="button" data-u="h"></button></div><button type="button" class="chip" id="cuB"></button></div>
+    <input class="txt" type="text" id="lb" maxlength="40">
+    <div class="sum" id="dur" aria-live="polite"></div>
+    <p class="hint" id="clk" style="text-align:center;margin:8px 0 0"></p>
+    <div id="mcd" style="margin-top:8px"><div class="hint" id="mcdT" style="text-align:center;margin:0 0 5px;font-variant-numeric:tabular-nums"></div><div class="bar"><i id="mcdB" style="width:0"></i></div></div>
+    <button class="go" id="go" type="button" style="margin-top:10px"></button>
+  </div>
+
+  <button class="lnk" id="clr" type="button" hidden></button>
+  <button class="lnk" id="rst" type="button" style="color:#ff6b6b" hidden></button>
+  <button class="ghost" id="bTut" type="button"></button>
+  <p class="hint" id="env" style="text-align:center;margin:0"></p>
+</div>
+
+<div id="ring" hidden>
+  <div class="bell">⏰</div>
+  <h2 id="ringT"></h2>
+  <p id="ringS"></p>
+  <button class="go" id="ringB" type="button"></button>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var DEMO=false,tu=null,TU_UI=null,realD=null,lang="id",KEY="sw_list",OLD="sw_state",MAX=20,D={seq:0,items:[]},R={},Q=[],ac=null,rt=0,tt=0,ringStop=0,open=false,fmt="12",TS,TE,AUTO={s:true,e:60},lastTouch=0;
+function rl(){try{lang=String(localStorage.getItem("sw_lang")||"id").replace(/"/g,"")==="en"?"en":"id"}catch(e){lang="id"}}
+function L(a,b){return lang==="en"?b:a}
+function p2(n){return n<10?"0"+n:""+n}
+/* jam acuan = jam server yang disinkronkan Beranda (STime); bila belum terbaca, jam perangkat */
+function T(){try{return window.STime?STime.now():Date.now()}catch(e){return Date.now()}}
+function OFF(){return T()-Date.now()}
+function hs(ms,force){var d=new Date(ms);if(!force&&!d.getSeconds())return hm(ms);var h=d.getHours(),sep=lang==="en"?":":".";return fmt==="24"?p2(h)+sep+p2(d.getMinutes())+sep+p2(d.getSeconds()):p2(h%12||12)+sep+p2(d.getMinutes())+sep+p2(d.getSeconds())+" "+(h<12?"AM":"PM")}
+function hm(ms){var d=new Date(ms),h=d.getHours(),sep=lang==="en"?":":".";return fmt==="24"?p2(h)+sep+p2(d.getMinutes()):p2(h%12||12)+sep+p2(d.getMinutes())+" "+(h<12?"AM":"PM")}
+function rf(){try{fmt=String(localStorage.getItem("sw_fmt")||"12").replace(/"/g,"")==="24"?"24":"12"}catch(e){fmt="12"}}
+function fmtUi(){var b=$("fmtBox").querySelectorAll("button"),i;for(i=0;i<b.length;i++)b[i].className=b[i].getAttribute("data-f")===fmt?"on":""}
+function setFmt(f){fmt=f;try{localStorage.setItem("sw_fmt",f)}catch(e){}TS.refresh();TE.refresh();fmtUi();preview();paint()}
+function mkWheel(n,lab,on){
+  var H=36,w=document.createElement("div"),els=[],cur=0,want=0,dirty=false,mark=-1,tm=0,sp=document.createElement("div"),k;
+  w.className="wl";sp.className="sp";w.appendChild(sp);
+  function add(k){var d=document.createElement("div");d.className="wi";d.textContent=lab(k);d.onclick=function(){try{w.scrollTo({top:k*H,behavior:"smooth"})}catch(e){w.scrollTop=k*H}};els.push(d);w.appendChild(d)}
+  for(k=0;k<n;k++)add(k);
+  w.appendChild(sp.cloneNode());
+  function idx(){return Math.max(0,Math.min(n-1,Math.round(w.scrollTop/H)))}
+  function hi(i){if(i!==mark){if(els[mark])els[mark].className="wi";els[i].className="wi sel";mark=i}}
+  function settle(){var i=idx();hi(i);if(i!==cur){cur=i;on(i)}}
+  w.addEventListener("scroll",function(){if(!(w.clientHeight>0))return;dirty=false;settle()});
+  return{
+    el:w,
+    set:function(k){if(els[mark])els[mark].className="wi";cur=k;want=k;mark=-1;hi(k);w.scrollTop=k*H;dirty=!(w.clientHeight>0)},
+    sync:function(){if(dirty&&w.clientHeight>0){dirty=false;w.scrollTop=want*H}}
+  }
+}
+function mkPicker(el,cb){
+  var h=0,m=0,Wh,Wm,Wa,ws=[];
+  function ch(){if(cb)cb()}
+  function draw(){
+    var is24=fmt==="24",c=document.createElement("div"),bd=document.createElement("div");
+    el.innerHTML="";Wa=null;
+    Wh=mkWheel(is24?24:12,function(k){return p2(is24?k:k+1)},function(k){var v=is24?k:k+1;h=is24?v:(v%12)+(h>=12?12:0);ch()});
+    Wm=mkWheel(60,p2,function(k){m=k;ch()});
+    c.className="tc";c.textContent=":";bd.className="band";
+    el.appendChild(Wh.el);el.appendChild(c);el.appendChild(Wm.el);ws=[Wh,Wm];
+    if(!is24){Wa=mkWheel(2,function(k){return k?"PM":"AM"},function(k){h=(h%12)+(k?12:0);ch()});el.appendChild(Wa.el);ws.push(Wa)}
+    el.appendChild(bd);show()
+  }
+  function show(){
+    Wh.set(fmt==="24"?h:(h%12||12)-1);Wm.set(m);if(Wa)Wa.set(h>=12?1:0)
+  }
+  var ob={refresh:draw,sync:function(){ws.forEach(function(x){x.sync()})}};
+  Object.defineProperty(ob,"value",{get:function(){return p2(h)+":"+p2(m)},set:function(v){var x=String(v||"").split(":");h=Math.min(23,Math.max(0,+x[0]||0));m=Math.min(59,Math.max(0,+x[1]||0));show()}});
+  draw();return ob
+}
+function hm24(ms){var d=new Date(ms);return p2(d.getHours())+":"+p2(d.getMinutes())}
+function dur(ms){ms=Math.max(0,Math.floor(ms/1000));return p2(Math.floor(ms/3600))+":"+p2(Math.floor(ms%3600/60))+":"+p2(ms%60)}
+function words(ms){var m=Math.round(ms/60000),h=Math.floor(m/60);m=m%60;return ((h?h+L(" jam"," hr")+" ":"")+(m||!h?m+L(" menit"," min"):"")).trim()}
+function nat(){if(DEMO)return null;try{var n=window.parent.stNativeAlarm;return n&&n.available()?n:null}catch(e){return null}}
+function toast(m){var e=$("toast");e.textContent=m;e.style.opacity="1";clearTimeout(tt);tt=setTimeout(function(){e.style.opacity="0"},2600)}
+function nowHM(add){return hm24(T()+(add||0)*60000)}
+function addMin(v,n){var x=v.split(":"),m=((+x[0]*60+ +x[1]+n)%1440+1440)%1440;return p2(Math.floor(m/60))+":"+p2(m%60)}
+function nid(it){return 500000+(it.id%100000)}
+function byId(id){for(var i=0;i<D.items.length;i++)if(D.items[i].id===id)return D.items[i];return null}
+function sortItems(){D.items.sort(function(a,b){return a.st-b.st||a.id-b.id})}
+function save(){if(DEMO)return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function load(){
+  var j=null;
+  try{j=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  D={seq:0,items:[]};
+  if(j&&j.items&&typeof j.items.filter==="function"){
+    D.items=j.items.filter(function(x){return x&&x.id&&x.st&&x.en});
+    D.seq=+j.seq||0;D.items.forEach(function(x){if(x.id>D.seq)D.seq=x.id})
+  }else{
+    try{
+      var o=JSON.parse(localStorage.getItem(OLD)||"null");
+      if(o&&o.st&&o.en){D.seq=1;D.items.push({id:1,st:o.st,en:o.en,name:o.label||"Timer 1",n:!!o.n,done:!!o.done});save()}
+      localStorage.removeItem(OLD)
+    }catch(e){}
+  }
+  sortItems()
+}
+function dayTag(ms){
+  var a=new Date(ms),b=new Date(T()),x=new Date(a.getFullYear(),a.getMonth(),a.getDate()).getTime(),y=new Date(b.getFullYear(),b.getMonth(),b.getDate()).getTime(),k=Math.round((x-y)/864e5);
+  return k===1?L(" · besok"," · tomorrow"):k===-1?L(" · kemarin"," · yesterday"):""
+}
+function dl(ms){
+  var a=new Date(ms),b=new Date(T()),k=Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);
+  if(k===0)return L("Hari ini","Today");if(k===1)return L("Besok","Tomorrow");if(k===-1)return L("Kemarin","Yesterday");
+  return a.getDate()+" "+["Jan","Feb","Mar","Apr",L("Mei","May"),"Jun","Jul",L("Agu","Aug"),"Sep",L("Okt","Oct"),"Nov",L("Des","Dec")][a.getMonth()]
+}
+function sumRow(k,v){return '<span class="k">'+k+'</span><span class="v">'+v+'</span>'}
+function body(it){return L("Waktu habis · ","Time is up · ")+hs(it.st)+" → "+hm(it.en)}
+function ttl(it){return "⏰ "+it.name}
+function rid(it){return nid(it)+100000}
+function runTxt(it){return{t:"⏱ "+it.name+L(" sedang berjalan"," is running"),b:L("Mulai ","Started ")+hs(it.st)+L(" · alarm berbunyi pukul "," · alarm at ")+hm(it.en)+dayTag(it.en)}}
+/* penanda "sedang berjalan" di beranda HP (aplikasi Android) */
+function nRun(it){var n=nat();if(!n||!n.run||it.done||T()>=it.en)return;var x=runTxt(it);try{n.run(rid(it),it.st-OFF(),x.t,x.b)}catch(e){}}
+/* versi web/PWA: notifikasi browser saat halaman di latar belakang */
+function PN(){try{return window.parent.Notification||window.Notification}catch(e){return window.Notification}}
+function webOn(){if(DEMO)return false;var N=PN();return !nat()&&!!N&&N.permission==="granted"}
+function askWeb(){if(DEMO)return;try{var N=PN();if(!nat()&&N&&N.permission==="default")N.requestPermission()}catch(e){}}
+function wnReg(cb){try{var sw=window.parent.navigator.serviceWorker;if(sw&&sw.getRegistration){sw.getRegistration().then(cb,function(){cb(null)});return}}catch(e){}cb(null)}
+function wnShow(t,bd,tag,o){
+  if(!webOn())return;
+  o=o||{};o.body=bd;o.tag=tag;
+  wnReg(function(r){try{if(r&&r.showNotification)r.showNotification(t,o);else new (PN())(t,o)}catch(e){}})
+}
+function wnClose(tag){wnReg(function(r){try{if(r&&r.getNotifications)r.getNotifications({tag:tag}).then(function(l){l.forEach(function(x){x.close()})})}catch(e){}})}
+function webRun(){
+  if(!webOn())return;
+  if(!document.hidden){wnClose("st-run");return}
+  var now=T(),a=D.items.filter(function(i){return !i.done&&now<i.en}).sort(function(x,y){return x.en-y.en});
+  if(!a.length){wnClose("st-run");return}
+  if(a.length===1){var x=runTxt(a[0]);wnShow(x.t,x.b,"st-run",{silent:true,requireInteraction:true});return}
+  wnShow("⏱ "+a.length+L(" timer sedang berjalan"," timers running"),a.slice(0,3).map(function(i){return i.name+" → "+hm(i.en)}).join(" · "),"st-run",{silent:true,requireInteraction:true})
+}
+
+function calc(a,b){
+  var now=T(),x=a.split(":"),y=b.split(":"),d=new Date(T()),D1=864e5;
+  var s0=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+x[0],+x[1],0,0).getTime();
+  var e0=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+y[0],+y[1],0,0).getTime();
+  if(e0<=s0)e0+=D1;
+  /* jam mulai = kemunculan berikutnya dari jam itu (hari ini bila belum lewat atau sedang berjalan); jam selesai yang lebih kecil berarti besok, tidak pernah mundur ke kemarin */
+  /* sesi lewat tengah malam yang dimulai kemarin dan masih berjalan (mis. 22.00 - 06.00, sekarang 02.00) */
+  if(s0-D1<=now&&e0-D1>now)return{st:s0-D1,en:e0-D1};
+  if(e0<=now){s0+=D1;e0+=D1}
+  return{st:s0,en:e0}
+}
+function preview(){
+  var a=TS.value,b=TE.value,e=$("dur");
+  if(!a||!b){e.textContent="";return}
+  if(a===b){e.innerHTML='<span class="w">'+L("Jam mulai dan selesai tidak boleh sama.","Start and end must differ.")+'</span>';return}
+  var r=calc(a,b),now=T();
+  if(!r){e.textContent="";return}
+  var st=r.st<=now?L("sedang berjalan","running"):L("menunggu","waiting");
+  e.innerHTML=sumRow(L("Durasi","Duration"),"<b>"+words(r.en-r.st)+"</b>")+sumRow(L("Mulai","Start"),dl(r.st)+" "+hm(r.st)+" <i>· "+st+"</i>")+sumRow(L("Selesai","End"),dl(r.en)+" "+hm(r.en))
+}
+var cuUnit="m",mode="clock";
+function cuUi(){var b=$("cuU").querySelectorAll("button"),i;for(i=0;i<b.length;i++)b[i].className=b[i].getAttribute("data-u")===cuUnit?"on":""}
+function cuApply(q){
+  var raw=$("cuV").value.trim().toLowerCase().replace(",","."),u=cuUnit,mt;
+  /* boleh diketik langsung dengan satuan: 45, 45m, 2j, 1.5 jam, 1h30m */
+  mt=raw.match(/^(\d+)\s*(?:j|jam|h|hr|hour|hours)\s*(\d+)\s*(?:m|mnt|menit|min|minute|minutes)?$/);
+  var n;
+  if(mt){n=Math.round(+mt[1]*60+ +mt[2])}
+  else{
+    mt=raw.match(/^(\d+(?:\.\d+)?)\s*(j|jam|h|hr|hour|hours|m|mnt|menit|min|minute|minutes)?$/);
+    if(!mt){if(!q)toast(L("Ketik angka saja, mis. 45 atau 1.5","Type a number, e.g. 45 or 1.5"));return}
+    if(mt[2])u=/^(j|jam|h|hr|hour|hours)$/.test(mt[2])?"h":"m";
+    n=Math.round(+mt[1]*(u==="h"?60:1))
+  }
+  if(!(n>=1)){if(!q)toast(L("Durasi minimal 1 menit","Minimum duration is 1 minute"));return}
+  if(n>1439){if(!q)toast(L("Maksimal 23 jam 59 menit","Maximum is 23 h 59 min"));return}
+  AUTO={s:true,e:n};TS.value=nowHM(0);TE.value=addMin(TS.value,n);preview();
+  if(!q)toast(L("Durasi: ","Duration: ")+words(n*60000))
+}
+function resetForm(){AUTO={s:true,e:60};TS.value=nowHM(0);TE.value=addMin(nowHM(0),60);$("lb").value="";preview()}
+function layout(){
+  var has=D.items.length>0;
+  $("setup").hidden=has&&!open;
+  $("addBtn").hidden=!has;
+  $("rst").hidden=!has;
+  if(TS&&!$("setup").hidden){TS.sync();TE.sync()}
+  $("addBtn").textContent=open?L("Tutup","Close"):L("＋ Tambah timer","＋ Add timer")
+}
+function text(){
+  document.documentElement.lang=lang;
+  $("sub").textContent=L("Banyak timer sekaligus. Alarm berbunyi saat jam selesai. Ketuk ✎ untuk ganti nama.","Several timers at once. The alarm rings at the end time. Tap ✎ to rename.");
+  $("fB12").textContent=L("12 jam","12-hour");$("fB24").textContent=L("24 jam","24-hour");fmtUi();
+  $("lbS").textContent=L("Mulai","Start");$("lbE").textContent=L("Selesai","End");
+  $("lb").placeholder=L("Nama (opsional), mis. Belajar","Name (optional), e.g. Study");
+  $("go").textContent=L("TAMBAH","ADD");
+  $("clr").textContent=L("Hapus yang sudah selesai","Remove finished ones");rstLabel();if(TU_UI)tuLabel();
+  var c=$("chips");c.innerHTML="";
+  (mode==="dur"?[[30,"30 "+L("menit","min")],[60,"1 "+L("jam","hour")],[120,"2 "+L("jam","hours")]]:[[0,L("Mulai sekarang","Start now")]]).forEach(function(o){
+    var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o[1];
+    b.onclick=function(){
+      if(o[0]===0){var s=nowHM(0),dd=(TE.value&&TS.value)?calc(TS.value,TE.value):null;var len=dd?Math.round((dd.en-dd.st)/60000):60;TS.value=s;TE.value=addMin(s,len);AUTO={s:true,e:len}}
+      else{AUTO={s:true,e:o[0]};TS.value=nowHM(0);TE.value=addMin(TS.value,o[0])}
+      preview()};
+    c.appendChild(b)});
+  $("cuV").placeholder=L("Ketik durasi, mis. 45","Type duration, e.g. 45");
+  $("cuU").querySelector('[data-u="m"]').textContent=L("menit","min");
+  $("cuU").querySelector('[data-u="h"]').textContent=L("jam","hours");
+  $("cuB").textContent=L("Atur","Set");cuUi();
+  $("mClock").textContent=L("🕐 Atur jam","🕐 By clock");$("mDur").textContent=L("⏳ Atur durasi","⏳ By duration");
+  $("mClock").className=mode==="clock"?"on":"";$("mDur").className=mode==="dur"?"on":"";
+  $("pk").hidden=mode==="dur";$("cust").hidden=mode!=="dur";
+  var n=nat();
+  $("env").textContent=n?L("Di aplikasi Android, alarm tetap berbunyi walau aplikasi ditutup atau layar terkunci. Penanda tampil di beranda HP saat timer berjalan.","On the Android app, the alarm still rings when the app is closed or the screen is locked. An indicator shows on the phone’s home screen while a timer runs."):L("Versi web: izinkan notifikasi dan biarkan halaman terbuka. Untuk alarm yang pasti berbunyi, pakai aplikasi Android.","Web version: allow notifications and keep the page open. For alarms that always ring, use the Android app.");
+  preview();layout();paint()
+}
+
+function initAudio(){try{var A=window.AudioContext||window.webkitAudioContext;if(A&&!ac)ac=new A();if(ac&&ac.state==="suspended")ac.resume()}catch(e){}}
+function curCfg(){try{return window.parent.stAlarmCfg()}catch(e){return {snd:"classic",vol:100}}}
+function curSnd(){return curCfg().snd}
+function beep(){
+  try{
+    if(ac){
+      if(ac.state==="suspended")ac.resume();
+      var c=curCfg(),t=ac.currentTime+.02,cp=ac.createDynamicsCompressor(),m=ac.createGain(),P=null;
+      try{P=window.parent}catch(e){}
+      m.gain.value=Math.max(.05,Math.min(1,c.vol/100));cp.connect(m);m.connect(ac.destination);
+      if(c.snd==="off"){}
+      else if(P&&P.stAlarmSynth){P.stAlarmSynth(ac,cp,c.snd,t)}
+      else{
+        for(var k=0;k<4;k++){
+          var a=t+k*.2,o=ac.createOscillator(),g=ac.createGain();
+          o.type="square";o.frequency.value=(k%2?1568:1047);
+          g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(1,a+.01);g.gain.setValueAtTime(1,a+.14);g.gain.exponentialRampToValueAtTime(.0001,a+.18);
+          o.connect(g);g.connect(cp);o.start(a);o.stop(a+.2)
+        }
+      }
+    }
+  }catch(e){}
+  try{var _P=window.parent;if(navigator.vibrate&&(!(_P&&_P.stAlarmCfg)||_P.stAlarmCfg().vib!==false))navigator.vibrate([400,150,400,150,400])}catch(e){}
+}
+function showRing(){
+  while(Q.length&&!byId(Q[0]))Q.shift();
+  if(!Q.length){stopRing();return}
+  var it=byId(Q[0]);
+  $("ringT").textContent=it.name||L("Waktu habis","Time is up");
+  $("ringS").textContent=hs(it.st)+" → "+hm(it.en)+(Q.length>1?"  ·  +"+(Q.length-1)+L(" lainnya"," more"):"");
+  $("ringB").textContent=L("MATIKAN ALARM","STOP ALARM");$("ring").hidden=false
+}
+function ringOn(id,silent){
+  if(DEMO)return;
+  Q.push(id);initAudio();showRing();
+  if(!rt&&!silent){beep();rt=setInterval(beep,900)}   /* silent: alarm native (foreground service) sudah berbunyi */
+  clearTimeout(ringStop);ringStop=setTimeout(stopRing,300000)
+}
+function stopRing(){clearInterval(rt);rt=0;clearTimeout(ringStop);Q=[];$("ring").hidden=true;try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
+
+function rename(it,inp){
+  var v=inp.value.trim().slice(0,40)||("Timer "+it.id);
+  inp.value=v;if(v===it.name)return;
+  it.name=v;save();
+  var n=nat();
+  if(n&&!it.done&&it.en>T()){
+    it.snd=curSnd();
+    try{n.schedule(nid(it),it.en-OFF(),ttl(it),body(it)).then(function(ok){it.n=!!ok;save();if(ok)nRun(it)}).catch(function(){})}catch(e){}
+  }
+}
+function del(it){
+  var n=nat();if(n){try{n.cancel(nid(it))}catch(e){}}
+  Q=Q.filter(function(x){return x!==it.id});
+  D.items=D.items.filter(function(x){return x!==it});
+  save();
+  if(!$("ring").hidden)showRing();
+  build()
+}
+var rstT=0;
+function rstLabel(){$("rst").textContent=rstT?L("Yakin? Ketuk lagi untuk hapus semua","Sure? Tap again to delete all"):L("Reset (hapus semua timer)","Reset (delete all timers)")}
+function resetAll(){
+  if(!rstT){rstT=setTimeout(function(){rstT=0;rstLabel()},3500);rstLabel();return}
+  clearTimeout(rstT);rstT=0;
+  var n=nat();
+  D.items.forEach(function(it){if(n){try{n.cancel(nid(it))}catch(e){}}});
+  D={seq:0,items:[]};R={};save();stopRing();build();rstLabel();
+  toast(L("Semua timer dihapus.","All timers deleted."))
+}
+function syncSnd(){
+  var n=nat();if(!n)return;
+  var k=curSnd(),now=T(),ch=false;
+  D.items.forEach(function(it){
+    if(!it.done&&it.n&&it.en>now&&it.snd!==k){
+      it.snd=k;ch=true;
+      try{n.schedule(nid(it),it.en-OFF(),ttl(it),body(it)).then(function(ok){it.n=!!ok;save()}).catch(function(){})}catch(e){}
+    }
+  });
+  if(ch)save()
+}
+function clearDone(){
+  var now=T(),n=nat();
+  D.items=D.items.filter(function(it){
+    if(now>=it.en){if(n){try{n.cancel(nid(it))}catch(e){}}return false}
+    return true});
+  save();showRing();if(!Q.length)stopRing();build()
+}
+function build(){
+  var box=$("list");box.innerHTML="";R={};
+  D.items.forEach(function(it){
+    var c=document.createElement("div");c.className="panel card";
+    c.innerHTML='<div class="hd"><input class="nm" type="text" maxlength="40"><button class="ic pen" type="button">✎</button><button class="ic dl" type="button">✕</button></div><div class="sl"></div><div class="rg"></div><div class="big">00:00:00</div><div class="bar"><i></i></div><div class="meta"><span class="el"></span><span class="pc"></span></div><p class="hint warn nt" hidden></p>';
+    var q=function(s){return c.querySelector(s)};
+    var r={root:c,nm:q(".nm"),pen:q(".pen"),sl:q(".sl"),rg:q(".rg"),big:q(".big"),bar:q(".bar i"),el:q(".el"),pc:q(".pc"),nt:q(".nt"),dl:q(".dl")};
+    r.nm.value=it.name;
+    r.nm.onchange=function(){rename(it,r.nm)};
+    r.nm.onkeydown=function(e){if(e.key==="Enter")r.nm.blur()};
+    r.pen.onclick=function(){r.nm.focus();try{r.nm.select()}catch(e){}};
+    r.dl.onclick=function(){del(it)};
+    box.appendChild(c);R[it.id]=r
+  });
+  box.hidden=!D.items.length;
+  layout();paint()
+}
+function paint(){
+  var now=T(),any=false;
+  D.items.forEach(function(it){
+    var r=R[it.id];if(!r)return;
+    var wait=now<it.st,done=now>=it.en,tot=it.en-it.st,p=done?1:wait?0:(now-it.st)/tot;
+    if(done)any=true;
+    r.root.className="panel card"+(done?" fin":"");
+    r.sl.textContent=(it.n&&!done?"🔔 ":"")+(done?L("Selesai","Finished"):wait?L("Menunggu mulai","Waiting to start"):L("Sedang berjalan","Running"));
+    r.rg.innerHTML=L("Mulai ","Start ")+"<b>"+dl(it.st)+" "+hs(it.st)+"</b> → "+L("Selesai ","End ")+"<b>"+dl(it.en)+" "+hm(it.en)+"</b> · "+L("Durasi ","Duration ")+words(tot);
+    r.big.textContent=dur(done?0:wait?it.st-now:it.en-now);
+    r.bar.style.width=(p*100).toFixed(1)+"%";
+    r.el.textContent=done?L("Selesai ","Ended ")+words(Math.max(now-it.en,0))+L(" yang lalu"," ago"):wait?L("Mulai dalam ","Starts in ")+words(it.st-now):L("Berjalan ","Elapsed ")+dur(now-it.st)+L(" dari "," of ")+words(tot);
+    r.pc.textContent=Math.round(p*100)+"%";
+    var w=!done&&!it.n&&!!nat();
+    r.nt.hidden=!w;
+    if(w)r.nt.textContent=L("Izin notifikasi belum aktif, alarm hanya bunyi saat aplikasi terbuka. Aktifkan izin notifikasi lalu tambah ulang.","Notification permission is off, so the alarm only rings while the app is open. Enable it and add it again.");
+    r.dl.title=done?L("Hapus","Remove"):L("Batalkan","Cancel");
+    r.pen.title=L("Ganti nama","Rename")
+  });
+  $("clr").hidden=!any
+}
+function liveForm(){
+  if(!TS||!AUTO.s||$("setup").hidden||Date.now()-lastTouch<2000)return;
+  var a=nowHM(0);if(a===TS.value)return;
+  TS.value=a;if(AUTO.e!=null)TE.value=addMin(a,AUTO.e);preview()
+}
+function clk(){
+  var e=$("clk");if(!e||$("setup").hidden)return;
+  var sy=false,o=OFF();try{sy=!!(window.STime&&STime.synced())}catch(x){}
+  var t=L("Jam sekarang ","Now ")+hs(T(),true)+(sy?L(" · sama dengan jam server"," · matches server clock"):L(" · jam perangkat (server belum terbaca)"," · device clock (server not read yet)"));
+  if(sy&&Math.abs(o)>=1500)t+=L(" · jam HP selisih "+Math.round(o/1000)+" dtk"," · phone clock off by "+Math.round(o/1000)+" s");
+  if(e.textContent!==t)e.textContent=t;
+  /* hitung mundur 60 detik, berulang tiap pergantian menit (hanya mode Atur jam) */
+  var m=$("mcd");if(m){m.hidden=mode!=="clock";if(mode==="clock"){
+    var d=new Date(T()),ms=d.getSeconds()*1000+d.getMilliseconds(),rem=Math.ceil((60000-ms)/1000);if(rem<1)rem=60;
+    var mt=L("⏳ Menit berganti dalam ","⏳ Minute changes in ")+rem+L(" dtk"," s");
+    if($("mcdT").textContent!==mt)$("mcdT").textContent=mt;
+    $("mcdB").style.width=((60000-ms)/600).toFixed(1)+"%"}}
+}
+function tick(){
+  var now=T(),ch=false;clk();
+  if(TS){TS.sync();TE.sync();liveForm()}
+  D.items.forEach(function(it){
+    if(now>=it.en&&!it.done){
+      it.done=true;ch=true;
+      var n=nat(),bg=document.hidden;
+      if(now-it.en<120000){
+        if(n&&it.n&&bg){/* di latar belakang: alarm native (suara 5 menit + notifikasi) jalan sendiri */}
+        else if(n&&it.n&&n.service&&n.service()){ringOn(it.id,true)}   /* aplikasi terbuka: tampilkan layar alarm, suara dari alarm native */
+        else{ringOn(it.id);if(n){try{n.cancel(nid(it))}catch(e){}}}
+        if(!n&&bg)wnShow(ttl(it),body(it),"st-end-"+it.id,{requireInteraction:true,vibrate:[400,150,400,150,400]})
+      }
+      if(n&&n.endRun){try{n.endRun(rid(it))}catch(e){}}
+      if(!n)webRun()
+    }
+  });
+  if(ch)save();
+  paint()
+}
+async function go(){
+  var a=TS.value,b=TE.value;
+  if(AUTO.s&&a&&b){a=nowHM(0);if(AUTO.e!=null)b=addMin(a,AUTO.e)}
+  if(!a||!b){toast(L("Isi jam mulai dan jam selesai.","Enter a start and end time."));return}
+  if(a===b){toast(L("Jam mulai dan selesai tidak boleh sama.","Start and end must differ."));return}
+  if(D.items.length>=MAX){toast(L("Maksimal "+MAX+" timer. Hapus yang sudah selesai dulu.","Max "+MAX+" timers. Remove finished ones first."));return}
+  initAudio();askWeb();var r=calc(a,b);if(!r)return;
+  if(AUTO.s){var s0=Math.floor(T()/1000)*1000;if(AUTO.e!=null)r={st:s0,en:s0+AUTO.e*60000};else if(r.st<=s0&&r.en>s0)r.st=s0}
+  var id=++D.seq,nm=$("lb").value.trim().slice(0,40)||("Timer "+id);
+  var it={id:id,st:r.st,en:r.en,name:nm,n:false,done:false,snd:curSnd()};
+  D.items.push(it);sortItems();save();if(DEMO&&tu&&tu.prac)tu.did=1;
+  open=false;build();
+  AUTO={s:false,e:null};TS.value=hm24(r.en);TE.value=addMin(hm24(r.en),60);$("lb").value="";preview();
+  var n=nat();
+  if(n){
+    try{it.n=await n.schedule(nid(it),it.en-OFF(),ttl(it),body(it))}catch(e){it.n=false}
+    save();paint();if(it.n)nRun(it);
+    if(!it.n)toast(L("Izin notifikasi ditolak.","Notification permission denied."))
+  }
+}
+$("go").onclick=go;
+$("clr").onclick=clearDone;
+$("rst").onclick=resetAll;
+$("addBtn").onclick=function(){try{window.parent.stClock.resync()}catch(e){}open=!open;layout();if(open){resetForm();try{$("setup").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}};
+$("ringB").onclick=function(){var n=nat();if(n&&n.service&&n.service()){try{n.stopAlarm()}catch(e){}Q=[];stopRing();paint();return}Q.shift();if(Q.length)showRing();else stopRing();paint()};
+window.addEventListener("storage",function(e){
+  if(!e.key||e.key==="sw_lang"){rl();text()}
+  if(!e.key||e.key==="sw_fmt"){rf();if(TS){TS.refresh();TE.refresh();fmtUi();preview()}}
+  if(!DEMO&&(!e.key||e.key===KEY)){load();build()}
+  if(!e.key||e.key==="titikhilangs_settings"){syncSnd()}
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)tick();webRun()});
+rl();rf();load();
+try{mode=String(localStorage.getItem("sw_mode")||"clock").replace(/"/g,"")==="dur"?"dur":"clock"}catch(e){}
+$("modeBox").addEventListener("click",function(e){
+  var m=e.target.getAttribute&&e.target.getAttribute("data-m");if(!m||m===mode)return;
+  mode=m;try{localStorage.setItem("sw_mode",m)}catch(x){}
+  if(m==="dur"){var n=AUTO.e||60;AUTO={s:true,e:n};TS.value=nowHM(0);TE.value=addMin(TS.value,n)}
+  text()
+});
+$("cuB").onclick=function(){cuApply()};
+$("cuV").addEventListener("input",function(){cuApply(true)});
+$("cuV").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();cuApply();$("cuV").blur()}});
+$("cuU").addEventListener("click",function(e){var u=e.target.getAttribute&&e.target.getAttribute("data-u");if(u){cuUnit=u;cuUi();cuApply(true)}});
+TS=mkPicker($("ts"),function(){AUTO.s=false;preview()});TE=mkPicker($("te"),function(){AUTO.e=null;preview()});
+["pointerdown","touchstart","scroll","wheel"].forEach(function(ev){$("setup").addEventListener(ev,function(){lastTouch=Date.now()},true)});
+$("fmtBox").onclick=function(e){var f=e.target&&e.target.getAttribute&&e.target.getAttribute("data-f");if(f&&f!==fmt)setFmt(f)};
+try{window.parent.stClock.resync()}catch(e){}
+
+/* ===== TUTORIAL PEMULA: timer contoh (di memori) -> form tambah timer -> latihan menambah timer sendiri =====
+   Selama DEMO aktif: save() tidak menulis, nat() (alarm Android) dan notifikasi web dimatikan, dan alarm tidak pernah dibunyikan (ringOn kosong).
+   Timer asli diparkir di realD dan dikembalikan saat selesai. Penanda selesai: localStorage "sw_tut" ({o:1}). Otomatis hanya untuk pengguna baru (belum punya timer). */
+var TU_KEY="sw_tut";
+TU_UI={
+  id:{skip:"Lewati",back:"Kembali",next:"Lanjut ›",fin:"Selesai ✓",replay:"🎓 Ulangi tutorial",coach:"Atur jam mulai dan selesai, lalu ketuk TAMBAH."},
+  en:{skip:"Skip",back:"Back",next:"Next ›",fin:"Done ✓",replay:"🎓 Replay tutorial",coach:"Set the start and end time, then tap ADD."}
+};
+function tuU(){return TU_UI[lang]||TU_UI.id}
+function tuX(o){return o[lang]||o.id}
+function tuRd(){try{var v=JSON.parse(localStorage.getItem(TU_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+function tuSave(){var v=tuRd();v.o=1;try{localStorage.setItem(TU_KEY,JSON.stringify(v))}catch(e){}}
+function tuVis(e){return !!e&&!e.hidden&&!!(e.offsetWidth||e.offsetHeight||(e.getClientRects&&e.getClientRects().length))}
+function tuLabel(){var b=$("bTut");if(b)b.textContent=tuU().replay}
+function tuEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function demoOn(){
+  if(DEMO)return;
+  realD=D;DEMO=true;
+  var m=60000,now=Math.floor(T()/m)*m;
+  D={seq:2,items:[
+    {id:1,st:now-5*m,en:now+25*m,name:L("Belajar","Study"),n:false,done:false,snd:"classic"},
+    {id:2,st:now+60*m,en:now+120*m,name:L("Masak","Cooking"),n:false,done:false,snd:"classic"}]};
+  open=false;sortItems();build();
+}
+function demoOff(){
+  if(!DEMO)return;
+  DEMO=false;D=realD||{seq:0,items:[]};realD=null;open=false;
+  stopRing();R={};resetForm();build();rstLabel();window.scrollTo(0,0)
+}
+function demoOpen(){if(!DEMO||open)return;open=true;layout();resetForm()}
+var TU_STEPS=[
+  {c:1,t:{id:"👋 Selamat datang di Timer!",en:"👋 Welcome to Timer!"},
+   d:{id:"Atur jam mulai dan jam selesai, lalu alarm berbunyi saat waktunya habis. Kamu bisa punya banyak timer sekaligus. Kita latihan dengan <b>timer contoh</b> yang tidak disimpan dan tidak membunyikan alarm. Sekitar satu menit.",
+      en:"Set a start and end time and the alarm rings when time is up. You can run many timers at once. We'll practice with <b>sample timers</b> that are not saved and never ring. About a minute."},act:demoOn},
+  {q:"#list > .panel:nth-child(1)",t:{id:"1. Kartu timer",en:"1. Timer card"},
+   d:{id:"Tiap timer punya status (Sedang berjalan, Menunggu mulai, atau Selesai), jam mulai dan selesai, hitung mundur besar, bilah kemajuan, dan persennya.",
+      en:"Each timer shows its status (Running, Waiting to start, or Finished), the start and end time, a big countdown, a progress bar, and the percentage."}},
+  {q:"#list > .panel:nth-child(1) .hd",t:{id:"2. Nama dan batalkan",en:"2. Name and cancel"},
+   d:{id:"Ketuk ✎ untuk mengganti nama, atau langsung ketuk namanya. Ketuk ✕ untuk membatalkan timer yang berjalan atau menghapus yang sudah selesai.",
+      en:"Tap ✎ to rename, or tap the name directly. Tap ✕ to cancel a running timer or remove a finished one."}},
+  {q:"#list > .panel:nth-child(2)",t:{id:"3. Timer yang menunggu",en:"3. A waiting timer"},
+   d:{id:"Timer boleh dimulai nanti. Selama menunggu, kartunya menghitung mundur sampai jam mulai.",
+      en:"A timer can start later. While waiting, its card counts down to the start time."}},
+  {q:"#addBtn",t:{id:"4. Tambah timer",en:"4. Add a timer"},
+   d:{id:"Ketuk <b>＋ Tambah timer</b> untuk membuat timer baru. Maksimal 20. Ketuk Lanjut, aku bukakan formnya.",
+      en:"Tap <b>＋ Add timer</b> to create a new timer. Up to 20. Tap Next and I'll open the form."},act:demoOpen},
+  {f:1,q:".pk",t:{id:"5. Jam mulai dan selesai",en:"5. Start and end time"},
+   d:{id:"Gulir roda atau ketuk angkanya. Kiri untuk jam <b>Mulai</b>, kanan untuk jam <b>Selesai</b>. Kalau jam selesai lebih kecil, dianggap besok. Format 12 atau 24 jam diatur di kanan atas.",
+      en:"Scroll the wheels or tap a number. Left is the <b>Start</b> time and right is the <b>End</b> time. If the end is earlier, it counts as tomorrow. Set 12 or 24-hour format at the top right."}},
+  {f:1,q:"#chips",t:{id:"6. Pintasan",en:"6. Shortcuts"},
+   d:{id:"<b>Mulai sekarang</b> mengisi jam mulai dengan jam saat ini. <b>+15m</b>, <b>+30m</b>, <b>+1j</b>, <b>+2j</b> mengisi jam selesai dari jam mulai.",
+      en:"<b>Start now</b> fills the start with the current time. <b>+15m</b>, <b>+30m</b>, <b>+1h</b>, <b>+2h</b> set the end time from the start."}},
+  {f:1,q:"#lb",t:{id:"7. Nama (opsional)",en:"7. Name (optional)"},
+   d:{id:"Beri nama supaya mudah dikenali di kartu dan di layar alarm. Kalau kosong, otomatis bernama Timer 1, Timer 2, dan seterusnya.",
+      en:"Add a name so it's easy to spot on the card and the alarm screen. If empty, it is named Timer 1, Timer 2, and so on."}},
+  {f:1,q:"#dur",t:{id:"8. Ringkasan",en:"8. Summary"},
+   d:{id:"Cek durasi, kapan mulai, dan kapan selesai sebelum menambah. Jam sekarang ditampilkan di bawahnya.",
+      en:"Check the duration, start, and end before adding. The current time is shown below it."}},
+  {f:1,q:"#go",t:{id:"9. TAMBAH dan alarm",en:"9. ADD and the alarm"},
+   d:{id:"Ketuk untuk memasang timer. Di aplikasi Android alarm tetap berbunyi walau aplikasi ditutup atau layar terkunci (perlu izin notifikasi). Di browser alarm berbunyi selama halaman terbuka, dan notifikasi bisa muncul bila kamu mengizinkan. Tutorial tidak membunyikan alarm.",
+      en:"Tap to set the timer. On the Android app the alarm still rings when the app is closed or the screen is locked (needs notification permission). In a browser it rings while the page is open, and a notification can appear if you allow it. The tutorial never rings an alarm."}},
+  {f:1,q:"#rst",t:{id:"10. Reset",en:"10. Reset"},
+   d:{id:"Menghapus semua timer, dan perlu diketuk dua kali agar tidak terhapus tidak sengaja. Tombol <b>Hapus yang sudah selesai</b> muncul bila ada timer yang selesai.",
+      en:"Deletes all timers, and needs two taps so nothing is removed by accident. A <b>Remove finished ones</b> button appears when a timer has finished."}},
+  {f:1,c:1,t:{id:"Giliranmu! ⏱️",en:"Your turn! ⏱️"},
+   d:{id:"Atur jam lalu ketuk <b>TAMBAH</b>, atau ketuk <b>Mulai sekarang</b> dan <b>+15m</b> dulu. Ini hanya latihan: tidak disimpan dan tidak berbunyi.",
+      en:"Set the times and tap <b>ADD</b>, or tap <b>Start now</b> and <b>+15m</b> first. This is only practice: nothing is saved and nothing rings."},nl:{id:"Mulai latihan ›",en:"Start practice ›"},prac:1}
+];
+var TU_FIN=[
+  {q:"#list",t:{id:"🎉 Timer terpasang!",en:"🎉 Timer added!"},
+   d:{id:"Timermu muncul di daftar lengkap dengan hitung mundur dan bilah kemajuan. Ketuk Lanjut, aku hapus timer contoh dan kembalikan timermu seperti semula.",
+      en:"Your timer is in the list with a countdown and progress bar. Tap Next and I'll remove the sample timers and restore yours as they were."},act:demoOff},
+  {q:"#bTut",t:{id:"Sekarang timermu sendiri",en:"Now your own timers"},
+   d:{id:"Timer contoh sudah dihapus dan timer aslimu tidak berubah. Tutorial ini bisa diulang kapan saja lewat tombol 🎓 ini.",
+      en:"The sample timers are gone and your real timers did not change. You can replay this tutorial anytime with this 🎓 button."},nl:{id:"Mulai ▶",en:"Start ▶"}}
+];
+function tuMount(){
+  if($("tutO"))return;
+  var o=tuEl("div"),h=tuEl("div"),c=tuEl("div");
+  o.id="tutO";h.id="tutH";c.id="tutC";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label",tuX(TU_STEPS[0].t));
+  o.appendChild(h);o.appendChild(c);document.body.appendChild(o)
+}
+function tuPlace(){
+  if(!tu)return;
+  var s=tu.s[tu.i],o=$("tutO"),h=$("tutH"),c=$("tutC");if(!o||!h||!c)return;
+  var vw=window.innerWidth,vh=window.innerHeight,cw=c.offsetWidth,ch=c.offsetHeight,y,e=s.q?document.querySelector(s.q):null;
+  if(s.q&&tuVis(e)){
+    var r=e.getBoundingClientRect(),p=6;o.className="";h.style.display="block";
+    h.style.left=(r.left-p)+"px";h.style.top=(r.top-p)+"px";h.style.width=(r.width+p*2)+"px";h.style.height=(r.height+p*2)+"px";
+    if(vh-(r.bottom+p)-12>=ch)y=r.bottom+p+12;else if(r.top-p-12>=ch)y=r.top-p-12-ch;else y=Math.max(8,vh-ch-8)
+  }else{o.className="dim";h.style.display="none";y=Math.max(8,(vh-ch)/2)}
+  c.style.left=Math.max(12,(vw-cw)/2)+"px";c.style.top=y+"px"
+}
+function tuRender(){
+  var s=tu.s[tu.i],n=tu.s.length,c=$("tutC"),last=tu.i===n-1,u=tuU();
+  if(s.f)demoOpen();
+  c.innerHTML="";
+  c.appendChild(tuEl("b","",tuX(s.t)));
+  var d=tuEl("p");d.innerHTML=tuX(s.d);c.appendChild(d);
+  var f=tuEl("div","tutf"),sm=tuEl("small","",(tu.i+1)+" / "+n);
+  var sk=tuEl("button","tsk",u.skip);sk.type="button";sk.onclick=function(){tuEnd()};
+  var pv=tuEl("button","","‹");pv.type="button";pv.setAttribute("aria-label",u.back);pv.hidden=tu.i===0||!!tu.s[tu.i-1].f!==!!s.f;pv.onclick=function(){tuGo(tu.i-1)};
+  var nx=tuEl("button","tnx",s.nl?tuX(s.nl):(last?u.fin:u.next));nx.type="button";nx.onclick=tuAdv;
+  if(!last||s.prac)f.appendChild(sk);
+  f.appendChild(sm);f.appendChild(pv);f.appendChild(nx);c.appendChild(f);
+  var e=s.q?document.querySelector(s.q):null;if(e&&tuVis(e)){try{e.scrollIntoView({block:"center",inline:"nearest"})}catch(x){}}
+  tuPlace();requestAnimationFrame(tuPlace);setTimeout(tuPlace,160);
+  try{nx.focus({preventScroll:true})}catch(x){}
+}
+function tuGo(i){if(!tu)return;tu.i=Math.max(0,Math.min(tu.s.length-1,i));tuRender()}
+function tuAdv(){
+  var s=tu.s[tu.i];
+  if(s.act){try{s.act()}catch(e){}}
+  if(s.prac){tuPrac();return}
+  if(tu.i>=tu.s.length-1)tuEnd();else tuGo(tu.i+1)
+}
+function tuClr(){clearInterval(tu.pi);["tutB","tutP"].forEach(function(i){var x=$(i);if(x)x.remove()})}
+/* latihan: layar tutorial dilepas, tombol TAMBAH disorot (atau + Tambah timer bila formnya ditutup) */
+function tuPrac(){
+  var o=$("tutO");if(o)o.remove();tu.prac=1;tu.did=0;demoOpen();
+  var b=tuEl("div"),t=tuEl("span","",tuU().coach),k=tuEl("button","",tuU().skip),p=tuEl("div");
+  b.id="tutB";p.id="tutP";k.type="button";k.onclick=function(){tuEnd()};
+  b.appendChild(t);b.appendChild(k);document.body.appendChild(b);document.body.appendChild(p);
+  b.style.bottom="calc(76px + env(safe-area-inset-bottom,0px))";
+  try{$("setup").scrollIntoView({block:"center"})}catch(e){}
+  tu.pi=setInterval(tuTick,250);tuTick()
+}
+function tuTick(){
+  if(!tu||!tu.prac)return;
+  if(!DEMO){tuEnd();return}
+  if(tu.did){tuFin();return}
+  var p=$("tutP"),g=document.querySelector(tuVis($("setup"))?"#go":"#addBtn");
+  if(p&&tuVis(g)){
+    var r=g.getBoundingClientRect();
+    p.style.left=(r.left-4)+"px";p.style.top=(r.top-4)+"px";p.style.width=(r.width+8)+"px";p.style.height=(r.height+8)+"px";p.style.display="block"
+  }else if(p)p.style.display="none"
+}
+function tuFin(){tuClr();tu.prac=0;tu.s=TU_FIN;tu.i=0;tuMount();tuRender()}
+function tuKey(e){if(tu&&e.key==="Escape"){e.preventDefault();e.stopPropagation();tuEnd()}}
+function tuEnd(){
+  if(!tu)return;
+  clearInterval(tu.iv);tuClr();window.removeEventListener("resize",tuPlace);document.removeEventListener("keydown",tuKey,true);
+  var o=$("tutO");if(o)o.remove();
+  demoOff();tuSave();var f=tu.f;tu=null;
+  try{if(f&&f.focus)f.focus()}catch(e){}
+}
+function tuStart(force){
+  if(tu)return;
+  if(!force&&tuRd().o)return;
+  tu={s:TU_STEPS,i:0,f:document.activeElement,iv:0,pi:0,prac:0,did:0};
+  tuMount();window.addEventListener("resize",tuPlace);document.addEventListener("keydown",tuKey,true);
+  tu.iv=setInterval(tuPlace,400);tuRender()
+}
+$("bTut").addEventListener("click",function(){tuStart(true)});
+
+resetForm();text();build();syncSnd();tick();setInterval(tick,250);
+tuLabel();
+/* otomatis hanya untuk pengguna baru: belum punya timer dan tutorial belum pernah selesai */
+(function auto(n){
+  if(tu||tuRd().o||D.items.length)return;
+  if(!tuVis($("go"))){if(n<300)setTimeout(function(){auto(n+1)},1000);return}
+  setTimeout(function(){if(!tu&&!D.items.length)tuStart(false)},700)
+})(0);
+})();
+</script>
+<script>
+/* Aksesibilitas: kolom isian yang hanya punya placeholder diberi aria-label yang sama (ikut berubah bila placeholder diganti bahasa) */
+(function(){
+  function sync(e){ if(e.getAttribute("data-phl") === "1") e.setAttribute("aria-label", e.getAttribute("placeholder") || ""); }
+  function init(){
+    var mo = window.MutationObserver ? new MutationObserver(function(l){ l.forEach(function(m){ sync(m.target); }); }) : null;
+    document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(function(e){
+      if(e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.title || (e.labels && e.labels.length)) return;
+      e.setAttribute("data-phl", "1"); sync(e); if(mo) mo.observe(e, {attributes:true, attributeFilter:["placeholder"]});
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+</body>
+</html>

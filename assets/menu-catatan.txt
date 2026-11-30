@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEMO</title>
+<style>
+:root{--bg:#0d1017;--card:#171c27;--field:#0f131b;--line:#262d3b;--text:#eef0f4;--muted:#8b93a5;--gold:#d4a94f;--gold2:#f0cf86;--bad:#e5534b;
+--c0:#171c27;--c1:#2b2616;--c2:#16302a;--c3:#162a40;--c4:#3a1f29;--c5:#271f3d;
+--a0:#3a4358;--a1:#d4a94f;--a2:#3fae7b;--a3:#4b8bd0;--a4:#cf5b7a;--a5:#8a6bd0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+.app{width:100%;max-width:420px;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+/* header */
+.brand{display:flex;align-items:center;gap:12px;padding:2px 2px 4px}
+.brand .icon{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:20px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.1em}
+/* kotak tulis cepat */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;transition:border-color .15s}
+.panel:focus-within{border-color:var(--gold)}
+.hint,small{font-size:13px;line-height:1.5;color:var(--muted)}
+textarea,input[type=text],input[type=search]{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;resize:none}
+textarea{min-height:84px;line-height:1.45}
+.panel textarea{min-height:72px;padding:2px 2px 4px;border:0;background:transparent}
+.panel textarea:focus{outline:none}
+input[type=search]{min-height:44px;padding:0 12px}
+textarea:focus,input:focus{outline:2px solid var(--gold2);outline-offset:1px}
+.btn{min-height:44px;padding:0 16px;font:inherit;font-size:14.5px;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.btn.pri{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+.btn.bad{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.dot:focus-visible,.note:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.panel .bar{margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.panel .btn.pri{min-height:40px;padding:0 20px}
+/* pilihan warna */
+.dots{display:flex;gap:10px}
+.dot{position:relative;width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;background-clip:padding-box}
+.dot::after{content:"";position:absolute;inset:-9px}
+.dot.on{border-color:var(--text);box-shadow:0 0 0 2px var(--card)}
+.dot[data-c="0"]{background:var(--a0)}.dot[data-c="1"]{background:var(--a1)}.dot[data-c="2"]{background:var(--a2)}.dot[data-c="3"]{background:var(--a3)}.dot[data-c="4"]{background:var(--a4)}.dot[data-c="5"]{background:var(--a5)}
+.dot.on{outline:2px solid var(--text);outline-offset:1px;border-color:var(--card)}
+/* daftar catatan */
+.sec{margin:8px 2px 8px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.grid{columns:2;column-gap:10px}
+.note{display:block;width:100%;break-inside:avoid;margin:0 0 10px;padding:12px 12px 10px 14px;text-align:left;font:inherit;color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;overflow:hidden;position:relative}
+.note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--a0)}
+.note[data-c="0"]{background:var(--c0)}.note[data-c="1"]{background:var(--c1)}.note[data-c="2"]{background:var(--c2)}.note[data-c="3"]{background:var(--c3)}.note[data-c="4"]{background:var(--c4)}.note[data-c="5"]{background:var(--c5)}
+.note[data-c="1"]::before{background:var(--a1)}.note[data-c="2"]::before{background:var(--a2)}.note[data-c="3"]::before{background:var(--a3)}.note[data-c="4"]::before{background:var(--a4)}.note[data-c="5"]::before{background:var(--a5)}
+.note b{display:block;font-size:15px;font-weight:700;line-height:1.3;margin-bottom:4px;overflow-wrap:anywhere}
+.note p{margin:0;font-size:14px;line-height:1.5;color:#cfd4de;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden}
+.note .pin{float:right;margin:0 0 0 6px;font-size:12px}
+.note time{display:block;margin-top:8px;font-size:11px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:34px 12px;font-size:14px;line-height:1.55}
+.empty .big{font-size:32px;display:block;margin-bottom:8px;opacity:.8}
+.empty b{color:var(--text);font-weight:600}
+/* editor */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(5,7,10,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:var(--card)}
+.sheet::before{content:"";display:block;width:36px;height:4px;margin:0 auto 12px;border-radius:4px;background:rgba(255,255,255,.18)}
+.sheet[data-c="1"]{background:var(--c1)}.sheet[data-c="2"]{background:var(--c2)}.sheet[data-c="3"]{background:var(--c3)}.sheet[data-c="4"]{background:var(--c4)}.sheet[data-c="5"]{background:var(--c5)}
+.sheet input[type=text]{font-weight:700;margin-bottom:8px}
+.sheet textarea{min-height:200px}
+.sheet .bar{margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1;min-width:0}
+.cnt{margin:6px 2px 0;text-align:right;font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:90%;padding:10px 16px;border-radius:10px;background:rgba(20,20,24,.96);border:1px solid var(--line);color:#fff;font-size:14px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{background:none;border:0;color:var(--gold2);font:inherit;font-weight:700;cursor:pointer;padding:6px}
+/* alarm */
+.alm{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2)}
+.almh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.almh span{font-size:14px;font-weight:600;color:var(--text)}
+.almh .btn{min-height:36px;padding:0 12px;font-size:13px}
+.almf{display:flex;gap:8px;margin-top:10px}
+.almf input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 10px;color-scheme:dark}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips .btn{min-height:34px;padding:0 12px;font-size:13px;border-radius:999px}
+.alm .hint{display:block;margin-top:8px}
+.alb{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:600;color:#1a1405;background:var(--gold)}
+#ring{z-index:60;align-items:center}
+#ring .sheet{border-radius:16px;border-bottom:1px solid var(--line);text-align:center;margin:0 16px;max-width:360px;padding-top:20px}
+#ring .sheet::before{display:none}
+#ring .big{font-size:40px;display:block;margin-bottom:6px}
+#ring b{display:block;font-size:17px;overflow-wrap:anywhere}
+#ring p{margin:8px 0 14px;overflow-wrap:anywhere}
+@media (max-width:340px){.grid{columns:1}}
+@media (prefers-reduced-motion:reduce){.toast,.panel{transition:none}}
+/* tutorial pemula */
+#tutO{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:#131822;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .25s ease-out}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tutC .tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+#tutC .tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+#tutC .tutf .tnx{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+#tutC .tutf .tsk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:8px 12px}
+#tutP{position:fixed;display:none;z-index:60;border:3px solid var(--gold);border-radius:16px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+#tutB{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:#131822;border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;font:inherit;font-size:12px;padding:9px 12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2);cursor:pointer}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#tutP,#tutC{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><div class="icon">📝</div><h1 id="t">MEMO</h1></div>
+  <div class="panel" id="qbox">
+    <textarea id="qa" maxlength="5000"></textarea>
+    <div class="bar">
+      <div class="dots" id="qdots" role="radiogroup"></div>
+      <button class="btn pri" id="qsave" type="button"></button>
+    </div>
+  </div>
+  <input type="search" id="find" autocomplete="off" spellcheck="false" hidden>
+  <div id="out"></div>
+  <div class="panel" id="tutRow" style="padding:10px 12px"><button class="btn" id="bTut" type="button" style="width:100%"></button></div>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <input type="text" id="eT" maxlength="80" autocomplete="off">
+    <textarea id="eB" maxlength="5000"></textarea>
+    <div class="cnt" id="eCnt"></div>
+    <div class="bar"><div class="dots" id="edots" role="radiogroup"></div><button class="btn" id="ePin" type="button" aria-pressed="false"></button></div>
+    <div class="alm" id="alm">
+      <div class="almh"><span id="aLbl"></span><button class="btn" id="aTog" type="button" aria-pressed="false"></button></div>
+      <div id="aBox" hidden>
+        <div class="almf"><input type="date" id="aD" aria-label="Tanggal"><input type="time" id="aTm" aria-label="Jam"></div>
+        <div class="chips" id="aQuick"></div>
+      </div>
+      <small class="hint" id="aInfo"></small>
+    </div>
+    <div class="row">
+      <button class="btn" id="eCopy" type="button"></button>
+      <button class="btn bad" id="eDel" type="button"></button>
+    </div>
+    <div class="row"><button class="btn pri" id="eDone" type="button"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button" hidden></button></div>
+<div class="ov" id="ring" hidden><div class="sheet" role="alertdialog" aria-modal="true"><span class="big">⏰</span><b id="rT"></b><p class="hint" id="rB"></p><button class="btn pri" id="rOk" type="button" style="width:100%"></button></div></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var TT = {
+    id:{ ph:"Tulis memo…", save:"Simpan", find:"Cari catatan…", pinned:"Disematkan", others:"Catatan",
+      empty:"Belum ada catatan.", emptyD:"Tulis di kotak atas lalu ketuk Simpan. Ketuk catatan untuk mengubah, menyematkan, atau mengubah warna.", noRes:"Tidak ada catatan yang cocok.",
+      title:"Judul (boleh kosong)", body:"Isi catatan…", pin:"📌 Sematkan", unpin:"📌 Lepas sematan", copy:"Salin", copied:"Catatan disalin.", copyFail:"Gagal menyalin.", del:"Hapus", done:"Selesai",
+      deleted:"Catatan dihapus.", undo:"Urungkan", restored:"Catatan dikembalikan.", empty2:"Catatan masih kosong.", full:"Batas 300 catatan tercapai. Hapus yang lama dulu.", saved:"Catatan disimpan.",
+      colors:["Polos","Emas","Hijau","Biru","Merah muda","Ungu"], chars:"{n} / 5000", untitled:"Tanpa judul", loc:"id-ID",
+      alm:"⏰ Alarm pengingat", almSet:"Pasang alarm", almDel:"Matikan alarm", q15:"15 menit", q1h:"1 jam", qTom:"Besok 07.00", dLbl:"Tanggal", tLbl:"Jam",
+      aApp:"Alarm berbunyi walau aplikasi ditutup, sampai kamu mematikannya. Pasang atau tidak, terserah kamu.", aWeb:"Di browser, alarm hanya berbunyi selama menu ini terbuka. Pakai aplikasi Android agar tetap bunyi saat ditutup.",
+      aPast:"Pilih waktu yang akan datang.", aFull:"Batas 50 alarm aktif tercapai. Matikan alarm lain dulu.", aDenied:"Izin notifikasi/alarm ditolak. Izinkan di pengaturan HP lalu coba lagi.", aSet:"Alarm dipasang: {t}", aOffMsg:"Alarm dimatikan.", ringStop:"Matikan alarm" },
+    en:{ ph:"Write a memo…", save:"Save", find:"Search notes…", pinned:"Pinned", others:"Notes",
+      empty:"No notes yet.", emptyD:"Type in the box above and tap Save. Tap a note to edit it, pin it, or change its color.", noRes:"No matching notes.",
+      title:"Title (optional)", body:"Note text…", pin:"📌 Pin", unpin:"📌 Unpin", copy:"Copy", copied:"Note copied.", copyFail:"Could not copy.", del:"Delete", done:"Done",
+      deleted:"Note deleted.", undo:"Undo", restored:"Note restored.", empty2:"The note is empty.", full:"300 note limit reached. Delete some old ones first.", saved:"Note saved.",
+      colors:["Plain","Gold","Green","Blue","Pink","Purple"], chars:"{n} / 5000", untitled:"Untitled", loc:"en-GB",
+      alm:"⏰ Reminder alarm", almSet:"Set alarm", almDel:"Turn off alarm", q15:"15 min", q1h:"1 hour", qTom:"Tomorrow 07:00", dLbl:"Date", tLbl:"Time",
+      aApp:"The alarm sounds even when the app is closed, until you turn it off. Set one or not, it is up to you.", aWeb:"In a browser, the alarm only sounds while this menu is open. Use the Android app for it to sound when closed.",
+      aPast:"Pick a time in the future.", aFull:"Limit of 50 active alarms reached. Turn off another alarm first.", aDenied:"Notification/alarm permission was denied. Allow it in your phone settings and try again.", aSet:"Alarm set: {t}", aOffMsg:"Alarm turned off.", ringStop:"Turn off alarm" }
+  };
+  function ls(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+  function sv(k, v){ try{ localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); return true; }catch(e){ return false; } }
+  var DEMO = false, tu = null, lang = "id", notes = [], qColor = 0, editId = null, lastDel = null, q = "";
+  function T(){ return TT[lang]; }
+  function fill(s, o){ return s.replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
+  function readLang(){ lang = ls("cn_lang", "id") === "en" ? "en" : "id"; document.documentElement.lang = lang; }
+  function load(){
+    try{ var a = JSON.parse(ls("cn_notes", "[]")); notes = Array.isArray(a) ? a.filter(function(n){ return n && typeof n.id === "string" && typeof n.b === "string"; }).map(function(n){ return {id:n.id, t:String(n.t || "").slice(0, 80), b:n.b.slice(0, 5000), c:(n.c >= 0 && n.c <= 5) ? n.c | 0 : 0, p:!!n.p, u:+n.u || Date.now(), a:(+n.a > 0 ? +n.a : 0), k:((+n.k > 0 && +n.k < 100000) ? (n.k | 0) : 0)}; }) : []; }catch(e){ notes = []; }
+  }
+  function save(){ if(DEMO) return; if(!sv("cn_notes", notes)) toast("⚠️ Storage full / penyimpanan penuh"); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ===== daftar ===== */
+  function dateText(ts){
+    var d = new Date(ts), n = new Date(), same = d.toDateString() === n.toDateString();
+    try{ return same ? d.toLocaleTimeString(T().loc, {hour:"2-digit", minute:"2-digit", hour12:false}) : d.toLocaleDateString(T().loc, {day:"numeric", month:"short", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric"}); }catch(e){ return ""; }
+  }
+  function card(n){
+    var b = document.createElement("button"); b.type = "button"; b.className = "note"; b.dataset.c = n.c; b.dataset.id = n.id;
+    if(n.p){ var pn = document.createElement("span"); pn.className = "pin"; pn.textContent = "📌"; b.appendChild(pn); }
+    if(n.t){ var h = document.createElement("b"); h.textContent = n.t; b.appendChild(h); }
+    if(n.b){ var p = document.createElement("p"); p.textContent = n.b; b.appendChild(p); }
+    if(alActive(n)){ var al = document.createElement("span"); al.className = "alb"; al.textContent = "⏰ " + fmtAlarm(n.a); b.appendChild(al); }
+    var tm = document.createElement("time"); tm.textContent = dateText(n.u); b.appendChild(tm);
+    b.addEventListener("click", function(){ openEditor(n.id); });
+    return b;
+  }
+  function section(label, list){
+    var out = document.createDocumentFragment();
+    if(label){ var s = document.createElement("div"); s.className = "sec"; s.textContent = label; out.appendChild(s); }
+    var g = document.createElement("div"); g.className = "grid"; list.forEach(function(n){ g.appendChild(card(n)); }); out.appendChild(g);
+    return out;
+  }
+  function paint(){
+    var t = T(), out = $("out"), ql = q.trim().toLowerCase();
+    $("rOk").textContent = t.ringStop; $("qa").placeholder = t.ph; $("qsave").textContent = t.save; $("find").placeholder = t.find; $("find").hidden = notes.length < 4 && !q;
+    out.textContent = "";
+    var list = notes.filter(function(n){ return !ql || (n.t + "\n" + n.b).toLowerCase().indexOf(ql) >= 0; }).sort(function(a, b){ return b.u - a.u; });
+    if(!list.length){
+      var e = document.createElement("div"); e.className = "empty";
+      e.innerHTML = '<span class="big">📝</span><b></b><br><span></span>';
+      e.querySelector("b").textContent = notes.length ? t.noRes : t.empty; e.querySelector("span:last-child").textContent = notes.length ? "" : t.emptyD;
+      out.appendChild(e); return;
+    }
+    var pins = list.filter(function(n){ return n.p; }), rest = list.filter(function(n){ return !n.p; });
+    if(pins.length) out.appendChild(section(t.pinned, pins));
+    if(rest.length) out.appendChild(section(pins.length ? t.others : "", rest));
+  }
+
+  /* ===== warna ===== */
+  function dots(box, cur, onPick){
+    box.textContent = "";
+    for(var i = 0; i < 6; i++){
+      (function(i){
+        var b = document.createElement("button"); b.type = "button"; b.className = "dot" + (i === cur ? " on" : ""); b.dataset.c = i;
+        b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(i === cur)); b.setAttribute("aria-label", T().colors[i]); b.title = T().colors[i];
+        b.addEventListener("click", function(){ onPick(i); });
+        box.appendChild(b);
+      })(i);
+    }
+  }
+  function paintQDots(){ dots($("qdots"), qColor, function(i){ qColor = i; paintQDots(); }); }
+
+  /* ===== tambah cepat ===== */
+  function quickSave(){
+    var v = $("qa").value.replace(/\s+$/, ""); if(!v.trim()){ toast(T().empty2); $("qa").focus(); return; }
+    if(notes.length >= 300){ toast(T().full); return; }
+    if(DEMO && tu && tu.prac) tu.did = 1;
+    notes.unshift({id:uid(), t:"", b:v.slice(0, 5000), c:qColor, p:false, u:Date.now()}); save();
+    $("qa").value = ""; paint(); toast(T().saved);
+  }
+
+  /* ===== editor ===== */
+  function cur(){ for(var i = 0; i < notes.length; i++) if(notes[i].id === editId) return notes[i]; return null; }
+  function paintEditor(){
+    var n = cur(), t = T(); if(!n) return;
+    $("sheet").dataset.c = n.c; $("eT").placeholder = t.title; $("eB").placeholder = t.body;
+    $("ePin").textContent = n.p ? t.unpin : t.pin; $("ePin").setAttribute("aria-pressed", String(n.p));
+    $("eCopy").textContent = t.copy; $("eDel").textContent = t.del; $("eDone").textContent = t.done;
+    $("eCnt").textContent = fill(t.chars, {n:$("eB").value.length});
+    dots($("edots"), n.c, function(i){ n.c = i; n.u = Date.now(); save(); paintEditor(); paint(); });
+    paintAlarm();
+  }
+  function openEditor(id){
+    editId = id; var n = cur(); if(!n) return;
+    $("eT").value = n.t; $("eB").value = n.b; $("ov").hidden = false; paintEditor();
+    if(!DEMO) setTimeout(function(){ try{ $("eB").focus(); $("eB").setSelectionRange(n.b.length, n.b.length); }catch(e){} }, 50);
+  }
+  function commit(){
+    var n = cur(); if(!n) return;
+    var t = $("eT").value.trim(), b = $("eB").value;
+    if(t !== n.t || b !== n.b){ n.t = t; n.b = b; n.u = Date.now(); save(); }
+  }
+  function closeEditor(){
+    var n = cur(); if(n){ commit(); if(!n.t.trim() && !n.b.trim()){ alCancel(n); notes = notes.filter(function(x){ return x !== n; }); save(); } else if(alActive(n)) alSchedule(n); }
+    editId = null; $("ov").hidden = true; paint();
+  }
+  function copyText(s){
+    function fb(){ try{ var ta = document.createElement("textarea"); ta.value = s; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); ta.remove(); return ok; }catch(e){ return false; } }
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ return navigator.clipboard.writeText(s).then(function(){ return true; }, function(){ return fb(); }); } }catch(e){}
+    return Promise.resolve(fb());
+  }
+
+  /* ===== toast ===== */
+  var tt = null;
+  function toast(m, undo){
+    var e = $("toast"); $("tMsg").textContent = m; $("tUndo").hidden = !undo; if(undo) $("tUndo").textContent = T().undo;
+    e.classList.add("on"); clearTimeout(tt); tt = setTimeout(function(){ e.classList.remove("on"); if(undo) lastDel = null; }, undo ? 6000 : 2000);
+  }
+
+  /* ===== alarm pengingat per catatan (pilihan pengguna: boleh dipasang, boleh tidak) =====
+     Android (APK): dijadwalkan ke alarm sistem lewat window.parent.stNativeAlarm (nomor 900000 + k), tetap bunyi saat aplikasi ditutup.
+     Web: berbunyi di halaman hanya selama menu ini terbuka. */
+  var AL_BASE = 900000, AL_MAX = 50, alTimer = null, ringT = null, ac = null;
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function nat(){ try{ var n = window.parent && window.parent.stNativeAlarm; return n && n.available() ? n : null; }catch(e){ return null; } }
+  function alActive(n){ return n.a > Date.now() + 1000; }
+  function alCount(){ var c = 0; notes.forEach(function(n){ if(alActive(n)) c++; }); return c; }
+  function nextK(){
+    if(DEMO) return 1;
+    var used = {}; notes.forEach(function(n){ if(n.k) used[n.k] = 1; });
+    var k = +ls("cn_ak", "0") || 0;
+    for(var i = 0; i < 99999; i++){ k = k % 99999 + 1; if(!used[k]){ sv("cn_ak", String(k)); return k; } }
+    return 1;
+  }
+  function fmtAlarm(ts){
+    var d = new Date(ts), n = new Date(), tm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if(d.toDateString() === n.toDateString()) return tm;
+    try{ return d.toLocaleDateString(T().loc, {day:"numeric", month:"short"}) + " " + tm; }catch(e){ return tm; }
+  }
+  function alTitle(n){ var t = n.t.trim() || n.b.trim().split("\n")[0]; return "⏰ " + (t || T().untitled).slice(0, 60); }
+  function alBody(n){ var b = n.b.trim().replace(/\s+/g, " "); return (b || T().untitled).slice(0, 120); }
+  async function alSchedule(n){
+    if(DEMO) return true;
+    var N = nat(); if(!N || !n.k || !alActive(n)) return true;
+    try{ var r = await N.schedule(AL_BASE + n.k, n.a, alTitle(n), alBody(n)); return r !== false; }catch(e){ return false; }
+  }
+  function alCancel(n){ if(DEMO) return; var N = nat(); if(N && n.k){ try{ N.cancel(AL_BASE + n.k); }catch(e){} } }
+  async function setAlarm(n, ts){
+    if(ts <= Date.now() + 10000){ toast(T().aPast); return false; }
+    if(!alActive(n) && alCount() >= AL_MAX){ toast(T().aFull); return false; }
+    var old = n.a; if(!n.k) n.k = nextK(); n.a = ts;
+    var ok = await alSchedule(n);
+    if(!ok){ n.a = old > 0 ? old : 0; save(); toast(T().aDenied); return false; }
+    n.u = Date.now(); save(); toast(fill(T().aSet, {t:fmtAlarm(ts)})); return true;
+  }
+  function clearAlarm(n){ alCancel(n); n.a = 0; n.u = Date.now(); save(); toast(T().aOffMsg); }
+  function paintAlarm(){
+    var n = cur(), t = T(); if(!n) return;
+    var on = alActive(n);
+    $("aLbl").textContent = t.alm; $("aTog").textContent = on ? t.almDel : t.almSet; $("aTog").setAttribute("aria-pressed", String(on));
+    $("aD").setAttribute("aria-label", t.dLbl); $("aTm").setAttribute("aria-label", t.tLbl);
+    $("aBox").hidden = !on; $("aInfo").textContent = nat() ? t.aApp : t.aWeb;
+    if(on){ var d = new Date(n.a); $("aD").value = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); $("aTm").value = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+    var box = $("aQuick"); box.textContent = "";
+    [[t.q15, function(){ return Date.now() + 15 * 60000; }], [t.q1h, function(){ return Date.now() + 60 * 60000; }],
+     [t.qTom, function(){ var x = new Date(); x.setDate(x.getDate() + 1); x.setHours(7, 0, 0, 0); return x.getTime(); }]].forEach(function(q){
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = q[0];
+      b.addEventListener("click", function(){ var c = cur(); if(!c) return; commit(); setAlarm(c, q[1]()).then(function(){ paintAlarm(); paint(); }); });
+      box.appendChild(b);
+    });
+  }
+  function pickedTime(){
+    var p = $("aD").value.split("-"), q = $("aTm").value.split(":");
+    if(p.length !== 3 || q.length < 2) return 0;
+    var ts = new Date(+p[0], +p[1] - 1, +p[2], +q[0], +q[1], 0, 0).getTime();
+    return isFinite(ts) ? ts : 0;
+  }
+  function onPick(){
+    var n = cur(); if(!n) return; commit();
+    var ts = pickedTime(); if(!ts){ paintAlarm(); return; }
+    setAlarm(n, ts).then(function(){ paintAlarm(); paint(); });
+  }
+  function stopRing(){ clearInterval(ringT); ringT = null; $("ring").hidden = true; try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
+  function ringWeb(n){
+    $("rT").textContent = alTitle(n); $("rB").textContent = alBody(n); $("ring").hidden = false;
+    clearInterval(ringT); var cnt = 0;
+    function beep(){
+      try{
+        var P = window.parent, cfg = (P && P.stAlarmCfg) ? P.stAlarmCfg() : {snd:"classic", vol:100};
+        if(cfg.snd !== "off"){
+          ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume();
+          var g = ac.createGain(), cp = ac.createDynamicsCompressor(); g.gain.value = Math.max(.1, Math.min(1, cfg.vol / 100)); cp.connect(g); g.connect(ac.destination);   /* kompresor sama seperti alarm Timer, supaya satu pilihan nada sama kerasnya di semua menu */
+          if(P && P.stAlarmSynth) P.stAlarmSynth(ac, cp, cfg.snd, ac.currentTime + .05);
+        }
+      }catch(e){}
+      try{ if(navigator.vibrate && (!(P && P.stAlarmCfg) || P.stAlarmCfg().vib !== false)) navigator.vibrate([400, 200, 400]); }catch(e){}
+    }
+    beep(); ringT = setInterval(function(){ if(++cnt > 40) stopRing(); else beep(); }, 1500);
+  }
+  /* tiap 5 detik: alarm yang waktunya tiba dibersihkan (di web: dibunyikan, selama menu terbuka) */
+  function tick(){
+    var now = Date.now(), ch = false;
+    notes.forEach(function(n){
+      if(n.a > 0 && n.a <= now + 500){ if(!nat() && now - n.a < 120000) ringWeb(n); n.a = 0; ch = true; }
+    });
+    if(ch){ save(); paint(); if(editId) paintAlarm(); }
+  }
+  function alStart(){
+    var ch = false, now = Date.now();
+    notes.forEach(function(n){ if(n.a > 0 && n.a <= now){ n.a = 0; ch = true; } });
+    if(ch) save();
+    notes.forEach(function(n){ if(alActive(n)) alSchedule(n); });
+    alTimer = setInterval(tick, 5000);
+  }
+  $("aTog").addEventListener("click", function(){
+    var n = cur(); if(!n) return; commit();
+    if(alActive(n)){ clearAlarm(n); paintAlarm(); paint(); return; }
+    var d = new Date(Date.now() + 3600000); d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
+    setAlarm(n, d.getTime()).then(function(){ paintAlarm(); paint(); });
+  });
+  $("aD").addEventListener("change", onPick); $("aTm").addEventListener("change", onPick);
+  $("rOk").addEventListener("click", stopRing);
+
+  $("qsave").addEventListener("click", quickSave);
+  $("qa").addEventListener("keydown", function(e){ if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); quickSave(); } });
+  $("find").addEventListener("input", function(){ q = $("find").value; paint(); });
+  $("eT").addEventListener("input", commit); $("eB").addEventListener("input", function(){ commit(); $("eCnt").textContent = fill(T().chars, {n:$("eB").value.length}); });
+  $("eT").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("eB").focus(); } });
+  $("ePin").addEventListener("click", function(){ var n = cur(); if(!n) return; n.p = !n.p; n.u = Date.now(); save(); paintEditor(); });
+  $("eDone").addEventListener("click", closeEditor);
+  $("ov").addEventListener("click", function(e){ if(e.target === $("ov")) closeEditor(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !$("ov").hidden) closeEditor(); });
+  $("eCopy").addEventListener("click", function(){
+    var n = cur(); if(!n) return; commit();
+    Promise.resolve(copyText((n.t ? n.t + "\n\n" : "") + n.b)).then(function(ok){ toast(ok ? T().copied : T().copyFail); });
+  });
+  $("eDel").addEventListener("click", function(){
+    var n = cur(); if(!n) return; alCancel(n); var i = notes.indexOf(n); lastDel = {n:n, i:i};
+    notes.splice(i, 1); save(); editId = null; $("ov").hidden = true; paint(); toast(T().deleted, true);
+  });
+  $("tUndo").addEventListener("click", function(){
+    if(!lastDel) return; notes.splice(Math.min(lastDel.i, notes.length), 0, lastDel.n); var rn = lastDel.n; lastDel = null; if(alActive(rn)) alSchedule(rn); save(); paint(); toast(T().restored);
+  });
+  window.addEventListener("storage", function(e){ if(!e.key || e.key === "cn_lang"){ readLang(); tuLabel(); paintQDots(); paint(); if(editId) paintEditor(); } if(!e.key || e.key === "cn_notes"){ if(!editId && !DEMO){ load(); paint(); } } });
+
+
+  /* ===== TUTORIAL PEMULA: catatan contoh (di memori, tidak disimpan) -> editor -> latihan menulis sendiri =====
+     Saat DEMO aktif, save(), alarm sistem, dan sinkron antar-tab dimatikan; catatan asli diparkir di realNotes dan dikembalikan saat selesai.
+     Penanda selesai: localStorage "cn_tut" ({o:1}). Otomatis hanya untuk pengguna baru yang belum punya catatan. */
+  var TU_KEY = "cn_tut", realNotes = null;
+  var TU_UI = {
+    id:{ skip:"Lewati", back:"Kembali", next:"Lanjut ›", fin:"Selesai ✓", replay:"🎓 Ulangi tutorial", coach:"Tulis sesuatu di kotak atas lalu ketuk Simpan." },
+    en:{ skip:"Skip", back:"Back", next:"Next ›", fin:"Done ✓", replay:"🎓 Replay tutorial", coach:"Type something in the box above and tap Save." }
+  };
+  function tuU(){ return TU_UI[lang] || TU_UI.id; }
+  function tuX(o){ return o[lang] || o.id; }
+  function tuRd(){ try{ var v = JSON.parse(localStorage.getItem(TU_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }catch(e){ return {}; } }
+  function tuSave(){ var v = tuRd(); v.o = 1; try{ localStorage.setItem(TU_KEY, JSON.stringify(v)); }catch(e){} }
+  function tuEl(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; }
+  function tuVis(e){ return !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight || (e.getClientRects && e.getClientRects().length)); }
+  function tuLabel(){ $("bTut").textContent = tuU().replay; }
+  function demoOn(){
+    if(DEMO) return; DEMO = true; realNotes = notes; q = ""; $("find").value = ""; var now = Date.now(), en = lang === "en";
+    notes = [
+      {id:"__d1", t:en ? "Groceries" : "Belanja", b:en ? "Rice\nEggs\nSoap" : "Beras\nTelur\nSabun", c:2, p:true, u:now, a:0, k:0},
+      {id:"__d2", t:en ? "Meeting" : "Rapat", b:en ? "Bring the monthly report" : "Bawa laporan bulanan", c:1, p:false, u:now - 1000, a:now + 3 * 3600000, k:1},
+      {id:"__d3", t:"", b:en ? "AC repairman's number: 0812-0000-0000" : "Nomor tukang AC: 0812-0000-0000", c:3, p:false, u:now - 2000, a:0, k:0},
+      {id:"__d4", t:"", b:en ? "Top up phone credit before the 25th" : "Isi pulsa sebelum tanggal 25", c:0, p:false, u:now - 3000, a:0, k:0}
+    ];
+    paint();
+  }
+  function demoOff(){
+    if(!DEMO) return;
+    DEMO = false; notes = realNotes || []; realNotes = null; editId = null; lastDel = null; q = ""; $("find").value = ""; $("ov").hidden = true; paint();
+  }
+  function demoEdit(){ if(DEMO) openEditor("__d2"); }
+  function demoCloseEd(){ if(DEMO && editId) closeEditor(); }
+  var TU_STEPS = [
+    {c:1, t:{id:"👋 Selamat datang di Memo!", en:"👋 Welcome to Memo!"},
+     d:{id:"Tulis catatan singkat sekali ketuk, lalu sematkan, beri warna, dan cari kapan saja. Kita latihan dulu dengan <b>catatan contoh</b> yang tidak disimpan. Kurang dari satu menit.",
+        en:"Jot down short notes in one tap, then pin, color, and search them anytime. Let's practice with <b>sample notes</b> that are not saved. Under a minute."}, act:demoOn},
+    {q:"#qbox", t:{id:"1. Tulis cepat", en:"1. Quick write"},
+     d:{id:"Ketik di kotak ini lalu ketuk <b>Simpan</b> (di komputer: Ctrl+Enter). Catatan baru langsung muncul di daftar.",
+        en:"Type in this box and tap <b>Save</b> (on a computer: Ctrl+Enter). The new note appears in the list right away."}},
+    {q:"#qdots", t:{id:"2. Pilih warna", en:"2. Pick a color"},
+     d:{id:"Pilih warna sebelum menyimpan supaya catatan mudah dikenali: polos, emas, hijau, biru, merah muda, atau ungu.",
+        en:"Pick a color before saving so notes are easy to spot: plain, gold, green, blue, pink, or purple."}},
+    {q:"#out .grid", t:{id:"3. Catatan disematkan", en:"3. Pinned notes"},
+     d:{id:"Catatan yang disematkan 📌 selalu ada di bagian atas. Catatan lain diurutkan dari yang terbaru diubah. Ketuk sebuah catatan untuk membukanya.",
+        en:"Pinned 📌 notes always stay at the top. Other notes are sorted by most recently changed. Tap a note to open it."}},
+    {q:"#find", t:{id:"4. Cari catatan", en:"4. Search notes"},
+     d:{id:"Kolom cari muncul setelah kamu punya 4 catatan atau lebih. Ia mencari di judul dan isi.",
+        en:"The search box appears once you have 4 or more notes. It searches titles and text."}},
+    {c:1, t:{id:"Buka sebuah catatan", en:"Open a note"},
+     d:{id:"Ketuk <b>Lanjut</b>, aku bukakan editor catatan contoh.", en:"Tap <b>Next</b> and I'll open the editor for a sample note."}, act:demoEdit},
+    {ed:1, q:"#eB", t:{id:"5. Judul dan isi", en:"5. Title and text"},
+     d:{id:"Ubah judul (boleh kosong) dan isi sesuka hati. Perubahan tersimpan otomatis, batasnya 5000 karakter per catatan dan 300 catatan.",
+        en:"Edit the title (optional) and text freely. Changes save automatically, up to 5000 characters per note and 300 notes."}},
+    {ed:1, q:"#sheet > .bar", t:{id:"6. Sematkan dan warna", en:"6. Pin and color"},
+     d:{id:"Ketuk titik warna untuk mengganti warna, atau <b>📌 Sematkan</b> agar catatan naik ke bagian atas daftar.",
+        en:"Tap a color dot to change the color, or <b>📌 Pin</b> to move the note to the top of the list."}},
+    {ed:1, q:"#alm", t:{id:"7. Alarm pengingat", en:"7. Reminder alarm"},
+     d:{id:"Pasang alarm kalau catatan perlu diingat, pilih tanggal dan jam atau tombol cepat. Di aplikasi Android alarm tetap bunyi walau aplikasi ditutup, di browser hanya bunyi selama menu ini terbuka. Boleh tidak dipakai.",
+        en:"Set an alarm if a note needs a reminder: pick a date and time or a quick button. In the Android app it sounds even when the app is closed; in a browser only while this menu is open. Totally optional."}},
+    {ed:1, q:"#sheet .row", t:{id:"8. Salin dan hapus", en:"8. Copy and delete"},
+     d:{id:"<b>Salin</b> menyalin judul dan isi. <b>Hapus</b> membuang catatan, tapi kamu punya sekitar 6 detik untuk menekan <b>Urungkan</b>. Ketuk Lanjut, aku tutup editornya.",
+        en:"<b>Copy</b> copies the title and text. <b>Delete</b> removes the note, but you have about 6 seconds to tap <b>Undo</b>. Tap Next and I'll close the editor."}, act:demoCloseEd},
+    {c:1, t:{id:"Giliranmu! ✍️", en:"Your turn! ✍️"},
+     d:{id:"Tulis satu catatan di kotak atas lalu ketuk <b>Simpan</b>. Catatan latihan ini tidak akan disimpan.",
+        en:"Write one note in the box above and tap <b>Save</b>. This practice note will not be kept."}, nl:{id:"Mulai latihan ›", en:"Start practice ›"}, prac:1}
+  ];
+  var TU_FIN = [
+    {c:1, t:{id:"🎉 Catatan pertamamu!", en:"🎉 Your first note!"},
+     d:{id:"Bagus, catatannya langsung muncul di daftar. Ketuk Lanjut, aku hapus semua catatan contoh dan latihan.",
+        en:"Nice, the note shows up in the list right away. Tap Next and I'll remove all sample and practice notes."}, act:demoOff},
+    {q:"#qbox", t:{id:"Sekarang catatanmu sendiri", en:"Now your own notes"},
+     d:{id:"Catatan contoh sudah dihapus dan tidak tersimpan. Tulis catatan pertamamu di sini. Tutorial ini bisa diulang dari tombol 🎓 di bawah.",
+        en:"The sample notes are gone and were never saved. Write your first note here. You can replay this tutorial from the 🎓 button below."},
+     nl:{id:"Mulai ▶", en:"Start ▶"}}
+  ];
+  function tuMount(){
+    if($("tutO")) return;
+    var o = tuEl("div"), h = tuEl("div"), c = tuEl("div");
+    o.id = "tutO"; h.id = "tutH"; c.id = "tutC"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", tuX(TU_STEPS[0].t));
+    o.appendChild(h); o.appendChild(c); document.body.appendChild(o);
+  }
+  function tuPlace(){
+    if(!tu) return;
+    var s = tu.s[tu.i], o = $("tutO"), h = $("tutH"), c = $("tutC"); if(!o || !h || !c) return;
+    var vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, y, e = s.q ? document.querySelector(s.q) : null;
+    if(s.q && tuVis(e)){
+      var r = e.getBoundingClientRect(), p = 6; o.className = ""; h.style.display = "block";
+      h.style.left = (r.left - p) + "px"; h.style.top = (r.top - p) + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = (r.height + p * 2) + "px";
+      if(vh - (r.bottom + p) - 12 >= ch) y = r.bottom + p + 12; else if(r.top - p - 12 >= ch) y = r.top - p - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function tuRender(){
+    var s = tu.s[tu.i], n = tu.s.length, c = $("tutC"), last = tu.i === n - 1, u = tuU(), f, sm, sk, pv, nx, e;
+    c.innerHTML = "";
+    c.appendChild(tuEl("b", "", tuX(s.t)));
+    var d = tuEl("p"); d.innerHTML = tuX(s.d); c.appendChild(d);
+    f = tuEl("div", "tutf"); sm = tuEl("small", "", (tu.i + 1) + " / " + n);
+    sk = tuEl("button", "tsk", u.skip); sk.type = "button"; sk.onclick = function(){ tuEnd(); };
+    pv = tuEl("button", "", "‹"); pv.type = "button"; pv.setAttribute("aria-label", u.back); pv.hidden = tu.i === 0 || !!tu.s[tu.i - 1].ed !== !!s.ed; pv.onclick = function(){ tuGo(tu.i - 1); };
+    nx = tuEl("button", "tnx", s.nl ? tuX(s.nl) : (last ? u.fin : u.next)); nx.type = "button"; nx.onclick = tuAdv;
+    if(!last || s.prac) f.appendChild(sk);
+    f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    e = s.q ? document.querySelector(s.q) : null; if(e && tuVis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
+    tuPlace(); requestAnimationFrame(tuPlace); setTimeout(tuPlace, 160);
+    try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function tuGo(i){ if(!tu) return; tu.i = Math.max(0, Math.min(tu.s.length - 1, i)); tuRender(); }
+  function tuAdv(){
+    var s = tu.s[tu.i];
+    if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ tuPrac(); return; }
+    if(tu.i >= tu.s.length - 1) tuEnd(); else tuGo(tu.i + 1);
+  }
+  function tuClr(){ clearInterval(tu.pi); ["tutB", "tutP"].forEach(function(i){ var x = $(i); if(x) x.remove(); }); }
+  /* fase latihan: layar tutorial dilepas, kotak tulis disorot, pemain menyimpan catatan sendiri */
+  function tuPrac(){
+    var o = $("tutO"); if(o) o.remove(); tu.prac = 1; tu.did = 0;
+    var b = tuEl("div"), t = tuEl("span", "", tuU().coach), k = tuEl("button", "", tuU().skip), p = tuEl("div");
+    b.id = "tutB"; p.id = "tutP"; k.type = "button"; k.onclick = function(){ tuEnd(); };
+    b.appendChild(t); b.appendChild(k); document.body.appendChild(b); document.body.appendChild(p);
+    b.style.bottom = "calc(76px + env(safe-area-inset-bottom,0px))";
+    try{ $("qbox").scrollIntoView({block:"center"}); }catch(e){}
+    tu.pi = setInterval(tuTick, 250); tuTick();
+  }
+  function tuTick(){
+    if(!tu || !tu.prac) return;
+    if(!DEMO){ tuEnd(); return; }
+    if(tu.did){ tuFin(); return; }
+    var p = $("tutP"), g = $("qbox"), r;
+    if(p && tuVis(g) && $("ov").hidden){
+      r = g.getBoundingClientRect();
+      p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+    }else if(p) p.style.display = "none";
+  }
+  function tuFin(){ tuClr(); tu.prac = 0; tu.s = TU_FIN; tu.i = 0; tuMount(); tuRender(); }
+  function tuKey(e){ if(tu && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); tuEnd(); } }
+  function tuEnd(){
+    if(!tu) return;
+    clearInterval(tu.iv); tuClr(); window.removeEventListener("resize", tuPlace); document.removeEventListener("keydown", tuKey, true);
+    var o = $("tutO"); if(o) o.remove();
+    demoOff(); tuSave(); var f = tu.f; tu = null;
+    try{ if(f && f.focus) f.focus(); }catch(e){}
+  }
+  function tuStart(force){
+    if(tu) return;
+    if(!force && tuRd().o) return;
+    tu = { s:TU_STEPS, i:0, f:document.activeElement, iv:0, pi:0, prac:0, did:0 };
+    tuMount(); window.addEventListener("resize", tuPlace); document.addEventListener("keydown", tuKey, true);
+    tu.iv = setInterval(tuPlace, 400); tuRender();
+  }
+  $("bTut").addEventListener("click", function(){ tuStart(true); });
+
+  readLang(); load(); paintQDots(); paint(); alStart();
+  tuLabel();
+  /* otomatis hanya untuk pengguna baru (belum punya catatan dan belum pernah menyelesaikan tutorial) */
+  (function auto(n){
+    if(tu || tuRd().o || notes.length) return;
+    if(!tuVis($("qa"))){ if(n < 300) setTimeout(function(){ auto(n + 1); }, 1000); return; }
+    setTimeout(function(){ if(!notes.length && !tu) tuStart(false); }, 700);
+  })(0);
+
+})();
+</script>
+<script>
+/* Aksesibilitas: kolom isian yang hanya punya placeholder diberi aria-label yang sama (ikut berubah bila placeholder diganti bahasa) */
+(function(){
+  function sync(e){ if(e.getAttribute("data-phl") === "1") e.setAttribute("aria-label", e.getAttribute("placeholder") || ""); }
+  function init(){
+    var mo = window.MutationObserver ? new MutationObserver(function(l){ l.forEach(function(m){ sync(m.target); }); }) : null;
+    document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(function(e){
+      if(e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.title || (e.labels && e.labels.length)) return;
+      e.setAttribute("data-phl", "1"); sync(e); if(mo) mo.observe(e, {attributes:true, attributeFilter:["placeholder"]});
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TRI HOKI</title>
+<style>
+:root{--bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ece7da;--muted:#8d93a3;--gold:#d4a94f;--gold2:#f0cf86;--jw:#5fd0c5;--cn:#e0453a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1d2b35 0%,var(--bg) 60%) fixed,var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:22px 18px 40px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.brand{text-align:center;margin-top:8px}
+.brand .icon{font-size:42px;filter:drop-shadow(0 0 18px rgba(212,169,79,.35))}
+.brand h1{margin:4px 0 0;font-size:24px;letter-spacing:.1em;line-height:1.1}
+.brand h2{margin:6px 0 0;font-size:12px;letter-spacing:.42em;color:var(--gold);font-weight:400}
+.sub{color:var(--muted);font-style:italic;margin:2px 0 4px;padding:0 6px;text-align:center;font-size:14px;line-height:1.45}
+.panel{width:100%;background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px}
+.label{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0d1017;color:var(--text);text-align:center;outline:none}
+input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,169,79,.18)}
+input::placeholder{color:#565d6e}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;min-height:48px;border:none;border-radius:13px;font:inherit;font-size:15px;font-weight:700;letter-spacing:.06em;cursor:pointer;color:#1a1408;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:active{border-color:var(--gold)}
+.btn.sm{min-height:38px;font-size:13px}
+.msgline{min-height:20px;margin:8px 0 0;text-align:center;font-size:14px;color:#e57b72}
+.hint{margin:6px 0 0;text-align:center;font-size:12px;color:var(--muted);font-style:italic;line-height:1.45}
+.card{width:100%;border:1px solid var(--gold);border-radius:18px;padding:18px;background:linear-gradient(180deg,var(--bg2),var(--card));box-shadow:0 0 28px rgba(212,169,79,.18)}
+.card.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.94);opacity:.3}100%{transform:scale(1);opacity:1}}
+.who{text-align:center;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.big{text-align:center;margin-top:6px;font-size:23px;font-weight:700;line-height:1.25;color:var(--gold2);overflow-wrap:anywhere}
+.big small{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+.today{margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);text-align:center;font-size:14px;line-height:1.45}
+.today.good{border-color:var(--gold);color:var(--gold2)}
+.sec{margin-top:20px}
+.sec>h3{margin:0 0 8px;font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:400}
+.line{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:flex-start}
+.tag{flex:none;width:92px;font-size:11px;letter-spacing:.1em;padding-top:2px}
+.tag.jw{color:var(--jw)}
+.tag.cn{color:var(--cn)}
+.tag.nm{color:#b794f4}
+.tag.mix{color:var(--gold2)}
+.val{flex:1;min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.val .sm{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.mixline{background:rgba(212,169,79,.08);border-radius:10px;padding-left:8px;padding-right:8px;border-top-color:transparent;margin-top:4px}
+.nums{display:flex;flex-wrap:wrap;gap:6px}
+.n{min-width:34px;height:34px;padding:0 8px;border-radius:50%;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.n.hit{border-color:var(--gold);background:rgba(212,169,79,.16);color:var(--gold2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid var(--line);font-size:13px}
+.chip i{display:block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.dates{margin:0;padding:0;list-style:none;font-size:14px}
+.dates li{padding:5px 0;border-top:1px solid var(--line)}
+.dates li:first-child{border-top:0}
+.dates .now{color:var(--gold2);font-weight:700}
+.note{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--muted);text-align:center}
+.acts{display:flex;gap:10px;margin-top:16px}
+.intro{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--muted)}
+.pr{display:flex;align-items:baseline;gap:10px}
+.pn{flex:none;min-width:26px;font-size:24px;font-weight:700;line-height:1.1;color:#b794f4}
+.pt{font-size:14px;line-height:1.4}
+.calc{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted)}
+.calc summary{cursor:pointer;color:var(--gold2);font-size:13px}
+.calc p{margin:8px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.calc b{color:var(--text)}
+.more{margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--gold2);font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.more:active{border-color:var(--gold)}
+.wkd{margin-top:10px;border-left:2px solid var(--gold);padding-left:10px;font-size:13px;line-height:1.5}
+.wkd p{margin:0 0 6px}
+.wkd b{color:var(--text)}
+.wkd .src{font-size:11px;color:var(--muted);font-style:italic}
+/* input nama: lapisan warna di belakang input supaya bagian tanggal lahir (setelah _) berwarna */
+.inwrap{position:relative;width:100%}
+.inwrap #nmHl,.inwrap #nm{font:inherit;font-size:17px;padding:13px;border:1px solid transparent;border-radius:12px;text-align:center;letter-spacing:normal;line-height:1.25}
+.inwrap #nmHl{position:absolute;inset:0;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text);display:flex;align-items:center;justify-content:center}
+.inwrap #nm{position:relative;background:transparent;color:transparent;caret-color:var(--text);-webkit-text-fill-color:transparent}
+.inwrap #nm::placeholder{-webkit-text-fill-color:#565d6e;color:#565d6e}
+.inwrap{background:#0d1017;border-radius:12px}
+.inwrap #nm{border-color:var(--line)}
+.inwrap #nm:focus{border-color:var(--gold)}
+.dt{color:#5fd0c5;font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--gold);color:#1a1408;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* overlay input + antrean + panel pengaturan (mengikuti Cek Khodam) */
+ol,ul{list-style:none;margin:0;padding:0}
+.app{padding-bottom:calc(var(--inH,120px) + 34px)}
+/* beranda: sisakan ruang kosong di atas seperti beranda TH Analytics dan Cek Khodam (128px + --hdr); setelah ada kartu hasil, ruang kembali normal */
+.app{--hdr:232px;padding-top:calc(128px + var(--hdr))}
+body.hascard .app{padding-top:22px}
+.clr{width:100%;display:flex}
+#inPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:336px;z-index:9;padding:8px 10px;box-shadow:0 -6px 24px rgba(0,0,0,.55);border-color:var(--gold)}
+#inPanel .label{margin-bottom:8px;font-size:10px}
+#inPanel .row{margin-top:0;align-items:stretch}
+#inPanel .inwrap{flex:1;min-width:0}
+#inPanel #add{flex:none;padding:0 14px;min-height:42px;font-size:13px}
+#inPanel .msgline{min-height:0;margin:6px 0 0;font-size:12px}
+#inPanel .msgline:empty{display:none}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin-bottom:10px}
+.hd .label{margin:0;flex:1 0 auto;white-space:nowrap}
+.hd .grp{display:flex;gap:5px;flex:none}
+.hd .btn{flex:none;padding:0 10px;min-height:28px;font-size:11px;border-radius:9px;white-space:nowrap}
+#qList{max-height:220px;overflow-y:auto}
+.li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.li:first-child{border-top:none}
+.li .qn{flex:1;min-width:0;overflow-wrap:anywhere}
+.li .qn .dt{font-weight:400}
+.li .x{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font:inherit}
+.empty{color:var(--muted);font-style:italic;font-size:12px;text-align:center;padding:6px 0}
+.toast{bottom:calc(var(--inH,120px) + 24px + env(safe-area-inset-bottom,0px));z-index:20}
+.side{position:fixed;right:6px;top:calc(10px + env(safe-area-inset-top,0px));z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-height:calc(100dvh - 24px)}
+.sidetog{width:40px;min-height:40px;padding:0;font-size:18px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold2);cursor:grab;box-shadow:0 6px 20px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.sidebody{display:flex;flex-direction:column;gap:6px;width:168px;padding:8px;overflow-y:auto;background:rgba(22,26,35,.97);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.sc{width:100%;text-align:left;min-height:34px;font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.sc[aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}
+.grip{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--gold2);padding:4px 0 6px;border-bottom:1px solid var(--line);margin-bottom:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.side.moved{align-items:flex-start}
+.side.drag .sidetog,.side.drag .grip{cursor:grabbing}
+.autobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--inH,120px) + 14px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:336px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:8px 8px 8px 14px;z-index:8;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.autobar span{flex:1;min-width:0}
+.autobar .btn{flex:none;min-height:28px;padding:0 10px;font-size:11px}
+.toast.on{opacity:1}
+.sv{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);margin-top:2px}
+.sv input{width:100%;min-height:28px;accent-color:var(--gold);touch-action:pan-x}
+
+/* ===== TAMPILAN SEDERHANA: input di atas, tanpa overlay, tanpa ruang kosong ===== */
+:root{--bg:#0f1218;--bg2:#151a23;--card:#151a23;--line:#262d3b}
+body{background:var(--bg)!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:0}
+.app{--hdr:0px;padding:14px 14px 28px!important;gap:10px;max-width:420px}
+body.hascard .app{padding-top:14px!important}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0!important}
+.brand .icon{font-size:24px!important;filter:none!important}
+.brand h1{margin:0!important;font-size:17px!important;letter-spacing:.14em!important;font-weight:700}
+.brand h2{display:none}
+.sub{margin:0!important;font-size:12px!important;font-style:normal!important;color:var(--muted);text-align:center;line-height:1.45}
+.hint{margin:0!important;font-size:11.5px!important;font-style:normal!important;line-height:1.45;text-align:center}
+.panel,.card{background:var(--card)!important;border-radius:12px!important;box-shadow:none!important;margin-bottom:0!important}
+.label{font-weight:600}
+.btn,#add,#nextBtn{background:var(--gold);box-shadow:none}
+.btn.ghost,.ghost{background:transparent}
+.quote{font-style:normal}
+.empty,.ttl{font-style:normal}
+/* urutan: input -> bilah auto -> hasil -> antrean */
+#inPanel{order:1}#autoBar{order:2}#card,#out{order:3}#clrWrap{order:4}#qPanel{order:5}#note{order:6}
+/* input menyatu di halaman (tidak melayang) */
+#inPanel{position:static!important;transform:none!important;left:auto!important;bottom:auto!important;width:100%!important;z-index:auto!important;box-shadow:none!important;border-color:var(--line)!important;padding:12px!important}
+body #inPanel{max-width:none!important}
+.autobar{position:static!important;transform:none!important;width:100%!important;max-width:none!important;left:auto!important;bottom:auto!important;box-shadow:none!important;border-radius:12px;padding:8px 12px}
+body #autoBar{max-width:none!important}
+.toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+body.hasbar .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+.hd{flex-wrap:nowrap}
+.hd .label{flex:1 1 auto;white-space:normal;letter-spacing:.06em;font-size:10px;min-width:0}
+
+/* auto-next dihapus (tidak ada antrean lagi) */
+.autobar,#autoBar,#autoBtn,#gapBtn{display:none!important}
+/* tutorial pemula (tombol global button{width:100%} ditimpa lewat selektor ber-ID/kelas) */
+button.rlb{align-self:center;display:block;width:auto;min-height:0;margin:-2px auto 0;padding:6px 14px;font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0;border-radius:999px;color:var(--gold2);border:1px solid rgba(212,169,79,.45);background:rgba(212,169,79,.12)}
+#tutO{position:fixed;inset:0;z-index:90;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5}
+#tutC p b{font-size:inherit}
+.tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{width:auto;min-height:38px;margin:0;padding:0 14px;font:inherit;font-size:13px;font-weight:700;letter-spacing:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+#tutC .tutf button.tgo{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#1a1405}
+#tutC .tutf button.sk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:0 12px}
+#tutP{position:fixed;display:none;z-index:80;border:3px solid var(--gold);border-radius:12px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+#tutB{position:fixed;z-index:81;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{width:auto;min-height:0;margin:0;pointer-events:auto;flex:none;padding:9px 12px;font:inherit;font-size:12px;font-weight:400;letter-spacing:0;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){#tutP{animation:none}#tutH{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><div class="icon">🍀</div><h1>TRI HOKI</h1></div>
+  <p class="sub" id="sub">Hari baik, angka hoki, dan warna hoki dari perpaduan primbon Jawa, shio Tionghoa, dan numerologi.</p>
+  <p class="hint" id="hint">Wajib memakai “_” (garis bawah) untuk pemisah nama dan tanggal lahir. Boleh nama panggilan, tapi sebaiknya memakai nama lengkap untuk hasil lebih akurat, karena dipakai untuk numerologi.</p>
+  <button class="rlb" id="tutBtn" type="button"></button>
+<div class="panel" id="inPanel">
+  <label class="label" id="inLbl" for="nm">🍀 MASUKKAN NAMA DAN TANGGAL LAHIR</label>
+  <div class="row">
+    <div class="inwrap"><div id="nmHl" aria-hidden="true"></div><input type="text" id="nm" maxlength="80" autocomplete="off" spellcheck="false" enterkeyhint="send" placeholder="Contoh: Budi_1 Januari 2001"></div>
+    <button class="btn" id="add" type="button"></button>
+  </div>
+  <p class="msgline" id="err" role="alert"></p>
+</div>
+<div class="autobar" id="autoBar" hidden><span id="autoTxt"></span><button class="btn ghost sm" id="autoStop" type="button"></button></div>
+  <div class="card" id="card" hidden aria-live="polite"></div>
+  <div class="clr" id="clrWrap" hidden><button class="btn ghost" id="clrBtn" type="button"></button></div>
+</div>
+
+<aside class="side" id="side">
+  <button class="sidetog" id="sideTog" type="button" aria-controls="sbody" aria-expanded="false">⚙️</button>
+  <div class="sidebody" id="sbody" hidden>
+    <div class="grip" id="grip"></div>
+    <button class="sc" id="soundBtn" type="button"></button>
+    <button class="sc" id="musicBtn" type="button" style="display:none"></button>
+    <label class="sv" style="display:none"><span id="mvolLbl"></span><input type="range" id="mvol" min="0" max="100" step="5"></label>
+    <button class="sc" id="autoBtn" type="button"></button>
+    <button class="sc" id="gapBtn" type="button"></button>
+    <button class="sc" id="langBtn" type="button"></button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<script>
+const __nil = {}; const $ = id => document.getElementById(id) || (__nil[id] || (__nil[id] = Object.assign(document.createElement("div"), {value:"", checked:false})));
+function realDate(d, m, y){ return y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && new Date(Date.UTC(y, m - 1, d)).getUTCDate() === d; }
+const QMAX = 200, NAMEMAX = 40;
+const clean = n => n.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NAMEMAX);
+const p2 = n => String(n).padStart(2, "0");
+const MONTHS = {jan:1,januari:1,january:1, feb:2,februari:2,february:2,pebruari:2, mar:3,maret:3,march:3, apr:4,april:4, mei:5,may:5,
+  jun:6,juni:6,june:6, jul:7,juli:7,july:7, agu:8,agt:8,agus:8,agustus:8,aug:8,august:8, sep:9,sept:9,september:9,
+  okt:10,oktober:10,oct:10,october:10, nov:11,nop:11,november:11,nopember:11, des:12,desember:12,dec:12,december:12};
+/* toleransi salah ketik: nama bulan yang typo ("Januarii", "Agutus"), tahun dengan huruf o/O sebagai nol, bulan-hari tertukar */
+function lev(a, b){
+  const d = []; for(let i = 0; i <= a.length; i++){ d[i] = [i]; } for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function fuzzyMon(w){
+  w = String(w).toLowerCase(); if(MONTHS[w]) return MONTHS[w];
+  let best = 9, res = null;
+  for(const k in MONTHS){
+    if(k.length < 3 || k[0] !== w[0]) continue;
+    const d = lev(w, k), lim = Math.min(k.length, w.length) <= 4 ? 1 : 2;
+    if(d <= lim){ if(d < best){ best = d; res = MONTHS[k]; } else if(d === best && res !== MONTHS[k]) res = null; }
+  }
+  return res;
+}
+const fixYear = y => +String(y).replace(/[oO]/g, "0");
+const noDigit = (t, i) => !/\d/.test(t.charAt(i));
+/* mencari tanggal lahir di dalam teks: 1 januari 2001 · 1-1-2001 · 1/1/2001 · 1.1.2001 · 1 1 2001 · 1012001 · 01012001 · 2001-01-01 · January 1, 2001 */
+function findBirth(text){
+  const hit = (re, fn) => {
+    let r; re.lastIndex = 0;
+    while((r = re.exec(text))){
+      const s = r.index, e = s + r[0].length, x = fn(r[0], r);
+      if(x && noDigit(text, s - 1) && noDigit(text, e)) return {d:x[0], m:x[1], y:x[2], s, e};
+    }
+    return null;
+  };
+  const ok = (d, m, y) => realDate(d, m, y) ? [d, m, y] : null;
+  const mon = w => MONTHS[w.toLowerCase()];
+  return hit(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/g, (t, r) => ok(+r[3], +r[2], +r[1]))
+    || hit(/(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]*([A-Za-z]{3,9})\.?[\s.\-\/,]*(\d{4})/g, (t, r) => mon(r[2]) ? ok(+r[1], mon(r[2]), +r[3]) : null)
+    || hit(/(\d{1,2})[\s.\-\/](\d{1,2})[\s.\-\/](\d{4})/g, (t, r) => ok(+r[1], +r[2], +r[3]))
+    || hit(/([A-Za-z]{3,9})\.?[\s.\-\/,]*(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]+(\d{4})/g, (t, r) => mon(r[1]) ? ok(+r[2], mon(r[1]), +r[3]) : null)
+    || hit(/\d{6,8}/g, t => {
+      const y = +t.slice(-4), h = t.slice(0, -4);
+      if(h.length === 2) return ok(+h[0], +h[1], y);
+      if(h.length === 3) return ok(+h[0], +h.slice(1), y) || ok(+h.slice(0, 2), +h[2], y);
+      return ok(+h.slice(0, 2), +h.slice(2), y);
+    })
+    /* cadangan (hanya dipakai bila semua format di atas gagal): bulan typo, pemisah berlebih/koma, tahun ber-huruf o, bulan-hari tertukar */
+    || hit(/(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]*([A-Za-z]{3,10})\.?[\s.\-\/,]*([12][\dOo]{3})/g, (t, r) => { const m = fuzzyMon(r[2]); return m ? ok(+r[1], m, fixYear(r[3])) : null; })
+    || hit(/([A-Za-z]{3,10})\.?[\s.\-\/,]*(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]+([12][\dOo]{3})/g, (t, r) => { const m = fuzzyMon(r[1]); return m ? ok(+r[2], m, fixYear(r[3])) : null; })
+    || hit(/(\d{1,2})[\s.\-\/,]+(\d{1,2})[\s.\-\/,]+([12][\dOo]{3})/g, (t, r) => { const y = fixYear(r[3]); return ok(+r[1], +r[2], y) || ok(+r[2], +r[1], y); });
+}
+/* "Budi 1 Januari 2001" → "Budi 01-01-2001" (null bila nama atau tanggal tidak ada) */
+function parseEntry(text){
+  text = String(text).replace(/\s+/g, " ").trim();
+  const k = text.indexOf("_");
+  if(k > -1){   /* format utama: nama_tanggal lahir */
+    const nm = clean(text.slice(0, k).replace(/^[\s,;:\-]+|[\s,;:\-]+$/g, "")), b = findBirth(text.slice(k + 1).trim());
+    if(!nm || !b) return null;
+    return nm + "_" + p2(b.d) + "-" + p2(b.m) + "-" + b.y;
+  }
+  const b = findBirth(text); if(!b) return null;
+  let nm = (text.slice(0, b.s) + " " + text.slice(b.e)).replace(/\s+/g, " ");
+  nm = nm.replace(/(?:[\s,;:.\-]*\b(?:tanggal|tgl|lahir|lhr|born|dob)\b)+[\s,;:.\-]*$/i, "").replace(/^[\s,;:\-]+|[\s,;:\-]+$/g, "");
+  nm = clean(nm); if(!nm) return null;
+  return nm + "_" + p2(b.d) + "-" + p2(b.m) + "-" + b.y;
+}
+/* lapisan warna di belakang input: nama putih, mulai dari _ berwarna */
+function paintInput(){
+  const v = $("nm").value, h = $("nmHl"); h.textContent = "";
+  const k = v.indexOf("_");
+  h.appendChild(document.createTextNode(k > -1 ? v.slice(0, k) : v));
+  if(k > -1){ const s = document.createElement("span"); s.className = "dt"; s.textContent = v.slice(k); h.appendChild(s); }
+}
+
+/* ===== data ===== */
+const HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"], PAS = ["Legi","Pahing","Pon","Wage","Kliwon"];
+const HN = [5,4,3,7,8,6,9], PN = [5,9,7,4,8];                       /* neptu hari (Minggu..Sabtu) dan pasaran (Legi..Kliwon) */
+const PCOL = ["Putih","Merah","Kuning","Hitam","Mancawarna"];       /* warna pasaran: Legi putih (timur), Pahing merah (selatan), Pon kuning (barat), Wage hitam (utara), Kliwon mancawarna (tengah) */
+const SHIO = ["Tikus","Kerbau","Macan","Kelinci","Naga","Ular","Kuda","Kambing","Monyet","Ayam","Anjing","Babi"];
+const HETU = [[3,8],[2,7],[5,10],[4,9],[1,6]];                       /* angka He Tu (河图) tiap unsur, urut UN: Kayu 3,8 · Api 2,7 · Tanah 5,10 · Logam 4,9 · Air 1,6 */
+const UN = ["Kayu","Api","Tanah","Logam","Air"];                    /* unsur dari angka terakhir tahun: 4,5 Kayu · 6,7 Api · 8,9 Tanah · 0,1 Logam · 2,3 Air */
+const UCOL = [["Hijau","Biru"],["Merah"],["Kuning"],["Putih"],["Hitam"]];
+const USUP = [4,0,1,2,3];                                            /* siklus saling melahirkan: Air→Kayu→Api→Tanah→Logam→Air; USUP[u] = unsur yang melahirkan u */
+const HEX = {Putih:"#f4f1e8", Merah:"#e0453a", Kuning:"#f2c230", Hitam:"#15151c", Hijau:"#3fae5a", Biru:"#3b82f6", Oranye:"#f08a24", Nila:"#4b4fb8", Ungu:"#9b5de5", "Merah Muda":"#f48fb1", Emas:"#d4a94f", Mancawarna:"conic-gradient(#e0453a,#f2c230,#3fae5a,#3b82f6,#f4f1e8,#15151c,#e0453a)"};
+/* numerologi Pythagoras */
+const NCOL = {1:"Merah",2:"Oranye",3:"Kuning",4:"Hijau",5:"Biru",6:"Nila",7:"Ungu",8:"Merah Muda",9:"Emas"};
+const NMEAN = {1:"pemimpin, mandiri, berani memulai",2:"lembut, peka, pandai bekerja sama",3:"kreatif, ceria, pandai berkomunikasi",4:"rapi, stabil, pekerja keras",5:"bebas, mudah menyesuaikan diri, suka hal baru",6:"peduli, bertanggung jawab, penyayang",7:"suka berpikir dalam, analitis, mencari makna",8:"ambisius, berwibawa, pandai urusan uang",9:"berjiwa sosial, bijak, idealis",11:"peka dan penuh inspirasi (angka istimewa)",22:"pembangun impian besar yang realistis (angka istimewa)",33:"suka mengajar dan membantu sesama (angka istimewa)"};
+const MON3_ID = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"], MON3_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MON3 = new Proxy([], {get:(t, i) => (lang === "en" ? MON3_EN : MON3_ID)[i]});
+
+/* ===== hitungan ===== */
+/* tahun Imlek: tahun Tionghoa baru dimulai pada Tahun Baru Imlek, bukan 1 Januari */
+function cnYear(d, m, y){
+  try{
+    const p = new Intl.DateTimeFormat("en-u-ca-chinese", {year:"numeric", month:"numeric", day:"numeric", timeZone:"UTC"}).formatToParts(new Date(Date.UTC(y, m - 1, d, 12)));
+    const r = p.find(x => x.type === "relatedYear");
+    if(r && +r.value > 1800) return +r.value;
+  }catch(e){}
+  return (m < 2 || (m === 2 && d < 4)) ? y - 1 : y;    /* cadangan: Imlek dianggap sekitar 4 Februari */
+}
+const mod = (a, n) => ((a % n) + n) % n;
+const root = n => { while(n > 9) n = String(n).split("").reduce((s, c) => s + +c, 0); return n; };
+const rootM = n => { while(n > 9 && n !== 11 && n !== 22 && n !== 33) n = String(n).split("").reduce((s, c) => s + +c, 0); return n; };   /* angka master 11, 22, 33 tidak direduksi */
+const redSteps = n => { const o = []; while(n > 9 && n !== 11 && n !== 22 && n !== 33){ const dg = String(n).split(""); n = dg.reduce((s, c) => s + +c, 0); o.push(dg.join("+") + "=" + n); } return o; };
+const redTxtS = n => { const o = []; while(n > 9){ const dg = String(n).split(""); n = dg.reduce((s, c) => s + +c, 0); o.push(dg.join("+") + "=" + n); } return o.length ? " → " + o.join(" → ") : ""; };   /* reduksi sampai 1 digit (personal year) */
+const redTxt = n => { const o = redSteps(n); return o.length ? " → " + o.join(" → ") : ""; };
+/* huruf Pythagoras: A-I = 1-9, J-R = 1-9, S-Z = 1-8; vokal = A E I O U, Y dan W dihitung konsonan */
+function nameCalc(nm, which){
+  const L = String(nm || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z]/g, "").split("")
+    .filter(ch => which === "all" || (which === "v") === ("AEIOU".indexOf(ch) > -1));
+  const vals = L.map(ch => (ch.charCodeAt(0) - 65) % 9 + 1), sum = vals.reduce((s, v) => s + v, 0);
+  return {letters:L.join(""), vals, sum, num:L.length ? rootM(sum) : null};
+}
+const nameTxt = r => r.letters + " = " + r.vals.join("+") + " = " + r.sum + redTxt(r.sum);
+const uniq = a => a.filter((v, i) => a.indexOf(v) === i);
+const dayNo = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / 864e5);
+const fmtDate = dn => { const t = new Date(dn * 864e5); return t.getUTCDate() + " " + MON3[t.getUTCMonth()] + " " + t.getUTCFullYear(); };
+const wetonOf = dn => { const h = mod(dn + 4, 7), p = mod(dn + 3, 5); return {h, p, name:HARI[h] + " " + PAS[p]}; };
+const list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + (lang === "en" ? " and " : " dan ") + a[a.length - 1];
+
+const JL = ["Sempoyong","Guru","Ratu","Rogoh"];                     /* sisa (neptu weton lahir + neptu hari yang dicek) dibagi 4: 1 Guru, 2 Ratu, 3 Rogoh, 0 Sempoyong */
+const dayBr = dn => mod(dn + 5, 12);                                /* cabang hari (0 Tikus .. 11 Babi); acuan: 1 Jan 2000 = hari Kuda (Wu-Wu), 10 Feb 2024 = hari Naga (Jia-Chen) */
+const dl = a => a.map(x => fmtDate(x.d)).join(", ");
+
+function calc(b){
+  const dn = dayNo(b.y, b.m, b.d), w = wetonOf(dn), nep = HN[w.h] + PN[w.p];
+  const cy = cnYear(b.d, b.m, b.y), si = mod(cy - 4, 12), un = Math.floor(mod(cy - 4, 10) / 2), sup = USUP[un];
+  const clash = mod(si + 6, 12), he = mod(1 - si, 12);              /* bentrok (liu chong) dan harmonis (liu he) antar shio */
+  const now = new Date(), tdn = dayNo(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  /* hari baik: tiap hari 70 hari ke depan dinilai dengan hitungan neptu Jawa dan cabang hari Tionghoa */
+  const nxt = [];
+  /* numerologi: life path, angka hari lahir, angka nama (jika ada nama) */
+  /* rumus: life path = reduksi(hari) + reduksi(bulan) + reduksi(tahun); ekspresi = semua huruf nama; soul urge = vokal; personality = konsonan; maturity = life path + ekspresi; personal year = hari + bulan lahir + tahun berjalan */
+  const lpSum = rootM(b.d) + rootM(b.m) + rootM(b.y), lp = rootM(lpSum), bd = rootM(b.d);
+  const exR = nameCalc(b.name, "all"), suR = nameCalc(b.name, "v"), peR = nameCalc(b.name, "c");
+  const ex = exR.num, su = suR.num, pe = peR.num, mtSum = lp + ex, mt = rootM(mtSum);
+  const nowY = now.getFullYear(), pySum = root(b.d) + root(b.m) + root(nowY), py = root(pySum);
+  const nmN = uniq([lp, ex, su, bd, py]), nmSet = uniq([root(lp), root(ex)]);
+  for(let i = 0; i < 70; i++){
+    const d = tdn + i, v = wetonOf(d), r = (nep + HN[v.h] + PN[v.p]) % 4, br = dayBr(d), t = new Date(d * 864e5);
+    const pyd = root(root(b.d) + root(b.m) + root(t.getUTCFullYear())), pm = root(pyd + t.getUTCMonth() + 1), pd = root(pm + t.getUTCDate());   /* personal year, month, day */
+    nxt.push({d, r, jw:r === 1 || r === 2, cl:br === clash, he:br === he, pd, nm:nmSet.indexOf(pd) > -1});
+  }
+  const jwD = nxt.filter(x => x.jw).slice(0, 3), cnD = nxt.filter(x => x.he).slice(0, 3), nmD = nxt.filter(x => x.nm).slice(0, 3), clD = nxt.filter(x => x.cl).slice(0, 2);
+  /* gabungan: hari yang baik di minimal 2 dari 3 hitungan dan tidak bentrok shio; yang cocok di ketiganya didahulukan */
+  const sc = x => (x.jw ? 1 : 0) + (x.he ? 1 : 0) + (x.nm ? 1 : 0);
+  let mixD = nxt.filter(x => !x.cl && sc(x) >= 2).sort((a, c2) => sc(c2) - sc(a) || a.d - c2.d).slice(0, 3).sort((a, c2) => a.d - c2.d);
+  if(!mixD.length) mixD = nxt.filter(x => x.jw && !x.cl).slice(0, 3);
+  /* angka hoki */
+  const jwN = uniq([HN[w.h], PN[w.p], nep]), cnN = uniq(HETU[un].concat(HETU[sup])), allN = jwN.concat(cnN, nmN), cntN = n => allN.filter(x => x === n).length;
+  const both = uniq(allN).filter(n => cntN(n) >= 2).sort((a, c2) => cntN(c2) - cntN(a) || a - c2);   /* angka yang muncul di minimal 2 tradisi */
+  const mixN = both.length ? both.slice(0, 5) : uniq([HETU[un][0], HN[w.h], nmN[0]]);
+  /* warna hoki */
+  const jwC = [PCOL[w.p]], cnC = uniq(UCOL[un].concat(UCOL[sup])), nmC = uniq([NCOL[root(lp)], NCOL[root(ex)]]), allC = jwC.concat(cnC, nmC), cntC = c => allC.filter(x => x === c).length;
+  const bothC = uniq(allC).filter(c => cntC(c) >= 2);
+  const mixC = bothC.length ? bothC : uniq([PCOL[w.p]].concat(UCOL[un], nmC[0]));   /* tanpa irisan: warna pasaran + SEMUA warna unsur (mis. Kayu = Hijau & Biru) + warna Life Path */
+  /* wetonan: weton yang sama kembali tiap 35 hari (selapan) */
+  const k = tdn <= dn ? 0 : Math.ceil((tdn - dn) / 35), wetonan = [0, 1, 2].map(i => dn + 35 * (k + i));
+  const tw = wetonOf(tdn);
+  return {dn, w, nep, cy, si, un, sup, clash, he, nxt, jwD, cnD, nmD, clD, mixD, jwN, cnN, nmN, both, mixN, jwC, cnC, nmC, bothC, mixC, wetonan, tdn, tw, lp, lpSum, bd, ex, su, pe, mt, mtSum, py, pySum, exR, suR, peR, nowY};
+}
+
+/* ===== tampilan ===== */
+let toastT = 0, cur = null;
+function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2000); }
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text !== undefined) e.textContent = tr(text); return e; }
+function line(tagCls, tagTxt, valNode, mix){
+  const r = el("div", "line" + (mix ? " mixline" : "")); r.appendChild(el("div", "tag " + tagCls, tagTxt));
+  const v = el("div", "val"); (Array.isArray(valNode) ? valNode : [valNode]).forEach(n => v.appendChild(typeof n === "string" ? document.createTextNode(n) : n)); r.appendChild(v); return r;
+}
+const sm = t => el("span", "sm", t);
+function nums(a, hit){ const w = el("div", "nums"); a.forEach(n => w.appendChild(el("span", "n" + (hit && hit.indexOf(n) > -1 ? " hit" : ""), String(n)))); return w; }
+function chips(a){
+  const w = el("div", "chips");
+  a.forEach(c => { const s = el("span", "chip"), i = el("i"); i.style.background = HEX[c]; s.append(i, document.createTextNode(tr(c))); w.appendChild(s); });
+  return w;
+}
+function section(title){ const s = el("div", "sec"); s.appendChild(el("h3", "", title)); return s; }
+
+function summary(c){
+  const t = c.nxt[0];
+  return {tg:c.tw.name, j:JL[t.r], jGood:t.jw, cl:t.cl, he:t.he, pd:t.pd, nGood:t.nm};
+}
+function render(b, c, at0){
+  cur = {b, c, at:at0 || STime.now()};
+  const card = $("card"); card.textContent = "";
+  const who = (b.name ? b.name + " · " : "") + b.d + " " + MON3[b.m - 1] + " " + b.y;
+  card.appendChild(el("div", "who", who));
+  card.appendChild(STime.el(cur.at));
+  const big = el("div", "big", c.w.name + " · " + L("Shio ", "Zodiac ") + tr(SHIO[c.si]) + " " + tr(UN[c.un]));
+  big.appendChild(el("small", "", "neptu " + c.nep + " · " + L("tahun Imlek ", "lunar year ") + c.cy + " · " + L("angka watak ", "life path ") + c.lp));
+  card.appendChild(big);
+
+  const sm0 = summary(c);
+  const t = el("div", "today" + (sm0.jGood && !sm0.cl ? " good" : ""));
+  t.textContent = L("Hari ini (", "Today (") + sm0.tg + L("): hitungan Jawa ", "): Javanese count ") + sm0.j + (sm0.jGood ? L(" (baik)", " (good)") : sm0.j === "Rogoh" ? L(" (kurang baik)", " (so-so)") : L(" (sebaiknya dihindari)", " (best avoided)")) + (sm0.cl ? L("; hari bentrok dengan shiomu", "; clashes with your zodiac") : sm0.he ? L("; hari harmonis dengan shiomu", "; harmonious with your zodiac") : "") + L("; angka hari ini menurut numerologi ", "; today's numerology number ") + sm0.pd + (sm0.nGood ? L(" (cocok untukmu)", " (suits you)") : "") + ".";
+  card.appendChild(t);
+
+  /* hari baik */
+  let s = section("🗓️ HARI BAIK");
+  s.appendChild(line("jw", "🌿 JAWA", [dl(c.jwD), sm(L("Hitungan neptu: neptu weton " + c.nep + " + neptu hari yang dicek, dibagi 4. Sisa 1 Guru dan 2 Ratu = baik, 3 Rogoh = kurang baik, 0 Sempoyong = dihindari", "Neptu count: weton neptu " + c.nep + " + neptu of the checked day, divided by 4. Remainder 1 Guru and 2 Ratu = good, 3 Rogoh = so-so, 0 Sempoyong = avoid"))]));
+  s.appendChild(line("cn", "🐉 TIONGHOA", [dl(c.cnD), sm(L("Hari shio " + SHIO[c.he] + ", harmonis (liu he) dengan shio " + SHIO[c.si] + ". Hindari hari shio " + SHIO[c.clash] + " (bentrok): " + dl(c.clD), "Days of the " + tr(SHIO[c.he]) + ", harmonious (liu he) with your " + tr(SHIO[c.si]) + " sign. Avoid " + tr(SHIO[c.clash]) + " days (clash): " + dl(c.clD)))]));
+  s.appendChild(line("nm", "🔮 NUMEROLOGI", [dl(c.nmD), sm(L("Hari yang angka hariannya " + uniq([root(c.lp), root(c.ex)]).join(" atau ") + " (cocok dengan angka watak dan angka nama kamu)", "Days whose daily number is " + uniq([root(c.lp), root(c.ex)]).join(" or ") + " (matches your life path and name numbers)"))]));
+  s.appendChild(line("mix", "✨ GABUNGAN", [dl(c.mixD), sm(L("Hari yang bagus di sedikitnya 2 dari 3 hitungan (Jawa, Tionghoa, numerologi) dan tidak bentrok dengan shiomu", "Days that score well in at least 2 of the 3 systems (Javanese, Chinese, numerology) and don't clash with your zodiac"))], true));
+  card.appendChild(s);
+
+  /* wetonan */
+  s = section("📅 WETONAN BERIKUTNYA");
+  const ul = el("ul", "dates");
+  c.wetonan.forEach(dn => { const li = el("li", dn === c.tdn ? "now" : "", c.w.name + ", " + fmtDate(dn) + (dn === c.tdn ? L(" (hari ini)", " (today)") : "")); ul.appendChild(li); });
+  s.appendChild(ul); card.appendChild(s);
+
+  /* angka */
+  s = section("🔢 ANGKA HOKI");
+  s.appendChild(line("jw", "🌿 JAWA", [nums(c.jwN, c.both), sm(L("Neptu hari " + HN[c.w.h] + ", neptu pasaran " + PN[c.w.p] + ", total weton " + c.nep, "Day neptu " + HN[c.w.h] + ", market-day neptu " + PN[c.w.p] + ", weton total " + c.nep))]));
+  s.appendChild(line("cn", "🐉 TIONGHOA", [nums(c.cnN, c.both), sm(L("Angka He Tu unsur " + UN[c.un] + " (" + HETU[c.un].join(" dan ") + ") dan unsur pendukung " + UN[c.sup] + " (" + HETU[c.sup].join(" dan ") + ")", "He Tu numbers of " + tr(UN[c.un]) + " (" + HETU[c.un].join(" and ") + ") and supporting element " + tr(UN[c.sup]) + " (" + HETU[c.sup].join(" and ") + ")"))]));
+  s.appendChild(line("nm", "🔮 NUMEROLOGI", [nums(c.nmN, c.both), sm(L("Diambil dari angka-angka numerologimu (watak " + c.lp + ", kemampuan " + c.ex + (c.su ? ", keinginan hati " + c.su : "") + ", bakat lahir " + c.bd + ", tahun ini " + c.py + "). Numerologi tidak punya angka hoki resmi, jadi ini angka-angka terpentingmu.", "Taken from your numerology numbers (life path " + c.lp + ", expression " + c.ex + (c.su ? ", soul urge " + c.su : "") + ", birthday " + c.bd + ", this year " + c.py + "). Numerology has no official lucky numbers, so these are your most important numbers."))]));
+  s.appendChild(line("mix", "✨ GABUNGAN", [nums(c.mixN, c.mixN), sm(c.both.length ? "Perpaduan versi app: angka yang muncul di minimal 2 dari 3 hitungan." : "Perpaduan versi app: tidak ada angka yang sama; dipilih angka unsurmu, neptu hari lahir, dan angka watak.")], true));
+  card.appendChild(s);
+
+  /* warna */
+  s = section("🎨 WARNA HOKI");
+  s.appendChild(line("jw", "🌿 JAWA", [chips(c.jwC), sm(L("Warna pasaran " + PAS[c.w.p], "Market-day color " + PAS[c.w.p]))]));
+  s.appendChild(line("cn", "🐉 TIONGHOA", [chips(c.cnC), sm(L("Unsur " + UN[c.un] + " dan unsur pendukungnya, " + UN[c.sup], "Element " + tr(UN[c.un]) + " and its supporting element, " + tr(UN[c.sup])))]));
+  s.appendChild(line("nm", "🔮 NUMEROLOGI", [chips(c.nmC), sm(L("Warna yang cocok dengan angka watak (" + c.lp + ") dan angka kemampuan (" + c.ex + ") milikmu", "Colors that match your life path (" + c.lp + ") and expression (" + c.ex + ") numbers"))]));
+  s.appendChild(line("mix", "✨ GABUNGAN", [chips(c.mixC), sm(c.bothC.length ? "Perpaduan versi app: warna yang sama di minimal 2 dari 3 tradisi." : "Perpaduan versi app: warna pasaran, warna unsurmu, dan warna angka watak.")], true));
+  card.appendChild(s);
+
+  const how = el("p", "note", L("Cara hitungnya (singkat):\n" +
+    "• Jawa: memakai weton dan neptu (nilai hari + pasaran kelahiran). Hasilnya dibagi 4 menjadi Guru, Ratu, Rogoh, atau Sempoyong.\n" +
+    "• Tionghoa: shio dan unsur ditentukan dari tahun Imlek. Hari yang cocok atau bentrok dengan shiomu dihitung dari cabang hari (liu he = harmonis, liu chong = bentrok). Angka dan warna hoki diambil dari unsurmu (angka He Tu dan warna lima unsur).\n" +
+    "• Numerologi: angka dihitung dari tanggal lahir dan huruf namamu (Pythagoras), lalu diberi warna angka versi umum. Pakai nama lengkap sesuai akta supaya lebih akurat.\n" +
+    "• Gabungan: hasil perpaduan ketiganya, yaitu yang cocok di minimal 2 dari 3 hitungan.", "How it is calculated (short):\n" +
+    "• Javanese: uses weton and neptu (day value + market-day value of your birth). The result is divided by 4 into Guru, Ratu, Rogoh, or Sempoyong.\n" +
+    "• Chinese: zodiac and element come from the Lunar New Year. Days that suit or clash with your sign use the day branch (liu he = harmonious, liu chong = clash). Lucky numbers and colors come from your element (He Tu numbers and the five-element colors).\n" +
+    "• Numerology: numbers are computed from your birth date and name letters (Pythagoras), then given common number colors. Use the full name from your ID for better accuracy.\n" +
+    "• Combined: a blend of the three, i.e. what matches in at least 2 of the 3 systems."));
+  how.style.whiteSpace = "pre-line"; how.style.textAlign = "left";
+  card.appendChild(how);
+  card.hidden = false; $("clrWrap").hidden = false; document.body.classList.add("hascard"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+  if(scrollFollow){ try{ card.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
+}
+function plain(){
+  const {b, c} = cur, jn = a => a.join(", ");
+  return (b.name ? b.name + " · " : "") + c.w.name + " · " + L("Shio ", "Zodiac ") + tr(SHIO[c.si]) + " " + tr(UN[c.un]) + " (neptu " + c.nep + ")\n" +
+    L("Numerologi: watak utama ", "Numerology: life path ") + c.lp + L(", kemampuan ", ", expression ") + c.ex + L(", keinginan hati ", ", soul urge ") + c.su + L(", kesan luar ", ", personality ") + c.pe + L(", bakat lahir ", ", birthday ") + c.bd + L(", arah hidup ", ", maturity ") + c.mt + L(", tahun ini ", ", this year ") + c.py + "\n" +
+    L("Hari baik: Jawa ", "Good days: Javanese ") + dl(c.jwD) + L(" · Tionghoa ", " · Chinese ") + dl(c.cnD) + L(" · Numerologi ", " · Numerology ") + dl(c.nmD) + L(" · Gabungan ", " · Combined ") + dl(c.mixD) + "\n" +
+    L("Hindari (bentrok shio): ", "Avoid (zodiac clash): ") + dl(c.clD) + "\n" +
+    L("Angka hoki: Jawa ", "Lucky numbers: Javanese ") + jn(c.jwN) + L(" · Tionghoa ", " · Chinese ") + jn(c.cnN) + L(" · Numerologi ", " · Numerology ") + jn(c.nmN) + L(" · Gabungan ", " · Combined ") + jn(c.mixN) + "\n" +
+    L("Warna hoki: Jawa ", "Lucky colors: Javanese ") + jn(c.jwC.map(tr)) + L(" · Tionghoa ", " · Chinese ") + jn(c.cnC.map(tr)) + L(" · Numerologi ", " · Numerology ") + jn(c.nmC.map(tr)) + L(" · Gabungan ", " · Combined ") + jn(c.mixC.map(tr));
+}
+function copyText(){
+  const t = plain() + (cur && cur.at ? "\n🕒 " + STime.text(cur.at) : ""), ok1 = L("Hasil disalin", "Result copied"), no1 = L("Gagal menyalin", "Copy failed");
+  const fb = () => { try{ const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); toast(ok ? ok1 : no1); }catch(e){ toast(no1); } };
+  try{ navigator.clipboard.writeText(t).then(() => toast(ok1), fb); }catch(e){ fb(); }
+}
+function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function speak(){}
+
+function parse(text){
+  if(String(text).indexOf("_") < 1) return null;   /* wajib memakai pembatas _ : nama_tanggal lahir */
+  const v = parseEntry(text); if(!v) return null;
+  const m = v.match(/^(.*)_(\d{2})-(\d{2})-(\d{4})$/); if(!m) return null;
+  return {name:m[1], d:+m[2], m:+m[3], y:+m[4]};
+}
+const LS = k => "th_" + k;
+function load(k, d){ try{ const v = localStorage.getItem(LS(k)); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(LS(k), JSON.stringify(v)); }catch(e){} }
+let lang = load("lang", "id") === "en" ? "en" : "id";
+/* scroll otomatis: diatur dari panel ⚙️ Beranda (kunci th_follow) */
+let scrollFollow = load("follow", true) !== false;
+window.__setFollow = v => { scrollFollow = !!v; save("follow", scrollFollow); };
+const L = (id, en) => lang === "en" ? en : id;
+const EN = {"🗓️ HARI BAIK":"🗓️ GOOD DAYS","📅 WETONAN BERIKUTNYA":"📅 NEXT WETONAN","🔢 ANGKA HOKI":"🔢 LUCKY NUMBERS","🎨 WARNA HOKI":"🎨 LUCKY COLORS",
+ "🌿 JAWA":"🌿 JAVANESE","🐉 TIONGHOA":"🐉 CHINESE","🔮 NUMEROLOGI":"🔮 NUMEROLOGY","✨ GABUNGAN":"✨ COMBINED",
+ "WATAK UTAMA":"LIFE PATH","KEMAMPUAN":"EXPRESSION","KEINGINAN HATI":"SOUL URGE","KESAN LUAR":"PERSONALITY","BAKAT LAHIR":"BIRTHDAY NUMBER","ARAH HIDUP":"MATURITY","TAHUN INI":"THIS YEAR","tidak ada":"none",
+ "Numerologi mengubah tanggal lahir dan huruf namamu menjadi angka 1 sampai 9 (kadang 11, 22, atau 33). Setiap angka punya sifat tertentu. Inilah gambaran dirimu:":"Numerology turns your birth date and name letters into numbers from 1 to 9 (sometimes 11, 22, or 33). Each number has its own traits. Here is your picture:",
+ "Gambaran besar karakter dan jalan hidupmu, dari tanggal lahir. (Life Path)":"The big picture of your character and life path, from your birth date. (Life Path)",
+ "Bakat dan cara kamu menampilkan diri, dari seluruh huruf namamu. (Ekspresi)":"Your talents and how you present yourself, from all letters of your name. (Expression)",
+ "Hal yang sebenarnya paling kamu inginkan, dari huruf vokal namamu. (Soul Urge)":"What you truly want most, from the vowels of your name. (Soul Urge)",
+ "Namamu tidak punya huruf vokal (A, E, I, O, U), jadi angka ini tidak ada.":"Your name has no vowels (A, E, I, O, U), so this number doesn't exist.",
+ "Kesan yang orang lain tangkap saat mengenalmu, dari huruf konsonan namamu. (Personality)":"The impression others get when they meet you, from the consonants of your name. (Personality)",
+ "Namamu tidak punya huruf konsonan, jadi angka ini tidak ada.":"Your name has no consonants, so this number doesn't exist.",
+ "Sifat khas yang kamu bawa sejak lahir, dari tanggal lahir. (Hari Lahir)":"A trait you carry from birth, from your birth date. (Birthday)",
+ "Sifat dan tujuan yang makin terasa di usia dewasa, gabungan watak utama dan kemampuan. (Maturity)":"Traits and goals that grow stronger in adulthood, from life path plus expression. (Maturity)",
+ "🔍 Lihat cara hitungnya":"🔍 See how it is calculated",
+ "Nilai huruf: A-I = 1-9, J-R = 1-9, S-Z = 1-8. Huruf vokal: A, E, I, O, U (Y dan W dihitung konsonan). Angka 11, 22, dan 33 tidak dijumlahkan lagi.":"Letter values: A-I = 1-9, J-R = 1-9, S-Z = 1-8. Vowels: A, E, I, O, U (Y and W count as consonants). 11, 22, and 33 are not reduced further.",
+ "Kelebihan: ":"Strengths: ","Perlu dijaga: ":"Watch out for: ","Menurut primbon pawukon; tiap sumber bisa menafsirkan sedikit berbeda.":"According to the pawukon primbon; each source may interpret it a little differently.",
+ "Lihat selengkapnya ▾":"Read more ▾","Sembunyikan ▴":"Hide ▴","📋 SALIN":"📋 COPY","🔊 BACAKAN":"🔊 READ ALOUD",
+ "Perpaduan versi app: angka yang muncul di minimal 2 dari 3 hitungan.":"App blend: numbers that appear in at least 2 of the 3 systems.",
+ "Perpaduan versi app: tidak ada angka yang sama; dipilih angka unsurmu, neptu hari lahir, dan angka watak.":"App blend: no shared numbers; picked from your element, birth-day neptu, and life path number.",
+ "Perpaduan versi app: warna yang sama di minimal 2 dari 3 tradisi.":"App blend: colors shared by at least 2 of the 3 traditions.",
+ "Perpaduan versi app: warna pasaran, warna unsurmu, dan warna angka watak.":"App blend: market-day color, your element's color, and life path number color.",
+ "Putih":"White","Merah":"Red","Kuning":"Yellow","Hitam":"Black","Hijau":"Green","Biru":"Blue","Oranye":"Orange","Nila":"Indigo","Ungu":"Purple","Merah Muda":"Pink","Emas":"Gold","Mancawarna":"Multicolor",
+ "Kayu":"Wood","Api":"Fire","Tanah":"Earth","Logam":"Metal","Air":"Water",
+ "Tikus":"Rat","Kerbau":"Ox","Macan":"Tiger","Kelinci":"Rabbit","Naga":"Dragon","Ular":"Snake","Kuda":"Horse","Kambing":"Goat","Monyet":"Monkey","Ayam":"Rooster","Anjing":"Dog","Babi":"Pig"};
+const NMEAN_EN = {1:"leader, independent, brave in starting things",2:"gentle, sensitive, good at cooperating",3:"creative, cheerful, a good communicator",4:"tidy, stable, hard-working",5:"free-spirited, adaptable, loves novelty",6:"caring, responsible, affectionate",7:"deep thinker, analytical, seeks meaning",8:"ambitious, authoritative, good with money",9:"socially minded, wise, idealistic",11:"sensitive and full of inspiration (master number)",22:"a realistic builder of big dreams (master number)",33:"loves teaching and helping others (master number)"};
+Object.keys(NMEAN_EN).forEach(k => { if(NMEAN[k]) EN[NMEAN[k]] = NMEAN_EN[k]; });
+const tr = x => (lang === "en" && typeof x === "string" && EN[x]) || x;
+let queue = [];  /* antrean dihapus: data langsung dicek */
+let soundOn = load("sound", true) !== false, autoOn = false, gapI = Math.min(5, Math.max(0, +load("gap", 1) || 0));
+let aiVol = Math.min(1, Math.max(0, +load("vol", 1))); if(isNaN(aiVol)) aiVol = 1;
+const GAPS = [3, 5, 8, 12, 20, 30];
+let timer = 0, tick = 0;
+function clearAuto(){ clearTimeout(timer); clearInterval(tick); timer = tick = 0; $("autoBar").hidden = true; }
+/* bersihkan layar: hasil dihapus dan tampilan kembali ke beranda; antrean tetap */
+function clearScreen(){
+  clearAuto(); stopSpeak(); cur = null;
+  const card = $("card"); card.hidden = true; card.textContent = "";
+  $("clrWrap").hidden = true; document.body.classList.remove("hascard");
+  toast(L("Layar dibersihkan", "Screen cleared"));
+  try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){}
+}
+function errOf(raw){
+  const fmt = L("Tulis dengan format nama_tanggal lahir, mis. “Budi_1 Januari 2001”", "Use the format name_birth date, e.g. “Budi_1 January 2001”");
+  if(String(raw).indexOf("_") < 1) return fmt;
+  const b = parse(raw);
+  if(!b){ const k = raw.indexOf("_"); return k > 0 && raw.slice(k + 1).trim() ? L("Tanggal lahir tidak terbaca, cek lagi hari, bulan, dan tahunnya (mis. 1 Januari 2001)", "Birth date not recognised, check the day, month, and year (e.g. 1 January 2001)") : fmt; }
+  if(!nameCalc(b.name, "all").letters) return L("Nama wajib diisi dengan huruf A-Z, mis. “Budi_1 Januari 2001”", "The name must use letters A-Z, e.g. “Budi_1 January 2001”");
+  return "";
+}
+function renderQueue(){}
+function addQueue(){
+  const raw = $("nm").value.trim();
+  if(!raw){ $("err").textContent = L("Ketik nama dan tanggal lahir dulu.", "Type a name and birth date first."); return; }
+  const e = errOf(raw); if(e){ $("err").textContent = e; return; }
+  clearAuto(); $("err").textContent = "";
+  const b = parse(parseEntry(raw)); render(b, calc(b));
+  speak(false);
+  if(window.__thRan) window.__thRan();
+}
+function checkNow(){
+  clearAuto();
+  if(!queue.length){ toast(L("Antrean kosong", "Queue is empty")); return; }
+  const v = queue.shift(); save("queue", queue); renderQueue();
+  const b = parse(v); render(b, calc(b));
+  speak(false);
+  if(autoOn && queue.length) startNext();
+}
+function startNext(){
+  clearAuto(); let n = GAPS[gapI];
+  const upd = () => { $("autoTxt").textContent = L("⏭️ Berikutnya: ", "⏭️ Next: ") + parse(queue[0]).name + L(" dalam ", " in ") + n + L(" dtk", " s"); };
+  $("autoBar").hidden = false; upd();
+  tick = setInterval(() => { n = Math.max(0, n - 1); if(queue.length) upd(); }, 1000);
+  timer = setTimeout(checkNow, GAPS[gapI] * 1000);
+}
+/* ===== musik latar: dibuat langsung oleh browser (drone gamelan pelan), sama seperti Cek Khodam ===== */
+let music = load("music", true) !== false, mVol = +load("mvol", .7), mT = 0, mStep = 0, mg = null, mfx = null, actx = null, curLvl = -1;
+if(!(mVol >= 0 && mVol <= 1)) mVol = .5;
+function musicLevel(){ if(!music) return 0; let duck = 1; try{ if(soundOn && speechSynthesis.speaking) duck = .2; }catch(e){} return Math.min(1.5, mVol * 1.5 * duck); }
+function applyMusicVol(fast){
+  if(!mg) return;
+  try{ const target = musicLevel(), t = actx.currentTime; curLvl = (fast === true || curLvl < 0) ? target : curLvl + (target - curLvl) * .35; if(Math.abs(target - curLvl) < .002) curLvl = target; mg.gain.cancelScheduledValues(t); mg.gain.setValueAtTime(curLvl, t); }catch(e){}
+}
+function musicBus(){
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state === "suspended") actx.resume();
+  if(!mg){
+    mg = actx.createGain(); curLvl = musicLevel(); mg.gain.value = curLvl;
+    const comp = actx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 3.5; comp.attack.value = .01; comp.release.value = .3;
+    mg.connect(comp); comp.connect(actx.destination);
+    const len = Math.floor(actx.sampleRate * 3.4), buf = actx.createBuffer(2, len, actx.sampleRate);
+    for(let c = 0; c < 2; c++){ const d = buf.getChannelData(c); for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7); }
+    const cv = actx.createConvolver(); cv.buffer = buf; const wet = actx.createGain(); wet.gain.value = .55;
+    mfx = actx.createGain(); mfx.connect(cv); cv.connect(wet); wet.connect(mg);
+    setInterval(() => applyMusicVol(), 100);
+  }
+  return mg;
+}
+function mVoice(type, f, t, dur, vol, att, send, detune, lp){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = f; if(detune) o.detune.value = detune;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  if(lp){ const fl = actx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; fl.Q.value = .6; o.connect(fl); fl.connect(g); } else o.connect(g);
+  g.connect(mg); if(send){ const sg = actx.createGain(); sg.gain.value = send; g.connect(sg); sg.connect(mfx); }
+  o.start(t); o.stop(t + dur + .1);
+}
+const PEL = [0,1,3,7,8,12,13,15,19,20], PROG = [0,1,-2,-4], BASEF = 146.83;
+function mTick(){
+  if(!music) return;
+  try{
+    musicBus();
+    const t = actx.currentTime + .05, n = mStep++, pos = n % 16, root = PROG[Math.floor(n / 16) % PROG.length], fr = st => BASEF * Math.pow(2, (root + st) / 12);
+    if(pos === 0){
+      [1, 2.76, 5.4].forEach((m, i) => mVoice("sine", fr(-24) * m, t, 7 - i * 1.5, .34 / (i + 1), .01, .5));
+      mVoice("sine", fr(-24), t, 12.5, .22, 2.5, .2);
+      [0, 3, 7, 12, 15].forEach(st => { mVoice("sawtooth", fr(st), t, 12.5, .05, 3.2, .6, -7, 900); mVoice("sawtooth", fr(st), t, 12.5, .05, 3.2, .6, 7, 900); });
+    }
+    if(pos % 4 === 0) mVoice("triangle", fr(-12 + (pos % 8 ? 7 : 0)), t, 1.9, .3, .01, .35);
+    if(pos % 2 === 0 || Math.random() < .3){
+      const st = PEL[Math.floor(Math.random() * PEL.length)] + (Math.random() < .35 ? 12 : 0), f = fr(st);
+      mVoice("sine", f, t, 2.8, .2, .004, .6); mVoice("sine", f * 2.01, t, 1.6, .09, .004, .6); mVoice("sine", f * 3.97, t, .7, .035, .003, .5);
+    }
+    if(Math.random() < .12) mVoice("sine", fr(PEL[Math.floor(Math.random() * 5)] + 24), t + .1, 3.2, .06, .02, .9);
+  }catch(e){}
+}
+function musicStart(){ return; clearInterval(mT); if(music){ mTick(); mT = setInterval(mTick, 750); } }
+function musicStop(){ clearInterval(mT); mT = 0; try{ applyMusicVol(true); }catch(e){} }
+function paintStatic(){
+  document.documentElement.lang = lang;
+  $("sub").textContent = L("Hari baik, angka hoki, dan warna hoki dari perpaduan primbon Jawa, shio Tionghoa, dan numerologi.", "Good days, lucky numbers, and lucky colors from a blend of Javanese primbon, Chinese zodiac, and numerology.");
+  $("hint").textContent = L("Wajib memakai “_” (garis bawah) untuk pemisah nama dan tanggal lahir. Boleh nama panggilan, tapi sebaiknya memakai nama lengkap untuk hasil lebih akurat, karena dipakai untuk numerologi.", "You must use “_” (underscore) to separate the name and birth date. A nickname is fine, but the full name gives more accurate results because it is used for numerology.");
+  $("inLbl").textContent = L("🍀 MASUKKAN NAMA DAN TANGGAL LAHIR", "🍀 ENTER NAME AND BIRTH DATE");
+  $("nm").placeholder = L("Contoh: Budi_1 Januari 2001", "Example: Budi_1 January 2001");
+  $("add").textContent = L("🍀 CEK SEKARANG", "🍀 CHECK NOW");
+  $("clrBtn").textContent = L("🧹 BERSIHKAN LAYAR", "🧹 CLEAR SCREEN");
+  $("tutBtn").textContent = L("🎓 Cara pakai", "🎓 How to use");
+  $("autoStop").textContent = L("Stop", "Stop"); $("grip").textContent = L("↕ Geser panel", "↕ Drag panel");
+  $("sideTog").setAttribute("aria-label", L("Pengaturan", "Settings"));
+  $("soundBtn").textContent = soundOn ? L("🔊 Suara", "🔊 Sound") : L("🔇 Senyap", "🔇 Muted"); $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+  $("musicBtn").textContent = music ? L("🎵 Musik: nyala", "🎵 Music: on") : L("🎵 Musik: mati", "🎵 Music: off"); $("musicBtn").setAttribute("aria-pressed", String(music));
+  $("mvol").value = Math.round(mVol * 100); $("mvolLbl").textContent = L("🎼 Volume musik: ", "🎼 Music volume: ") + Math.round(mVol * 100) + "%";
+  $("vol").value = Math.round(aiVol * 100); $("volLbl").textContent = L("🗣️ Volume suara AI: ", "🗣️ AI voice volume: ") + Math.round(aiVol * 100) + "%";
+  $("autoBtn").textContent = autoOn ? L("⏭️ Auto-next: nyala", "⏭️ Auto-next: on") : L("⏭️ Auto-next: mati", "⏭️ Auto-next: off"); $("autoBtn").setAttribute("aria-pressed", String(autoOn));
+  $("gapBtn").textContent = L("⏱️ Jeda: ", "⏱️ Gap: ") + GAPS[gapI] + L(" dtk", " s");
+  $("langBtn").textContent = "🌐 " + (lang === "en" ? "English" : "Indonesia");
+  renderQueue();
+}
+$("add").addEventListener("click", addQueue);
+$("autoStop").addEventListener("click", clearAuto);
+$("clrBtn").addEventListener("click", clearScreen);
+$("soundBtn").addEventListener("click", () => { soundOn = !soundOn; save("sound", soundOn); if(!soundOn) stopSpeak(); paintStatic(); toast(soundOn ? L("Suara menyala", "Sound on") : L("Mode senyap", "Muted")); });
+$("musicBtn").addEventListener("click", () => { music = !music; save("music", music); music ? musicStart() : musicStop(); paintStatic(); });
+const onMvol = e => { mVol = Math.max(0, Math.min(1, e.target.value / 100)); save("mvol", mVol); $("mvolLbl").textContent = L("🎼 Volume musik: ", "🎼 Music volume: ") + Math.round(mVol * 100) + "%"; if(music && !mT) musicStart(); applyMusicVol(true); };
+$("mvol").addEventListener("input", onMvol); $("mvol").addEventListener("change", onMvol);
+const onVol = e => { aiVol = Math.max(0, Math.min(1, e.target.value / 100)); save("vol", aiVol); $("volLbl").textContent = L("🗣️ Volume suara AI: ", "🗣️ AI voice volume: ") + Math.round(aiVol * 100) + "%"; };
+$("vol").addEventListener("input", onVol);
+$("autoBtn").addEventListener("click", () => { autoOn = !autoOn; save("auto", autoOn); paintStatic(); if(!autoOn) clearAuto(); else if(queue.length && cur) startNext(); });
+$("gapBtn").addEventListener("click", () => { gapI = (gapI + 1) % GAPS.length; save("gap", gapI); paintStatic(); if(timer) startNext(); });
+$("langBtn").addEventListener("click", () => { lang = lang === "id" ? "en" : "id"; save("lang", lang); stopSpeak(); paintStatic(); if(cur) render(cur.b, cur.c, cur.at); toast(L("Bahasa: Indonesia", "Language: English")); });
+$("nm").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); addQueue(); } });
+$("nm").addEventListener("input", () => { $("err").textContent = ""; paintInput(); });
+/* musik langsung diputar begitu menu dibuka (tanpa menunggu ketukan); bila browser masih menahan audio, lanjutkan di sentuhan pertama */
+try{ if(music && !mT) musicStart(); }catch(e){}
+(function(){
+  const kick = () => { try{ if(!music) return; if(!mT) musicStart(); if(actx && actx.state === "suspended") actx.resume(); }catch(e){} };
+  ["pointerdown", "touchend", "click", "keydown"].forEach(ev => addEventListener(ev, kick, true));
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") kick(); });
+  setTimeout(kick, 400);
+})();
+/* panel pengaturan: ketuk ⚙️ buka/tutup, tarik ⚙️ atau "Geser panel" untuk memindah (diingat), klik dua kali area kosong panel = posisi awal */
+(function(){
+  const el_ = $("side"), tog = $("sideTog"), body = $("sbody");
+  let min = load("sideopen", "closed") !== "open";
+  const paintMin = () => { body.hidden = min; tog.textContent = min ? "⚙️" : "✕"; tog.setAttribute("aria-expanded", String(!min)); tog.setAttribute("aria-label", L("Pengaturan", "Settings")); };
+  const place = (x, y) => {
+    x = Math.min(Math.max(0, x), Math.max(0, innerWidth - el_.offsetWidth)); y = Math.min(Math.max(0, y), Math.max(0, innerHeight - el_.offsetHeight));
+    el_.style.left = x + "px"; el_.style.top = y + "px"; el_.style.right = "auto"; el_.classList.add("moved");
+  };
+  const fit = () => { if(el_.style.left){ const r = el_.getBoundingClientRect(); place(r.left, r.top); } };
+  paintMin();
+  const pp = load("side", null); if(pp && isFinite(pp.x) && isFinite(pp.y)) place(pp.x, pp.y);
+  let sx = 0, sy = 0, ox = 0, oy = 0, id = null, moved = false, justMoved = false;
+  el_.addEventListener("pointerdown", e => { if(e.button || !e.target.closest(".sidetog, .grip")) return; const r = el_.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; id = e.pointerId; moved = false; });
+  el_.addEventListener("pointermove", e => {
+    if(e.pointerId !== id) return;
+    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+    if(!moved){ try{ el_.setPointerCapture(id); }catch(_){} }
+    moved = true; el_.classList.add("drag"); place(ox + e.clientX - sx, oy + e.clientY - sy);
+  });
+  const end = e => { if(e.pointerId !== id) return; id = null; el_.classList.remove("drag"); if(moved){ justMoved = true; setTimeout(() => { justMoved = false; }, 350); const r = el_.getBoundingClientRect(); save("side", {x:Math.round(r.left), y:Math.round(r.top)}); } };
+  el_.addEventListener("pointerup", end); el_.addEventListener("pointercancel", end);
+  tog.addEventListener("click", () => { if(justMoved){ justMoved = false; return; } min = !min; paintMin(); fit(); save("sideopen", min ? "closed" : "open"); });
+  body.addEventListener("dblclick", e => { if(e.target !== body && !e.target.closest(".grip")) return; el_.style.left = el_.style.top = el_.style.right = ""; el_.classList.remove("moved"); try{ localStorage.removeItem(LS("side")); }catch(_){} toast(L("Posisi panel dikembalikan", "Panel position reset")); });
+  addEventListener("resize", fit);
+})();
+(function(){
+  const pn = $("inPanel"), set = () => document.documentElement.style.setProperty("--inH", "0px");
+  set(); try{ new ResizeObserver(set).observe(pn); }catch(e){ addEventListener("resize", set); }
+})();
+paintStatic();
+paintInput();
+
+/* ===== TUTORIAL PEMULA (gaya Versus dan Arisan): penjelasan -> latihan CEK SEKARANG sungguhan -> penjelasan hasil =====
+   Tri Hoki tidak menyimpan hasil apa pun, jadi latihan cukup dibersihkan dari layar saat selesai (window.__thDemo).
+   Otomatis hanya untuk pengguna baru (tutorial belum pernah selesai). Penanda selesai: kunci th_tuthoki (bukan th_tut, itu milik menu lain).
+   Tombol "Cara pakai" di bawah petunjuk mengulang tutorial. */
+(function(){
+  const g = id => document.getElementById(id), mk = el;
+  let TU = null, F0 = null;
+  const tdone = () => load("tuthoki", null) !== null, tmark = () => save("tuthoki", 1);
+  const vis = e => !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;"}[c]));
+  function tgt(q){
+    if(!q) return null;
+    if(typeof q === "function") return q();
+    if(typeof q === "string") return document.querySelector(q);
+    const es = q.map(x => document.querySelector(x)).filter(vis);
+    if(!es.length) return null;
+    return {hidden:false, offsetWidth:1, offsetHeight:1, scrollIntoView:o => es[0].scrollIntoView(o),
+      getBoundingClientRect:() => { let l = 1e9, t = 1e9, r = -1e9, b = -1e9; es.forEach(e => { const k = e.getBoundingClientRect(); l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.right); b = Math.max(b, k.bottom); }); return {left:l, top:t, right:r, bottom:b, width:r - l, height:b - t}; }};
+  }
+  /* bagian hasil dicari lewat judulnya (h3) */
+  const secBy = re => Array.prototype.find.call($("card").children, c => { const h = c.querySelector("h3"); return !!h && re.test(h.textContent); }) || null;
+  const demoData = () => "Budi_1 Januari 2001";
+  const setV = v => { $("nm").value = v; paintInput(); };
+  function fillDemo(){
+    if(TU.filled || $("nm").value.trim()) return;
+    setV(TU.dm); $("err").textContent = ""; TU.filled = true;
+  }
+  /* kembalikan layar: hasil latihan dibuang (hasil asli dipulihkan bila ada), kolom contoh dikosongkan */
+  function demoOff(){
+    if(!window.__thDemo) return;
+    window.__thDemo = false; window.__thRan = null;
+    const base = TU ? TU.base : null;
+    if(cur && cur !== base){
+      if(base) render(base.b, base.c, base.at);
+      else{ cur = null; const c = $("card"); c.hidden = true; c.textContent = ""; $("clrWrap").hidden = true; document.body.classList.remove("hascard"); }
+    }
+    if(TU && TU.filled && $("nm").value === TU.dm) setV("");
+    $("err").textContent = "";
+  }
+  const stepsA = () => [
+    {t:L("🍀 Selamat datang!", "🍀 Welcome!"),
+     d:L("Menu ini mencari <b>hari baik</b>, <b>angka hoki</b>, dan <b>warna hoki</b> dari perpaduan <b>primbon Jawa</b>, <b>shio Tionghoa</b>, dan <b>numerologi</b>. Kita latihan dulu dengan data contoh, dan tidak ada yang disimpan. Sekitar satu menit.",
+         "This menu finds your <b>good days</b>, <b>lucky numbers</b> and <b>lucky colours</b> by blending <b>Javanese primbon</b>, the <b>Chinese zodiac</b> and <b>numerology</b>. Let's practise with sample data first, and nothing is saved. About a minute.")},
+    {q:"#inPanel .inwrap", t:L("1. Nama dan tanggal lahir", "1. Name and birth date"),
+     d:L("Tulis <b>nama</b>, lalu tanda <b>_</b> (garis bawah), lalu <b>tanggal lahir lengkap</b>. Contoh: <b>Budi_1 Januari 2001</b>. Di menu ini tanggal lahir wajib diisi. Pakai nama lengkap sesuai akta supaya numerologinya lebih akurat. Ketuk Lanjut, aku isikan data contoh.",
+         "Type the <b>name</b>, then <b>_</b> (underscore), then the <b>full birth date</b>. Example: <b>Budi_1 January 2001</b>. The birth date is required in this menu. Use the full name from your ID for more accurate numerology. Tap Next and I'll fill in sample data."),
+     act:fillDemo},
+    {q:"#add", t:L("2. 🍀 CEK SEKARANG", "2. 🍀 CHECK NOW"),
+     d:L("Ketuk untuk menghitung semuanya sekaligus. Sekarang giliranmu mencoba.", "Tap to work everything out at once. Now it's your turn to try.")},
+    {prac:1, t:L("Giliranmu! 🍀", "Your turn! 🍀"),
+     d:L("Kolom sudah terisi. Ketuk <b>CEK SEKARANG</b> dan lihat hasilnya. Boleh juga ganti dengan nama dan tanggal lahir lain.",
+         "The field is filled in. Tap <b>CHECK NOW</b> and see the result. You can also swap in another name and birth date."),
+     nl:L("Mulai latihan ›", "Start practice ›")}
+  ];
+  const stepsF = () => [
+    {q:["#card .who", "#card .big"], t:L("🎉 Hasil: identitasmu", "🎉 Result: your profile"),
+     d:L("Tulisan besar adalah <b>hari lahir</b> (weton) beserta <b>shio</b> dan <b>unsur</b>-mu. Di bawahnya ada <b>neptu</b>, tahun Imlek, dan <b>angka watak</b>. Semua perhitungan berikutnya berpatokan pada data ini.",
+         "The big text is your <b>birth day</b> (weton) with your <b>zodiac</b> and <b>element</b>. Below are the <b>neptu</b>, lunar year and <b>life path number</b>. Every calculation that follows is based on these.")},
+    {q:"#card .today", t:L("☀️ Hari ini", "☀️ Today"),
+     d:L("Penilaian <b>hari ini</b> untukmu: baik, kurang baik, atau sebaiknya dihindari menurut hitungan Jawa, dan apakah hari ini harmonis atau bentrok dengan shiomu. Kotak berbingkai emas berarti hari yang baik.",
+         "A verdict on <b>today</b> for you: good, so-so or best avoided by the Javanese count, and whether today is harmonious or clashes with your zodiac. A gold-framed box means a good day.")},
+    {q:() => secBy(/HARI BAIK|GOOD DAYS/), t:L("🗓️ Hari baik", "🗓️ Good days"),
+     d:L("Tiga tanggal baik terdekat dari tiap tradisi: <b>Jawa</b>, <b>Tionghoa</b>, dan <b>Numerologi</b>. Baris <b>Gabungan</b> adalah hari yang bagus di sedikitnya 2 dari 3 hitungan dan tidak bentrok dengan shiomu, jadi paling layak dipilih. Hari bentrok shio sebaiknya dihindari.",
+         "The next three good dates from each tradition: <b>Javanese</b>, <b>Chinese</b> and <b>Numerology</b>. The <b>Combined</b> row is days that score well in at least 2 of the 3 and don't clash with your zodiac, so it's the best to pick from. Avoid zodiac-clash days.")},
+    {q:() => secBy(/WETONAN/), t:L("📅 Wetonan berikutnya", "📅 Next wetonan"),
+     d:L("Weton yang sama kembali tiap 35 hari (selapan). Ini tiga tanggal wetonanmu berikutnya, dengan penanda bila salah satunya hari ini.",
+         "The same weton returns every 35 days (selapan). These are your next three wetonan dates, marked if one of them is today.")},
+    {q:() => secBy(/ANGKA HOKI|LUCKY NUMBERS/), t:L("🔢 Angka hoki", "🔢 Lucky numbers"),
+     d:L("Angka hoki menurut Jawa (dari neptu), Tionghoa (angka He Tu dari unsurmu), dan numerologi (angka terpentingmu). Angka yang muncul di lebih dari satu tradisi disorot. Baris <b>Gabungan</b> memadukan ketiganya.",
+         "Lucky numbers by Javanese (from neptu), Chinese (He Tu numbers of your element) and numerology (your most important numbers). Numbers that appear in more than one tradition are highlighted. The <b>Combined</b> row blends all three.")},
+    {q:() => secBy(/WARNA HOKI|LUCKY COLOR|LUCKY COLOUR/), t:L("🎨 Warna hoki", "🎨 Lucky colours"),
+     d:L("Warna hoki dari pasaran lahir (Jawa), unsur shio (Tionghoa), dan angka watak (numerologi), plus <b>Gabungan</b>-nya. Tiap baris punya keterangan asal warnanya.",
+         "Lucky colours from your market day (Javanese), zodiac element (Chinese) and life path number (numerology), plus the <b>Combined</b> row. Each row says where the colour comes from.")},
+    {q:"#card p.note", t:L("🔍 Cara hitungnya", "🔍 How it's calculated"),
+     d:L("Ringkasan cara kerja tiap tradisi. Hasilnya untuk hiburan dan renungan, bukan ramalan pasti, dan tiap sumber primbon bisa menafsirkan sedikit berbeda.",
+         "A short summary of how each tradition works. The result is for fun and reflection, not a certain prediction, and each primbon source may read it a little differently.")},
+    {q:"#clrWrap", t:L("🧹 Bersihkan layar", "🧹 Clear screen"),
+     d:L("Ketuk untuk menghapus hasil dan kembali ke beranda. Tri Hoki tidak menyimpan riwayat, jadi catat dulu hasil yang ingin kamu simpan.",
+         "Tap to remove the result and go back to the start. Tri Hoki keeps no history, so note down any result you want to keep.")},
+    {pre:demoOff, q:"#inPanel", t:L("Sekarang datamu sendiri", "Now your own data"),
+     d:L("Hasil contoh sudah dibersihkan dan tidak tersimpan. Isi nama dan tanggal lahirmu lalu ketuk CEK SEKARANG. Tutorial bisa diulang dari tombol <b>🎓 Cara pakai</b>.",
+         "The sample result is cleared and was never saved. Enter your name and birth date and tap CHECK NOW. Replay this tutorial any time from <b>🎓 How to use</b>."),
+     nl:L("Mulai ▶", "Start ▶")}
+  ];
+  function clr(){
+    if(TU){ clearInterval(TU.pi); clearInterval(TU.iv); }
+    ["tutO", "tutB", "tutP"].forEach(i => { const x = g(i); if(x) x.remove(); });
+  }
+  function end(){
+    if(!TU) return;
+    clr(); window.removeEventListener("resize", place); document.removeEventListener("keydown", kh, true);
+    demoOff();
+    try{ if(F0 && F0.focus) F0.focus({preventScroll:true}); }catch(e){}
+    TU = null; F0 = null; window.scrollTo(0, 0);
+  }
+  function done(){ if(!TU) return; tmark(); end(); }
+  function kh(e){ if(TU && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } }
+  function place(){
+    if(!TU) return; const s = TU.s[TU.i], o = g("tutO"), h = g("tutH"), c = g("tutC"); if(!o || !h || !c) return;
+    const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = s.q ? tgt(s.q) : null; let y;
+    if(s.q && vis(e)){
+      const r = e.getBoundingClientRect(), p = 6; o.className = "";
+      const top = Math.max(6, r.top - p); let hh = Math.min(r.bottom + p, vh - 6) - top, cap = vh - ch - 36;
+      if(hh > cap) hh = Math.max(60, cap);
+      h.style.display = "block"; h.style.left = (r.left - p) + "px"; h.style.top = top + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = hh + "px";
+      if(vh - (top + hh) - 12 >= ch) y = top + hh + 12; else if(top - 12 >= ch) y = top - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function mount(){
+    if(g("tutO")) return; const o = mk("div"), h = mk("div"), c = mk("div"); o.id = "tutO"; h.id = "tutH"; c.id = "tutC";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", L("Tutorial Tri Hoki", "Lucky check tutorial")); o.append(h, c); document.body.appendChild(o);
+  }
+  function render(){
+    const s = TU.s[TU.i], n = TU.s.length, c = g("tutC"), isLast = TU.i === n - 1; c.textContent = "";
+    c.appendChild(mk("b", "", s.t));
+    if(s.d){ const p = mk("p"); p.innerHTML = s.d; c.appendChild(p); }
+    const f = mk("div", "tutf"), sm = mk("small", "", (TU.i + 1) + " / " + n), sk = mk("button", "sk", L("Lewati", "Skip")), pv = mk("button", "", "‹"), nx = mk("button", "tgo", s.nl || (isLast ? L("Selesai ✓", "Done ✓") : L("Lanjut ›", "Next ›")));
+    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back"));
+    pv.hidden = TU.i === 0 || !!s.pre || !!s.prac || !!TU.s[TU.i - 1].prac; pv.onclick = () => go(TU.i - 1); nx.onclick = adv;
+    if(!isLast || s.prac) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    const e = s.q ? tgt(s.q) : null; if(s.q && vis(e)){ try{ e.scrollIntoView({block:e.getBoundingClientRect().height > window.innerHeight * 0.5 ? "start" : "center", inline:"nearest"}); }catch(x){} }
+    place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function go(i){
+    if(!TU) return; TU.i = Math.max(0, Math.min(TU.s.length - 1, i)); const s = TU.s[TU.i];
+    if(s.pre){ try{ s.pre(); }catch(e){} }
+    if(!s.q) window.scrollTo(0, 0);
+    render();
+  }
+  function adv(){
+    const s = TU.s[TU.i]; if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ prac(); return; }
+    if(TU.i >= TU.s.length - 1) done(); else go(TU.i + 1);
+  }
+  /* latihan: layar tutorial dilepas, kolom atau tombol CEK SEKARANG disorot sampai hasil muncul */
+  function prac(){
+    const o = g("tutO"); if(o) o.remove();
+    TU.prac = 1; TU.ran = false; TU.lq = ""; window.__thRan = () => { if(TU) TU.ran = true; }; fillDemo();
+    const b = mk("div"), t = mk("span"), sk = mk("button", "", L("Lewati latihan ›", "Skip practice ›")), p = mk("div"); b.id = "tutB"; p.id = "tutP"; sk.type = "button"; sk.onclick = fin;
+    b.appendChild(t); b.appendChild(sk); document.body.appendChild(b); document.body.appendChild(p); TU.pi = setInterval(tick, 250); tick();
+  }
+  function tick(){
+    if(!TU || !TU.prac) return;
+    if(TU.ran){ fin(); return; }
+    const p = g("tutP"), b = g("tutB"); if(!p || !b) return;
+    const er = g("err").textContent.trim(); let e = null, txt = "";
+    if(!g("nm").value.trim()){ e = g("nm").parentNode; txt = L("Isi nama dan tanggal lahir dulu, mis. Budi_1 Januari 2001.", "Enter a name and birth date first, e.g. Budi_1 January 2001."); }
+    else if(er){ e = g("add"); txt = esc(er); }
+    else{ e = g("add"); txt = L("Ketuk <b>CEK SEKARANG</b> dan lihat hasilnya.", "Tap <b>CHECK NOW</b> and see the result."); }
+    if(TU.lq !== txt){ TU.lq = txt; b.firstChild.innerHTML = txt; if(vis(e)){ try{ e.scrollIntoView({block:"center"}); }catch(x){} } }
+    if(vis(e)){
+      const r = e.getBoundingClientRect(); p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+      if(r.top > window.innerHeight / 2){ b.style.top = "calc(8px + env(safe-area-inset-top,0px))"; b.style.bottom = "auto"; } else{ b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+    }else{ p.style.display = "none"; b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+  }
+  function fin(){
+    clearInterval(TU.pi); ["tutB", "tutP"].forEach(i => { const x = g(i); if(x) x.remove(); });
+    TU.prac = 0; TU.s = TU.ran ? stepsF().filter(s => !s.q || tgt(s.q)) : stepsF().slice(-1); TU.i = 0;
+    mount(); go(0);
+  }
+  function start(force){
+    if(TU) return; if(!force && tdone()) return;
+    F0 = document.activeElement;
+    TU = {s:stepsA(), i:0, iv:0, pi:0, base:cur, dm:demoData(), filled:false, prac:0, ran:false, lq:""};
+    window.__thDemo = true; mount();
+    window.addEventListener("resize", place); document.addEventListener("keydown", kh, true); TU.iv = setInterval(place, 400);
+    go(0);
+  }
+  g("tutBtn").addEventListener("click", () => start(true));
+  /* otomatis hanya untuk pengguna baru: belum pernah melihat tutorial */
+  setTimeout(() => { if(!tdone()) start(false); }, 700);
+})();
+</script>
+</body>
+</html>

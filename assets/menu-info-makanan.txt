@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INFO KANDUNGAN MAKANAN</title>
+<style>
+:root{--bg:#0f1218;--bg2:#171b24;--card:#171b24;--line:#272d3a;--text:#e9ebf0;--muted:#9aa1b2;--gold:#d4a94f;--gold2:#e6c77a;--ok:#4cc38a;--warn:#e8904a;--bad:#e2644f;--blue:#5fa8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;display:flex;justify-content:center}
+.app{width:100%;max-width:480px;padding:16px 16px calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}.brand .icon{font-size:30px;line-height:1}.brand h1{margin:0;font-size:19px;font-weight:700;letter-spacing:0}
+.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:-6px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.label{display:block;font-size:14px;font-weight:700;color:var(--text);margin:0 0 10px}
+.hint{font-size:13px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.btn{width:100%;min-height:48px;font-weight:600;font-size:15px;color:#1a1405;background:var(--gold);border:0;border-radius:12px}
+.btn:active{filter:brightness(.92)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
+.btn.sm{width:auto;min-height:36px;padding:0 14px;font-size:14px;border-radius:10px}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.tab{flex:1;min-width:0;min-height:40px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:13.5px;font-weight:500}
+.tab.on{background:var(--gold);color:#1a1405;font-weight:700}
+.sbox{position:relative}
+.sbox input{width:100%;min-height:48px;padding:0 44px 0 14px;font:inherit;font-size:16px;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.sbox input:focus{outline:2px solid var(--gold2);outline-offset:1px}
+.sbox .x{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:16px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(212,169,79,.12);font-weight:600}
+.fi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.fi:active{background:#1d2230}
+.fi .em{font-size:26px;flex:none;width:34px;text-align:center}
+.fi .nb{flex:1;min-width:0}.fi .nb b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .nb small{display:block;margin-top:2px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .kc{flex:none;text-align:right;font-size:18px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.fi .kc small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.dh{display:flex;align-items:center;gap:12px}.dh .em{font-size:38px}.dh h2{margin:0;font-size:19px;line-height:1.25}.dh small{color:var(--muted);font-size:13px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.gin{display:flex;gap:8px;align-items:center;margin-top:12px}
+.gin input{flex:1;min-width:0;min-height:46px;padding:0 14px;font:inherit;font-size:17px;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.gin input:focus{outline:2px solid var(--gold2);outline-offset:1px}.gin span{color:var(--muted);font-size:14px}
+.big{text-align:center;font-size:48px;font-weight:700;line-height:1.05;color:var(--gold2);font-variant-numeric:tabular-nums}.big small{display:block;margin-top:4px;font-size:13px;color:var(--muted);font-weight:400}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tile{padding:10px 4px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-width:0}
+.tile small{display:block;font-size:11px;letter-spacing:.04em;color:var(--muted)}.tile b{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}.tile em{font-style:normal;font-size:12px;color:var(--muted)}
+.split{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:14px;background:var(--line)}.split i{display:block;height:100%}
+.leg{display:flex;justify-content:space-between;gap:6px;margin-top:6px;font-size:12px;color:var(--muted)}.leg b{font-weight:400}
+.leg .p::before,.leg .f::before,.leg .c::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.leg .p::before{background:var(--ok)}.leg .f::before{background:var(--gold)}.leg .c::before{background:var(--blue)}
+.nr{margin-top:12px}.nr .h{display:flex;justify-content:space-between;font-size:14px}.nr .h b{font-variant-numeric:tabular-nums}.nr .h em{font-style:normal;color:var(--muted);font-size:12.5px;margin-left:6px}
+.nr .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}.nr .bar i{display:block;height:100%;background:var(--gold)}.nr .bar i.lim{background:var(--warn)}.nr .bar i.hi{background:var(--bad)}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.flag{padding:5px 11px;border-radius:999px;font-size:12.5px;border:1px solid var(--line)}.flag.bad{color:var(--warn);border-color:rgba(232,144,74,.5);background:rgba(232,144,74,.1)}.flag.good{color:var(--ok);border-color:rgba(76,195,138,.5);background:rgba(76,195,138,.1)}
+.pi{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.pi:first-of-type{border-top:0}
+.pi .em{font-size:24px}.pi .nb{flex:1;min-width:0}.pi .nb b{display:block;font-size:14.5px;font-weight:600}.pi .nb small{color:var(--muted);font-size:12.5px}
+.pi .st{display:flex;align-items:center;gap:4px}.pi .st button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:16px}
+.pi .st .rm{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--gold);color:#1a1405;font-weight:600;font-size:14px;padding:10px 18px;border-radius:999px;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.flab{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.sel{width:100%;min-height:46px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:12px}.sel:focus{outline:2px solid var(--gold2);outline-offset:1px}.sel option{background:#171b24;color:#e9ebf0}
+.mut{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:4px}
+.dt{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:var(--bg)}.dt summary{padding:13px 14px;cursor:pointer;color:var(--text);font-size:14px;font-weight:600}
+.dt .hint{margin:0;padding:0 14px 14px}
+.dg{display:grid;grid-template-columns:1fr auto;gap:7px 12px;padding:0 14px 14px;font-size:13.5px}.dg span{color:var(--muted)}.dg b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.sec{margin:18px 0 0;font-size:14px;font-weight:700;color:var(--text)}
+.tiny{color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+/* level menu Piringku */
+.lv-head{display:flex;align-items:center;gap:14px}
+.lv-badge{flex:none;width:64px;height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--lvc);color:#10131a}
+.lv-badge small{font-size:10px;font-weight:700;letter-spacing:.08em}.lv-badge b{font-size:28px;line-height:1.05}
+.lv-tx{min-width:0}.lv-name{display:block;font-size:19px;font-weight:700}.lv-tx small{color:var(--muted);font-size:13px}
+.lv-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px}.lv-scale i{display:block;height:8px;border-radius:99px;background:var(--line)}.lv-scale i.on{background:var(--lvc)}
+.lv-ends{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11.5px;color:var(--muted)}
+.lv-desc{margin:12px 0 0;font-size:14.5px;line-height:1.55}
+.lv-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.lv-row:first-of-type{border-top:0}
+.lv-row .dot{flex:none;width:10px;height:10px;border-radius:50%}
+.lv-row .nm{flex:1;min-width:0;font-size:14px}.lv-row .nm small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.lv-row b{font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.lv-tips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lv-tips li{position:relative;padding:10px 12px 10px 34px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;line-height:1.5}
+.lv-tips li::before{content:"\2192";position:absolute;left:12px;top:10px;color:var(--lvc);font-weight:700}
+.lv-tips li.note::before{content:"i";font-style:italic;font-family:Georgia,serif;color:var(--muted)}
+/* tutorial pemula */
+#tutO{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:#131822;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .25s ease-out}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tutC .tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+#tutC .tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+#tutC .tutf .tnx{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+#tutC .tutf .tsk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:8px 12px}
+#tutP{position:fixed;display:none;z-index:60;border:3px solid var(--gold);border-radius:16px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+#tutB{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:#131822;border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;font:inherit;font-size:12px;padding:9px 12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2);cursor:pointer}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#tutP,#tutC{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="brand"><div class="icon">🥗</div><h1 id="t"></h1></div>
+<p class="sub" id="sub"></p>
+<nav class="tabs" id="tabs"></nav>
+<section id="vList">
+<div class="sbox"><input id="q" type="search" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="search"><button class="x" id="qx" type="button" hidden aria-label="clear">✕</button></div>
+<div class="cats" id="cats" style="margin-top:10px"></div>
+<div id="list"></div>
+<p class="hint" id="cnt" style="text-align:center"></p>
+</section>
+<section id="vDet" hidden></section>
+<section id="vPlate" hidden></section>
+<section id="vAkg" hidden></section>
+<button class="btn ghost" id="bTut" type="button"></button>
+<p class="tiny" id="note"></p>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LS = k => "mk_" + k;
+function load(k, d){ try{ const v = localStorage.getItem(LS(k)); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
+function save(k, v){ if(DEMO) return true; try{ localStorage.setItem(LS(k), JSON.stringify(v)); return true; }catch(e){ return false; } }
+const readLang = () => { try{ return String(localStorage.getItem("mk_lang") || "id").replace(/"/g, "") === "en" ? "en" : "id"; }catch(e){ return "id"; } };
+let lang = readLang();
+const L = (i, e) => lang === "en" ? e : i;
+const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x !== undefined) e.textContent = x; return e; };
+const btn = (txt, cls, fn) => { const b = el("button", cls, txt); b.type = "button"; b.onclick = fn; return b; };
+const fx = (n, d) => { const t = (+n).toFixed(d); return lang === "en" ? t : t.replace(".", ","); };
+let tt = 0, DEMO = false, tu = null, TU_UI = null;
+function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms || 2200); }
+
+/* ===== data =====
+   Nilai PERKIRAAN rata-rata per 100 g (acuan: TKPI Kemenkes dan USDA FoodData Central), dibulatkan. Bisa berbeda menurut merek, resep, dan cara masak.
+   Kolom: kategori, emoji, nama ID, nama EN, kkal, protein g, lemak g, karbohidrat g, serat g, gula g (null = tidak diketahui), natrium mg (null = tidak diketahui), porsi umum [ID, EN, gram], basis (u = bahan/produk baku, acuan USDA FoodData Central dan TKPI; e = estimasi resep umum; kosong = data awal) */
+const RAW = [
+["kar","🍚","Nasi putih","White rice",130,2.7,0.3,28,0.4,0.1,1,[["1 centong","1 scoop",100],["1 piring","1 plate",200]]],
+["kar","🍚","Nasi merah","Brown rice",123,2.7,1,25.6,1.6,0.2,4,[["1 centong","1 scoop",100],["1 piring","1 plate",200]]],
+["kar","🥣","Bubur nasi polos","Plain rice porridge",50,1,0.1,11,0.2,0,60,[["1 mangkuk","1 bowl",250]]],
+["kar","🍜","Mi instan (kering + bumbu)","Instant noodles (dry + seasoning)",460,9,19,62,2,2,1700,[["1 bungkus","1 pack",75]]],
+["kar","🍜","Mi telur (matang)","Egg noodles (cooked)",138,4.5,2.1,25,1.2,0.5,10,[["1 porsi","1 serving",200]]],
+["kar","🍝","Pasta (matang)","Pasta (cooked)",158,5.8,0.9,31,1.8,0.6,1,[["1 porsi","1 serving",180]]],
+["kar","🍞","Roti tawar","White bread",266,8.9,3.3,49,2.7,5.7,491,[["1 lembar","1 slice",30],["2 lembar","2 slices",60]]],
+["kar","🥔","Kentang rebus","Boiled potato",87,1.9,0.1,20,1.8,0.9,5,[["1 buah sedang","1 medium",130]]],
+["kar","🍠","Ubi jalar rebus","Boiled sweet potato",76,1.4,0.1,17.7,2.5,5.7,27,[["1 buah sedang","1 medium",150]]],
+["kar","🥔","Singkong rebus","Boiled cassava",146,1,0.3,34.7,1.4,1.7,10,[["1 potong","1 piece",100]]],
+["kar","🌽","Jagung rebus","Boiled corn",96,3.4,1.5,21,2.4,4.5,15,[["1 tongkol","1 cob",100]]],
+["kar","🥣","Oatmeal (matang)","Oatmeal (cooked)",71,2.5,1.5,12,1.7,0.3,4,[["1 mangkuk","1 bowl",200]]],
+["kar","🍚","Nasi uduk","Coconut-milk rice (nasi uduk)",175,3,6.5,26,0.6,0.3,250,[["1 piring","1 plate",200],["1 centong","1 scoop",100]],"e"],
+["kar","🍚","Nasi kuning","Turmeric rice (nasi kuning)",180,3.3,5.5,30,0.7,0.3,240,[["1 piring","1 plate",200],["1 centong","1 scoop",100]],"e"],
+["kar","🍙","Lontong","Compressed rice cake (lontong)",97,2.1,0.2,21.9,0.5,0,null,[["1 potong","1 piece",100],["2 potong","2 pieces",200]],"e"],
+["kar","🍙","Ketupat","Ketupat (rice cake)",115,2.5,0.3,26,0.5,0,null,[["1 buah","1 piece",150]],"e"],
+["kar","🍚","Ketan putih (kukus)","Glutinous rice (steamed)",97,2,0.2,21.1,0.9,0,5,[["1 porsi","1 serving",150]],"u"],
+["kar","🍜","Bihun (matang)","Rice vermicelli (cooked)",109,0.9,0.2,25,1,0,10,[["1 mangkuk","1 bowl",150]],"u"],
+["kar","🍜","Soun (matang)","Glass noodles (cooked)",86,0.1,0,21,0.5,0,5,[["1 mangkuk","1 bowl",150]],"u"],
+["kar","🍜","Kwetiau (matang)","Flat rice noodles (cooked)",108,0.9,0.2,24.9,1,0,10,[["1 porsi","1 serving",180]],"u"],
+["kar","🍜","Mi kuning basah","Fresh yellow noodles",125,3.5,1.2,25,1,0.5,15,[["1 porsi","1 serving",150]],"e"],
+["kar","🍞","Roti gandum utuh","Whole wheat bread",252,12.5,3.5,42.7,6,6,450,[["1 lembar","1 slice",30],["2 lembar","2 slices",60]],"u"],
+["kar","🍞","Roti manis isi","Sweet filled bun",300,7.5,6,54,2,18,300,[["1 buah","1 bun",60]],"e"],
+["kar","🍔","Roti burger (bun)","Burger bun",270,9,4,49,2.5,5,490,[["1 buah","1 bun",55]],"u"],
+["kar","🥐","Croissant","Croissant",406,8.2,21,46,2.4,11,400,[["1 buah","1 croissant",60]],"u"],
+["kar","🥯","Bagel","Bagel",250,10,1.5,49,2.3,5,440,[["1 buah","1 bagel",95]],"u"],
+["kar","🫓","Roti pita","Pita bread",275,9.1,1.2,55.7,2.2,1.3,536,[["1 buah","1 piece",60]],"u"],
+["kar","🌯","Tortilla gandum","Flour tortilla",306,8.3,7.7,51.4,3,3,600,[["1 lembar","1 piece",45]],"u"],
+["kar","🥞","Pancake","Pancake",227,6.4,10,28,0.9,5,440,[["1 buah","1 pancake",40],["3 buah","3 pancakes",120]],"u"],
+["kar","🧇","Wafel","Waffle",291,7.9,14,33,1.7,7,510,[["1 buah","1 waffle",75]],"u"],
+["kar","🥣","Cornflakes","Cornflakes",357,7.5,0.4,84,3.3,10,730,[["1 mangkuk","1 bowl",30]],"u"],
+["kar","🥣","Granola","Granola",471,10,20,64,6,24,26,[["1 mangkuk kecil","1 small bowl",40]],"u"],
+["kar","🥣","Oat (kering, mentah)","Rolled oats (dry)",389,16.9,6.9,66.3,10.6,0,2,[["5 sdm","5 tbsp",40]],"u"],
+["kar","🍚","Quinoa (matang)","Quinoa (cooked)",120,4.4,1.9,21.3,2.8,0.9,7,[["1 mangkuk","1 bowl",185]],"u"],
+["kar","🍚","Couscous (matang)","Couscous (cooked)",112,3.8,0.2,23.2,1.4,0.1,5,[["1 mangkuk","1 bowl",160]],"u"],
+["kar","🍚","Bulgur (matang)","Bulgur (cooked)",83,3.1,0.2,18.6,4.5,0.1,5,[["1 mangkuk","1 bowl",180]],"u"],
+["kar","🍚","Beras putih (mentah)","White rice (raw)",365,7.1,0.7,80,1.3,0.1,5,[["1 cup","1 cup",185],["1 gelas takar","1 measuring cup",160]],"u"],
+["kar","🍚","Beras merah (mentah)","Brown rice (raw)",370,7.9,2.9,77.2,3.5,0.7,7,[["1 cup","1 cup",185]],"u"],
+["kar","🍝","Pasta gandum utuh (matang)","Whole wheat pasta (cooked)",124,5.3,0.5,26.5,3.9,0.6,3,[["1 porsi","1 serving",180]],"u"],
+["kar","🥔","Kentang panggang","Baked potato",93,2.5,0.1,21.2,2.2,1.2,10,[["1 buah sedang","1 medium",170]],"u"],
+["kar","🥔","Kentang tumbuk","Mashed potato",113,2,4.2,16.9,1.5,1.3,330,[["1 porsi","1 serving",210]],"u"],
+["kar","🍠","Ubi jalar panggang","Baked sweet potato",90,2,0.2,20.7,3.3,6.5,36,[["1 buah sedang","1 medium",130]],"u"],
+["kar","🥔","Talas rebus","Boiled taro",142,0.5,0.1,34.6,5.1,0.5,11,[["1 potong","1 piece",100]],"u"],
+
+["hew","🍗","Ayam goreng (dengan kulit)","Fried chicken (with skin)",270,25,17,5,0.2,0,330,[["1 potong","1 piece",100]]],
+["hew","🍗","Dada ayam rebus (tanpa kulit)","Boiled chicken breast (skinless)",165,31,3.6,0,0,0,74,[["1 potong","1 piece",120]]],
+["hew","🥩","Daging sapi (dimasak)","Beef (cooked)",250,26,15,0,0,0,72,[["1 potong","1 piece",85]]],
+["hew","🌭","Sosis","Sausage",290,12,25,3.5,0,2,950,[["1 buah","1 piece",40]]],
+["hew","🍗","Ayam panggang (dengan kulit)","Roasted chicken (with skin)",239,27.3,13.6,0,0,0,82,[["1 potong","1 piece",100]],"u"],
+["hew","🍗","Paha atas ayam (tanpa kulit)","Chicken thigh (skinless, roasted)",179,24.8,8.2,0,0,0,95,[["1 potong","1 piece",90]],"u"],
+["hew","🍗","Paha bawah ayam (tanpa kulit)","Chicken drumstick (skinless, roasted)",155,24.2,5.7,0,0,0,100,[["1 potong","1 piece",70]],"u"],
+["hew","🍗","Sayap ayam goreng","Fried chicken wing",300,25,20,3,0.1,0,300,[["1 buah","1 wing",40],["3 buah","3 wings",120]],"e"],
+["hew","🍗","Ayam goreng tepung (fast food)","Breaded fried chicken (fast food)",290,20,18,13,0.5,0.4,620,[["1 potong","1 piece",110]],"e"],
+["hew","🍖","Hati ayam (rebus)","Chicken liver (boiled)",167,24.5,6.5,0.9,0,0,71,[["1 buah","1 piece",30],["3 buah","3 pieces",90]],"u"],
+["hew","🍖","Ampela ayam (rebus)","Chicken gizzard (boiled)",154,30.4,2.7,0,0,0,69,[["1 buah","1 piece",30],["3 buah","3 pieces",90]],"u"],
+["hew","🍗","Nugget ayam","Chicken nuggets",296,15,18,18,0.9,1,560,[["1 buah","1 nugget",20],["5 buah","5 nuggets",100]],"u"],
+["hew","🥩","Steak sirloin sapi (panggang)","Sirloin steak (grilled)",206,29.5,9,0,0,0,55,[["1 potong","1 steak",150]],"u"],
+["hew","🥩","Hati sapi (goreng)","Beef liver (pan-fried)",175,26.5,4.7,3.6,0,0,77,[["1 potong","1 piece",60]],"u"],
+["hew","🥩","Daging kambing (dimasak)","Goat meat (cooked)",143,27.1,3,0,0,0,86,[["1 potong","1 piece",85]],"u"],
+["hew","🦆","Daging bebek (tanpa kulit, panggang)","Duck meat (skinless, roasted)",201,23.5,11.2,0,0,0,65,[["1 potong","1 piece",100]],"u"],
+["hew","🦃","Dada kalkun (panggang)","Turkey breast (roasted)",135,30,0.7,0,0,0,55,[["1 potong","1 slice",85]],"u"],
+["hew","🥫","Kornet sapi (kaleng)","Canned corned beef",251,26.9,15.9,0,0,0,950,[["1 sdm","1 tbsp",15],["3 sdm","3 tbsp",45]],"u"],
+["hew","🍖","Abon sapi/ayam","Meat floss (abon)",430,25,18,42,1,26,null,[["1 sdm","1 tbsp",8],["3 sdm","3 tbsp",24]],"e"],
+
+["ikn","🐟","Ikan lele goreng","Fried catfish",230,19,16,3,0,0,200,[["1 ekor","1 fish",100]]],
+["ikn","🐟","Salmon panggang","Baked salmon",206,22,12,0,0,0,61,[["1 potong","1 fillet",120]]],
+["ikn","🐟","Tuna kaleng (dalam air)","Canned tuna (in water)",116,26,0.8,0,0,0,247,[["1 kaleng kecil","1 small can",110]]],
+["ikn","🍤","Udang rebus","Boiled shrimp",99,24,0.3,0.2,0,0,111,[["5 ekor","5 pieces",50],["1 porsi","1 serving",100]]],
+["ikn","🐟","Ikan nila (panggang/kukus)","Tilapia (baked/steamed)",128,26,2.7,0,0,0,56,[["1 ekor sedang","1 medium fish",150],["1 potong","1 fillet",100]],"u"],
+["ikn","🐟","Ikan nila goreng","Fried tilapia",190,22,10,3,0,0,170,[["1 ekor sedang","1 medium fish",150]],"e"],
+["ikn","🐟","Ikan kembung goreng","Fried mackerel (kembung)",215,24,13,0.5,0,0,150,[["1 ekor","1 fish",70]],"e"],
+["ikn","🐟","Ikan tongkol/cakalang (rebus)","Skipjack tuna (boiled)",130,28.5,1.4,0,0,0,50,[["1 potong","1 piece",80]],"u"],
+["ikn","🐟","Ikan bandeng (goreng/bakar)","Milkfish (fried/grilled)",185,26,8,0,0,0,80,[["1 potong","1 piece",100]],"u"],
+["ikn","🐟","Ikan gurame goreng","Fried gourami",200,24,11,2,0,0,100,[["1 potong","1 piece",100]],"e"],
+["ikn","🐟","Ikan mas (dimasak)","Carp (cooked)",162,22.8,7.2,0,0,0,67,[["1 potong","1 piece",100]],"u"],
+["ikn","🐟","Ikan patin/dori (dimasak)","Pangasius/basa (cooked)",118,18,4.8,0,0,0,100,[["1 potong","1 fillet",100]],"e"],
+["ikn","🐟","Ikan kakap (kukus)","Snapper (steamed)",128,26.2,1.7,0,0,0,64,[["1 potong","1 fillet",120]],"u"],
+["ikn","🐟","Ikan kerapu (kukus)","Grouper (steamed)",118,24.8,1.3,0,0,0,53,[["1 potong","1 fillet",120]],"u"],
+["ikn","🐟","Ikan lele (panggang/kukus)","Catfish (baked/steamed)",152,18.5,8.2,0,0,0,63,[["1 ekor","1 fish",100]],"u"],
+["ikn","🐟","Ikan gabus (segar)","Snakehead fish (fresh)",74,16.2,0.4,0,0,0,null,[["1 potong","1 piece",100]],"u"],
+["ikn","🐟","Salmon mentah","Raw salmon",208,20.4,13.4,0,0,0,59,[["1 potong","1 fillet",120]],"u"],
+["ikn","🐟","Tuna segar (dimasak)","Fresh tuna (cooked)",139,29.1,1.3,0,0,0,45,[["1 potong","1 steak",120]],"u"],
+["ikn","🥫","Tuna kaleng (dalam minyak)","Canned tuna (in oil)",198,29.1,8.2,0,0,0,354,[["1 kaleng kecil","1 small can",110]],"u"],
+["ikn","🥫","Sarden kaleng (dalam minyak)","Canned sardines (in oil)",208,24.6,11.5,0,0,0,307,[["1 kaleng kecil","1 small can",90]],"u"],
+["ikn","🥫","Sarden kaleng (saus tomat)","Canned sardines (tomato sauce)",170,15,10,4,0,2,400,[["1 kaleng","1 can",155]],"e"],
+["ikn","🐟","Ikan teri kering","Dried anchovies (teri)",170,33,3.2,0,0,0,null,[["1 sdm","1 tbsp",10],["1 genggam","1 handful",30]],"u"],
+["ikn","🐟","Ikan asin kering (acuan cod asin)","Dried salted fish (salted cod basis)",290,62.8,2.4,0,0,0,7027,[["1 potong","1 piece",30]],"u"],
+["ikn","🦑","Cumi-cumi (segar)","Squid (fresh)",92,15.6,1.4,3.1,0,0,44,[["1 ekor","1 squid",100]],"u"],
+["gor","🦑","Cumi goreng tepung","Fried breaded squid (calamari)",175,17.9,7.5,7.8,0.1,0,260,[["1 porsi","1 serving",100]],"u"],
+["ikn","🦪","Kerang (dimasak)","Clams (cooked)",148,25.5,2,5.1,0,0,112,[["1 porsi","1 serving",100]],"u"],
+["ikn","🦪","Kerang hijau (kukus)","Green mussels (steamed)",172,23.8,4.5,7.4,0,0,369,[["1 porsi","1 serving",100]],"u"],
+["ikn","🦀","Kepiting (dimasak)","Crab (cooked)",87,18.1,1.1,0,0,0,293,[["1 porsi","1 serving",100]],"u"],
+["ikn","🦞","Lobster (kukus)","Lobster (steamed)",98,20.5,0.6,1.3,0,0,486,[["1 ekor kecil","1 small lobster",150]],"u"],
+["ikn","🐙","Gurita (dimasak)","Octopus (cooked)",164,29.8,2.1,4.4,0,0,230,[["1 porsi","1 serving",100]],"u"],
+["gor","🍤","Udang goreng tepung","Breaded fried shrimp",242,17,12,15,0.5,0.5,500,[["5 ekor","5 pieces",100]],"e"],
+["ikn","🍤","Udang kering (ebi)","Dried shrimp (ebi)",290,60,3,2,0,0,null,[["1 sdm","1 tbsp",8]],"e"],
+["ikn","🍢","Bakso ikan","Fish balls",117,10,2.5,13,0.3,1,500,[["1 butir","1 ball",25],["5 butir","5 balls",125]],"e"],
+["ikn","🦀","Kepiting tiruan (surimi)","Imitation crab (surimi)",95,7.6,0.5,15,0,null,841,[["1 batang","1 stick",15],["5 batang","5 sticks",75]],"u"],
+
+["tel","🥚","Telur rebus","Boiled egg",155,13,11,1.1,0,1.1,124,[["1 butir","1 egg",50],["2 butir","2 eggs",100]]],
+["tel","🍳","Telur ceplok","Fried egg",196,13.6,14.8,0.8,0,0.4,207,[["1 butir","1 egg",46]]],
+["tel","🍳","Telur dadar","Omelette",190,12,14.5,1.5,0.2,0.8,230,[["1 porsi (2 telur)","1 serving (2 eggs)",100]]],
+["tel","🥚","Telur ayam mentah","Raw egg",143,12.6,9.5,0.7,0,0.4,142,[["1 butir","1 egg",50]],"u"],
+["tel","🥚","Kuning telur (mentah)","Egg yolk (raw)",322,15.9,26.5,3.6,0,0.6,48,[["1 butir","1 yolk",17]],"u"],
+["tel","🥚","Putih telur (mentah)","Egg white (raw)",52,10.9,0.2,0.7,0,0.7,166,[["1 butir","1 white",33],["3 butir","3 whites",99]],"u"],
+["tel","🍳","Telur orak-arik","Scrambled eggs",149,10,11,1.6,0,1.4,145,[["1 porsi (2 telur)","1 serving (2 eggs)",100]],"u"],
+["tel","🥚","Telur asin","Salted duck egg",180,13,13.5,1,0,0,null,[["1 butir","1 egg",60]],"e"],
+["tel","🥚","Telur bebek (rebus)","Boiled duck egg",185,12.8,13.8,1.5,0,0.9,146,[["1 butir","1 egg",70]],"u"],
+["tel","🥚","Telur puyuh (rebus)","Boiled quail eggs",158,13,11.1,0.4,0,0.4,141,[["1 butir","1 egg",9],["5 butir","5 eggs",45]],"u"],
+
+["nab","⬜","Tahu putih","Plain tofu",80,8,4.8,1.9,0.3,0.6,7,[["1 potong","1 piece",60]]],
+["gor","🟨","Tahu goreng","Fried tofu",270,17,20,9,3.9,0.7,35,[["1 potong","1 piece",40]]],
+["gor","🟫","Tempe goreng","Fried tempeh",330,19,22,15,6,0,10,[["1 potong","1 piece",30],["3 potong","3 pieces",90]]],
+["nab","🟫","Tempe kukus","Steamed tempeh",192,20,11,8,5,0,9,[["1 potong","1 piece",50]]],
+["nab","🫘","Kacang hijau rebus","Boiled mung beans",105,7,0.4,19,7.6,2,2,[["1 mangkuk kecil","1 small bowl",150]]],
+["nab","🫘","Kedelai rebus","Boiled soybeans",173,16.6,9,9.9,6,3,1,[["1 mangkuk kecil","1 small bowl",150]],"u"],
+["nab","🫛","Edamame (rebus)","Edamame (boiled)",121,11.9,5.2,8.9,5.2,2.2,6,[["1 mangkuk kecil","1 small bowl",100]],"u"],
+["nab","🟫","Natto","Natto",212,17.7,11,14.4,5.4,4.9,7,[["1 bungkus","1 pack",45]],"u"],
+["nab","🫘","Kacang merah (rebus)","Kidney beans (boiled)",127,8.7,0.5,22.8,6.4,0.3,1,[["1 mangkuk kecil","1 small bowl",150]],"u"],
+["nab","🫛","Kacang polong (rebus)","Green peas (boiled)",84,5.4,0.2,15.6,5.5,5.9,3,[["1 mangkuk kecil","1 small bowl",100]],"u"],
+["nab","🫘","Kacang arab/chickpea (rebus)","Chickpeas (boiled)",164,8.9,2.6,27.4,7.6,4.8,7,[["1 mangkuk kecil","1 small bowl",150]],"u"],
+["nab","🫘","Kacang hitam (rebus)","Black beans (boiled)",132,8.9,0.5,23.7,8.7,0.3,1,[["1 mangkuk kecil","1 small bowl",150]],"u"],
+["nab","🫘","Kacang tolo (rebus)","Cowpeas (boiled)",116,7.7,0.5,20.8,6.5,3.3,4,[["1 mangkuk kecil","1 small bowl",150]],"u"],
+["nab","🫘","Lentil (rebus)","Lentils (boiled)",116,9,0.4,20.1,7.9,1.8,2,[["1 mangkuk kecil","1 small bowl",150]],"u"],
+["nab","🥣","Hummus","Hummus",166,7.9,9.6,14.3,6,0.3,379,[["2 sdm","2 tbsp",30]],"u"],
+
+["kac","🥜","Kacang tanah sangrai","Roasted peanuts",585,24,50,21,8,4.2,6,[["1 genggam","1 handful",30]]],
+["kac","🥜","Kacang tanah (mentah)","Raw peanuts",567,25.8,49.2,16.1,8.5,4.7,18,[["1 genggam","1 handful",30]],"u"],
+["kac","🌰","Kacang almond","Almonds",579,21.2,49.9,21.6,12.5,4.4,1,[["1 genggam","1 handful",28],["10 butir","10 pieces",12]],"u"],
+["kac","🌰","Kacang mete (mentah)","Raw cashews",553,18.2,43.9,30.2,3.3,5.9,12,[["1 genggam","1 handful",28]],"u"],
+["kac","🌰","Kacang mete sangrai asin","Dry-roasted salted cashews",574,15.3,46.4,32.7,3,5,640,[["1 genggam","1 handful",28]],"u"],
+["kac","🌰","Kacang kenari (walnut)","Walnuts",654,15.2,65.2,13.7,6.7,2.6,2,[["1 genggam","1 handful",28]],"u"],
+["kac","🥜","Kacang pistachio","Pistachios",560,20.2,45.3,27.2,10.6,7.7,1,[["1 genggam","1 handful",28]],"u"],
+["kac","🌰","Kacang hazelnut","Hazelnuts",628,15,60.8,16.7,9.7,4.3,0,[["1 genggam","1 handful",28]],"u"],
+["kac","🌰","Kacang pecan","Pecans",691,9.2,72,13.9,9.6,4,0,[["1 genggam","1 handful",28]],"u"],
+["kac","🌰","Kacang macadamia","Macadamia nuts",718,7.9,75.8,13.8,8.6,4.6,5,[["1 genggam","1 handful",28]],"u"],
+["kac","🌻","Biji bunga matahari (kuaci mentah)","Sunflower seeds (raw)",584,20.8,51.5,20,8.6,2.6,9,[["1 sdm","1 tbsp",9],["1 genggam","1 handful",30]],"u"],
+["kac","🎃","Biji labu","Pumpkin seeds",559,30.2,49,10.7,6,1.4,7,[["1 sdm","1 tbsp",9],["1 genggam","1 handful",30]],"u"],
+["kac","🌱","Biji wijen","Sesame seeds",573,17.7,49.7,23.4,11.8,0.3,11,[["1 sdm","1 tbsp",9]],"u"],
+["kac","🌱","Biji chia","Chia seeds",486,16.5,30.7,42.1,34.4,0,16,[["1 sdm","1 tbsp",12]],"u"],
+["kac","🌱","Biji rami (flaxseed)","Flaxseed",534,18.3,42.2,28.9,27.3,1.6,30,[["1 sdm","1 tbsp",10]],"u"],
+["kac","🥣","Tahini (pasta wijen)","Tahini (sesame paste)",595,17,53.8,21.2,9.3,0.5,115,[["1 sdm","1 tbsp",15]],"u"],
+
+["say","🥬","Bayam rebus","Boiled spinach",23,3,0.3,3.8,2.4,0.4,70,[["1 mangkuk","1 bowl",100]]],
+["say","🥦","Brokoli rebus","Boiled broccoli",35,2.4,0.4,7.2,3.3,1.4,41,[["1 mangkuk","1 bowl",100]]],
+["say","🥕","Wortel rebus","Boiled carrot",35,0.8,0.2,8.2,3,3.5,58,[["1 buah sedang","1 medium",80]]],
+["say","🥬","Kangkung rebus","Boiled water spinach",22,2.5,0.3,3.5,2.1,0.5,45,[["1 mangkuk","1 bowl",100]]],
+["say","🥬","Sawi hijau rebus","Boiled mustard greens",20,2.2,0.3,3,1.8,0.8,25,[["1 mangkuk","1 bowl",100]]],
+["say","🥬","Kubis rebus","Boiled cabbage",23,1.3,0.1,5.5,1.4,2.8,8,[["1 mangkuk","1 bowl",100]]],
+["say","🥒","Timun","Cucumber",15,0.7,0.1,3.6,0.5,1.7,2,[["1 buah sedang","1 medium",100]]],
+["say","🍅","Tomat","Tomato",18,0.9,0.2,3.9,1.2,2.6,5,[["1 buah sedang","1 medium",100]]],
+["say","🥬","Bayam mentah","Raw spinach",23,2.9,0.4,3.6,2.2,0.4,79,[["1 mangkuk","1 bowl",30],["1 ikat","1 bunch",250]],"u"],
+["say","🥬","Pakcoy/sawi putih (rebus)","Bok choy (boiled)",12,1.6,0.2,1.8,1,0.8,34,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🥬","Selada","Lettuce",15,1.4,0.2,2.9,1.3,0.8,28,[["1 mangkuk","1 bowl",50]],"u"],
+["say","🥦","Kembang kol (rebus)","Cauliflower (boiled)",23,1.8,0.5,4.1,2.3,2.1,15,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🍆","Terong (rebus)","Eggplant (boiled)",35,0.8,0.2,8.7,2.5,3.2,1,[["1 buah sedang","1 medium",100]],"u"],
+["say","🥒","Labu siam (rebus)","Chayote (boiled)",24,0.8,0.5,4.5,2.8,1.7,2,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🎃","Labu kuning (rebus)","Pumpkin (boiled)",20,0.7,0.1,4.9,1.1,2.4,1,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🫛","Kacang panjang (rebus)","Yardlong beans (boiled)",47,2.5,0.4,8.4,3,null,4,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🫛","Buncis (rebus)","Green beans (boiled)",35,1.9,0.3,7.9,3.2,1.4,1,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🥬","Pare (rebus)","Bitter gourd (boiled)",19,0.8,0.2,4.3,2,1,6,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🥒","Oyong/gambas (rebus)","Luffa (boiled)",20,1,0.2,4.4,1.1,null,2,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🍄","Jamur kancing","Button mushrooms",22,3.1,0.3,3.3,1,2,5,[["1 mangkuk","1 bowl",70]],"u"],
+["say","🍄","Jamur tiram","Oyster mushrooms",33,3.3,0.4,6.1,2.3,1.1,18,[["1 mangkuk","1 bowl",70]],"u"],
+["say","🍄","Jamur shiitake (dimasak)","Shiitake (cooked)",56,1.6,0.2,14.4,2.1,3.8,4,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🍄","Jamur enoki","Enoki mushrooms",37,2.7,0.3,7.8,2.7,0.2,3,[["1 bungkus","1 pack",100]],"u"],
+["say","🌱","Tauge (mentah)","Bean sprouts (raw)",30,3,0.2,5.9,1.8,4.1,6,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🥬","Seledri","Celery",16,0.7,0.2,3,1.6,1.8,80,[["1 batang","1 stalk",40]],"u"],
+["say","🧅","Bawang bombay","Onion",40,1.1,0.1,9.3,1.7,4.2,4,[["1 buah sedang","1 medium",110]],"u"],
+["say","🧅","Bawang merah","Shallot",72,2.5,0.1,16.8,3.2,7.9,12,[["1 siung","1 clove",10],["5 siung","5 cloves",50]],"u"],
+["say","🧄","Bawang putih","Garlic",149,6.4,0.5,33,2.1,1,17,[["1 siung","1 clove",3]],"u"],
+["say","🌶️","Cabai merah/rawit","Red chili",40,1.9,0.4,8.8,1.5,5.3,9,[["1 buah","1 chili",10],["5 buah","5 chilies",50]],"u"],
+["say","🫑","Paprika merah","Red bell pepper",31,1,0.3,6,2.1,4.2,4,[["1 buah sedang","1 medium",120]],"u"],
+["say","🥒","Zukini","Zucchini",17,1.2,0.3,3.1,1,2.5,8,[["1 buah sedang","1 medium",200]],"u"],
+["say","🌱","Asparagus (rebus)","Asparagus (boiled)",22,2.4,0.2,4.1,2,1.3,14,[["5 batang","5 spears",80]],"u"],
+["say","🥕","Lobak putih","Daikon radish",18,0.6,0.1,4.1,1.6,2.5,21,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🥕","Wortel mentah","Raw carrot",41,0.9,0.2,9.6,2.8,4.7,69,[["1 buah sedang","1 medium",60]],"u"],
+["say","🥬","Bit (rebus)","Beetroot (boiled)",44,1.7,0.2,10,2,8,77,[["1 buah sedang","1 medium",100]],"u"],
+["say","🧅","Daun bawang","Spring onion",32,1.8,0.2,7.3,2.6,2.3,16,[["1 batang","1 stalk",15]],"u"],
+["say","🥬","Kubis merah","Red cabbage",31,1.4,0.2,7.4,2.1,3.8,27,[["1 mangkuk","1 bowl",70]],"u"],
+["say","🥬","Okra (rebus)","Okra (boiled)",22,1.9,0.2,4.5,2.5,1.5,8,[["5 buah","5 pods",50]],"u"],
+["say","🎍","Rebung (rebus)","Bamboo shoots (boiled)",12,1.5,0.2,1.9,1.4,null,4,[["1 mangkuk","1 bowl",100]],"u"],
+["say","🌿","Rumput laut wakame","Wakame seaweed",45,3,0.6,9.1,0.5,0.7,872,[["1 mangkuk","1 bowl",50]],"u"],
+
+["bua","🍌","Pisang","Banana",89,1.1,0.3,22.8,2.6,12.2,1,[["1 buah","1 banana",100]]],
+["bua","🍎","Apel","Apple",52,0.3,0.2,13.8,2.4,10.4,1,[["1 buah sedang","1 medium",150]]],
+["bua","🍊","Jeruk","Orange",47,0.9,0.1,11.8,2.4,9.4,0,[["1 buah","1 orange",130]]],
+["bua","🥭","Mangga","Mango",60,0.8,0.4,15,1.6,13.7,1,[["1 buah (daging)","1 mango (flesh)",200]]],
+["bua","🍈","Pepaya","Papaya",43,0.5,0.3,10.8,1.7,7.8,8,[["1 potong","1 slice",150]]],
+["bua","🍉","Semangka","Watermelon",30,0.6,0.2,7.6,0.4,6.2,1,[["1 potong","1 slice",200]]],
+["bua","🍇","Anggur","Grapes",69,0.7,0.2,18,0.9,15.5,2,[["1 genggam","1 handful",80]]],
+["bua","🥑","Alpukat","Avocado",160,2,14.7,8.5,6.7,0.7,7,[["1/2 buah","1/2 avocado",100]]],
+["bua","🍍","Nanas","Pineapple",50,0.5,0.1,13,1.4,9.9,1,[["1 potong","1 slice",100]]],
+["bua","🍈","Durian","Durian",147,1.5,5.3,27,3.8,null,2,[["1 biji","1 pod",40]]],
+["bua","🍈","Salak","Snake fruit (salak)",77,0.4,0,20.9,2,null,null,[["1 buah","1 fruit",35]]],
+["bua","🍐","Jambu biji","Guava",68,2.6,1,14,5.4,8.9,2,[["1 buah","1 fruit",100]]],
+["bua","🍊","Jeruk bali","Pomelo",38,0.8,0,9.6,1,null,1,[["1 siung besar","1 large segment",100]],"u"],
+["bua","🍋","Jeruk nipis","Lime",30,0.7,0.2,10.5,2.8,1.7,2,[["1 buah","1 lime",45]],"u"],
+["bua","🍋","Lemon","Lemon",29,1.1,0.3,9.3,2.8,2.5,2,[["1 buah","1 lemon",60]],"u"],
+["bua","🍓","Stroberi","Strawberry",32,0.7,0.3,7.7,2,4.9,1,[["5 buah","5 berries",75],["1 mangkuk","1 bowl",150]],"u"],
+["bua","🫐","Blueberry","Blueberries",57,0.7,0.3,14.5,2.4,10,1,[["1 genggam","1 handful",75]],"u"],
+["bua","🍓","Raspberry","Raspberries",52,1.2,0.7,11.9,6.5,4.4,1,[["1 genggam","1 handful",75]],"u"],
+["bua","🥝","Kiwi","Kiwi",61,1.1,0.5,14.7,3,9,3,[["1 buah","1 kiwi",75]],"u"],
+["bua","🍐","Pir","Pear",57,0.4,0.1,15.2,3.1,9.8,1,[["1 buah sedang","1 medium",180]],"u"],
+["bua","🍑","Persik","Peach",39,0.9,0.3,9.5,1.5,8.4,0,[["1 buah","1 peach",150]],"u"],
+["bua","🍑","Plum","Plum",46,0.7,0.3,11.4,1.4,9.9,0,[["1 buah","1 plum",65]],"u"],
+["bua","🍒","Ceri","Cherries",63,1.1,0.2,16,2.1,12.8,0,[["1 genggam","1 handful",80]],"u"],
+["bua","🍈","Melon","Cantaloupe",34,0.8,0.2,8.2,0.9,7.9,16,[["1 potong","1 slice",150]],"u"],
+["bua","🍈","Melon honeydew","Honeydew melon",36,0.5,0.1,9.1,0.8,8.1,18,[["1 potong","1 slice",150]],"u"],
+["bua","🍒","Rambutan","Rambutan",82,0.7,0.2,20.9,0.9,null,11,[["5 buah","5 fruits",75]],"u"],
+["bua","🍈","Lengkeng","Longan",60,1.3,0.1,15.1,1.1,null,0,[["10 buah","10 fruits",80]],"u"],
+["bua","🍒","Leci","Lychee",66,0.8,0.4,16.5,1.3,15.2,1,[["5 buah","5 fruits",50]],"u"],
+["bua","🍇","Manggis","Mangosteen",73,0.4,0.6,18,1.8,null,7,[["3 buah","3 fruits",70]],"u"],
+["bua","🍈","Sirsak","Soursop",66,1,0.3,16.8,3.3,13.5,14,[["1 mangkuk","1 bowl",150]],"u"],
+["bua","🍈","Markisa","Passion fruit",97,2.2,0.7,23.4,10.4,11.2,28,[["1 buah","1 fruit",18]],"u"],
+["bua","🐉","Buah naga","Dragon fruit",60,1.2,0,13,2.9,8,null,[["1 buah","1 fruit",250]],"u"],
+["bua","🍈","Sawo","Sapodilla",83,0.4,1.1,20,5.3,null,12,[["1 buah","1 fruit",100]],"u"],
+["bua","⭐","Belimbing","Starfruit",31,1,0.3,6.7,2.8,4,2,[["1 buah","1 fruit",130]],"u"],
+["bua","🍐","Jambu air","Rose apple (jambu air)",25,0.6,0.3,5.7,1,null,null,[["1 buah","1 fruit",50],["3 buah","3 fruits",150]],"u"],
+["bua","🍈","Nangka","Jackfruit",95,1.7,0.6,23.3,1.5,19.1,2,[["3 biji","3 pods",60]],"u"],
+["bua","🥥","Kelapa (daging, mentah)","Coconut meat (raw)",354,3.3,33.5,15.2,9,6.2,20,[["1 potong","1 piece",45]],"u"],
+["bua","🌴","Kurma kering","Dried dates",282,2.5,0.4,75,8,63.4,2,[["3 buah","3 dates",24]],"u"],
+["bua","🍇","Kismis","Raisins",299,3.1,0.5,79.2,3.7,59.2,11,[["1 genggam","1 handful",30]],"u"],
+["bua","🍇","Prune (plum kering)","Prunes (dried plums)",240,2.2,0.4,63.9,7.1,38.1,2,[["5 buah","5 prunes",40]],"u"],
+["bua","🍑","Aprikot kering","Dried apricots",241,3.4,0.5,62.6,7.3,53.4,10,[["5 buah","5 pieces",40]],"u"],
+["bua","🍎","Delima","Pomegranate",83,1.7,1.2,18.7,4,13.7,3,[["1/2 buah","1/2 fruit",140]],"u"],
+["bua","🍊","Jeruk keprok/mandarin","Mandarin orange",53,0.8,0.3,13.3,1.8,10.6,2,[["1 buah","1 fruit",90]],"u"],
+["bua","🍊","Kesemek","Persimmon",70,0.6,0.2,18.6,3.6,12.5,1,[["1 buah","1 fruit",170]],"u"],
+["bua","🍈","Buah ara (segar)","Fresh figs",74,0.8,0.3,19.2,2.9,16.3,1,[["2 buah","2 figs",100]],"u"],
+
+["jadi","🍛","Nasi goreng","Fried rice",190,4.5,8,23,1,1,450,[["1 piring","1 plate",250]]],
+["jadi","🍲","Soto ayam (dengan kuah)","Chicken soto (with broth)",70,5,3,6,0.5,1,400,[["1 mangkuk","1 bowl",350]]],
+["jadi","🥣","Bubur ayam","Chicken porridge",100,4,3,14,0.5,0.5,300,[["1 mangkuk","1 bowl",300]]],
+["jadi","🥗","Gado-gado","Gado-gado (veg. with peanut sauce)",150,6,8,14,3.5,4,330,[["1 porsi","1 serving",250]]],
+["jadi","🍢","Bakso sapi","Beef meatballs",180,11,10,11,0.4,0.8,520,[["1 butir","1 ball",25],["5 butir","5 balls",125]]],
+["jadi","🍢","Sate ayam + bumbu kacang","Chicken satay + peanut sauce",200,21,10,6,0.8,4,380,[["10 tusuk","10 sticks",150]]],
+["jadi","🍖","Rendang daging","Beef rendang",220,21,14,3,1,1,400,[["1 potong","1 piece",50]]],
+["jadi","🍕","Pizza keju","Cheese pizza",266,11,10,33,2.3,3.6,598,[["1 slice","1 slice",107]]],
+["gor","🍟","Kentang goreng","French fries",312,3.4,15,41,3.8,0.3,210,[["1 porsi sedang","1 medium serving",117]]],
+["jadi","🍜","Mi ayam","Chicken noodles (mi ayam)",140,6,5,18,1,1,380,[["1 mangkuk","1 bowl",300]],"e"],
+["jadi","🍝","Mi goreng","Fried noodles",190,5,8,24,1.5,1.5,550,[["1 piring","1 plate",250]],"e"],
+["jadi","🍝","Kwetiau goreng","Fried flat noodles",180,5,8,22,1,1.5,500,[["1 piring","1 plate",250]],"e"],
+["jadi","🍝","Bihun goreng","Fried vermicelli",175,4,7,25,1,1,420,[["1 piring","1 plate",200]],"e"],
+["jadi","🍜","Mi instan (matang dengan kuah)","Instant noodles (cooked with broth)",77,1.7,3.2,10.6,0.4,0.3,285,[["1 mangkuk","1 bowl",450]],"e"],
+["jadi","🥘","Capcay","Chap chay (mixed stir-fry)",70,4,3,7,2,2,300,[["1 porsi","1 serving",200]],"e"],
+["jadi","🥗","Pecel sayur (bumbu kacang)","Pecel (vegetables + peanut sauce)",130,5.5,7,11,3.5,3,300,[["1 porsi","1 serving",250]],"e"],
+["jadi","🍲","Lontong sayur","Lontong sayur (rice cake in veg. curry)",95,3,4.5,11,1.2,1,300,[["1 porsi","1 serving",300]],"e"],
+["jadi","🍲","Soto betawi","Soto betawi",110,6,8,4,0.3,1,350,[["1 mangkuk","1 bowl",350]],"e"],
+["jadi","🍲","Rawon","Rawon (black beef soup)",75,7,4,3,0.5,0.5,350,[["1 mangkuk","1 bowl",350]],"e"],
+["jadi","🍲","Sop ayam","Chicken soup",40,4,1.5,3,0.5,1,300,[["1 mangkuk","1 bowl",300]],"e"],
+["jadi","🍗","Opor ayam","Opor ayam (chicken in coconut milk)",170,13,12,3,0.5,1,350,[["1 potong + kuah","1 piece + sauce",150]],"e"],
+["jadi","🍗","Gulai ayam","Chicken gulai",160,12,11,3,0.5,1,400,[["1 potong + kuah","1 piece + sauce",150]],"e"],
+["jadi","🍖","Semur daging","Beef semur (sweet soy stew)",140,12,7,7,0.5,4,450,[["1 porsi","1 serving",120]],"e"],
+["jadi","🍗","Ayam bakar bumbu kecap","Grilled chicken (sweet soy)",200,24,9,6,0.5,4,450,[["1 potong","1 piece",100]],"e"],
+["jadi","🐟","Pepes ikan","Pepes ikan (steamed fish in banana leaf)",140,15,7,4,1,1,350,[["1 bungkus","1 pack",100]],"e"],
+["jadi","🥬","Tumis kangkung","Stir-fried water spinach",80,2.5,5,6,2,2,350,[["1 porsi","1 serving",100]],"e"],
+["jadi","🍲","Sayur asem","Sayur asem (tamarind veg. soup)",25,1,0.5,5,1.5,2,250,[["1 mangkuk","1 bowl",250]],"e"],
+["jadi","🍲","Sayur lodeh","Sayur lodeh (veg. in coconut milk)",70,2,5,5,1.5,1.5,300,[["1 mangkuk","1 bowl",250]],"e"],
+["jadi","🍲","Sayur sop","Vegetable soup (sayur sop)",25,1.5,1,3,1,1.5,250,[["1 mangkuk","1 bowl",250]],"e"],
+["jadi","🥗","Urap sayur","Urap (veg. with grated coconut)",130,4,8,10,3,3,200,[["1 porsi","1 serving",100]],"e"],
+["gor","🥔","Perkedel kentang","Potato fritter (perkedel)",190,4,11,19,1.5,1,300,[["1 buah","1 piece",40]],"e"],
+["jadi","🥟","Siomay (bumbu kacang)","Siomay with peanut sauce",160,9,6,17,1.5,3,400,[["1 porsi","1 serving",200]],"e"],
+["gor","🍢","Batagor","Batagor (fried fish dumpling)",240,10,14,18,0.8,2,450,[["1 porsi","1 serving",150]],"e"],
+["jadi","🍢","Pempek (tanpa cuko)","Pempek (without cuko sauce)",180,7,3,32,0.5,1,600,[["1 buah","1 piece",80]],"e"],
+["jadi","🍳","Martabak telur","Savory egg martabak",235,10,14,17,1,1,400,[["1 potong","1 piece",100]],"e"],
+["jadi","🥚","Telur balado","Telur balado (egg in chili sauce)",180,10,14,5,1,3,350,[["1 butir","1 egg",70]],"e"],
+["jadi","🟫","Tempe orek","Tempe orek (sweet stir-fried tempeh)",220,12,12,17,3,10,500,[["1 porsi","1 serving",50]],"e"],
+["jadi","🍛","Gudeg","Gudeg (young jackfruit stew)",145,2.5,7,18,3,10,350,[["1 porsi","1 serving",150]],"e"],
+["jadi","🍛","Kari ayam (kuah santan)","Chicken curry (coconut milk)",140,10,10,3,0.7,1,350,[["1 porsi","1 serving",200]],"e"],
+["jadi","🥣","Bubur kacang hijau (manis)","Sweet mung bean porridge",130,3.5,3,22,3,12,30,[["1 mangkuk","1 bowl",200]],"e"],
+["jadi","🍔","Hamburger sapi","Beef hamburger",250,12.5,9,30,1.4,6,480,[["1 buah","1 burger",110]],"u"],
+["jadi","🍔","Cheeseburger","Cheeseburger",295,15,14,29,1.5,7,670,[["1 buah","1 burger",120]],"u"],
+["jadi","🌭","Hot dog","Hot dog",247,10.4,14.2,19,1,4,670,[["1 buah","1 hot dog",100]],"u"],
+["jadi","🌯","Kebab (isi daging)","Kebab (meat wrap)",215,11,10,20,1.5,2,500,[["1 buah","1 kebab",150]],"e"],
+["jadi","🍝","Spaghetti bolognese","Spaghetti bolognese",140,6.5,5,17,1.5,3,320,[["1 piring","1 plate",250]],"e"],
+["jadi","🍝","Lasagna","Lasagna",135,8.3,6,12,1,2,400,[["1 potong","1 piece",200]],"e"],
+["jadi","🧀","Makaroni keju (mac & cheese)","Macaroni and cheese",164,6.2,7.6,18.2,0.8,3,380,[["1 porsi","1 serving",200]],"e"],
+["jadi","🥟","Dimsum ayam (kukus)","Chicken dim sum (steamed)",180,9,8,17,1,1,450,[["1 buah","1 piece",25],["4 buah","4 pieces",100]],"e"],
+
+["gor","🍘","Bakwan / ote-ote","Vegetable fritter (bakwan)",240,4,14,25,2,1,400,[["1 buah","1 piece",50]]],
+["gor","🍌","Pisang goreng","Fried banana fritter",240,2,11,34,2,14,60,[["1 buah","1 piece",60]]],
+["gor","🍩","Donat glasir","Glazed donut",430,5,24,49,1.5,20,350,[["1 buah","1 donut",55]]],
+["jaj","🍫","Cokelat susu","Milk chocolate",535,7.7,29.7,59.4,3.4,51.5,79,[["1 batang kecil","1 small bar",40]]],
+["jaj","🍦","Es krim vanila","Vanilla ice cream",207,3.5,11,24,0.7,21,80,[["1 scoop","1 scoop",70]]],
+["jaj","🍪","Biskuit","Biscuits",450,6.5,19,65,2,22,380,[["3 keping","3 pieces",25]]],
+["gor","🥟","Risoles ragout","Risoles (ragout-filled roll)",220,6,12,22,1,2,300,[["1 buah","1 piece",60]],"e"],
+["gor","🥟","Lumpia goreng","Fried spring roll (lumpia)",235,5,12,26,1.5,2,350,[["1 buah","1 piece",50]],"e"],
+["jaj","🍙","Lemper ayam","Lemper (sticky rice roll with chicken)",160,5,5,24,0.8,0.5,200,[["1 buah","1 piece",50]],"e"],
+["gor","🥟","Pastel goreng","Fried pastel",270,6,15,28,1.5,2,350,[["1 buah","1 piece",60]],"e"],
+["jaj","🍡","Klepon","Klepon (palm sugar rice balls)",180,2,4.5,34,1.5,15,10,[["3 buah","3 pieces",60]],"e"],
+["gor","🍘","Onde-onde","Onde-onde (sesame balls)",300,6,14,38,2,12,50,[["1 buah","1 piece",40]],"e"],
+["jaj","🍰","Kue lapis","Kue lapis (layer cake)",190,2,3,38,0.5,20,60,[["1 potong","1 piece",50]],"e"],
+["jaj","🍥","Kue putu","Kue putu",190,2.5,3.5,38,1,14,40,[["3 buah","3 pieces",60]],"e"],
+["jaj","🥞","Serabi","Serabi (rice pancake)",160,3,5,26,0.5,9,100,[["1 buah","1 piece",50]],"e"],
+["jaj","🌯","Dadar gulung","Dadar gulung (coconut crepe)",210,3,7,34,1,18,60,[["1 buah","1 piece",50]],"e"],
+["jaj","🍠","Getuk singkong","Getuk (cassava cake)",190,0.8,2,42,1.5,20,10,[["1 potong","1 piece",60]],"e"],
+["jaj","🍃","Nagasari","Nagasari (banana rice flour cake)",140,1.5,3,27,1,10,30,[["1 buah","1 piece",60]],"e"],
+["jaj","🧁","Pukis","Pukis (coconut cake)",240,5,9,35,0.8,15,200,[["1 buah","1 piece",40]],"e"],
+["jaj","🧁","Kue lumpur","Kue lumpur",220,4,9,31,0.7,14,150,[["1 buah","1 piece",50]],"e"],
+["jaj","🧁","Kue cubit","Kue cubit (mini pancake)",270,5,10,40,0.7,22,250,[["5 buah","5 pieces",50]],"e"],
+["gor","🥔","Singkong goreng","Fried cassava",210,1,9,32,2,1,200,[["1 potong","1 piece",50]],"e"],
+["gor","🟨","Tahu isi","Stuffed fried tofu",190,6,12,15,2,1,300,[["1 buah","1 piece",50]],"e"],
+["jaj","🍢","Cilok","Cilok (tapioca balls)",150,3,1,32,0.5,0.5,200,[["5 butir","5 balls",100]],"e"],
+["gor","🍘","Cireng","Cireng (fried tapioca)",270,3,12,38,0.5,0.5,300,[["1 buah","1 piece",30],["5 buah","5 pieces",150]],"e"],
+["jaj","🥞","Martabak manis","Sweet martabak",330,6,13,48,1,25,200,[["1 potong","1 slice",80]],"e"],
+["jaj","🍌","Kolak pisang","Banana kolak (sweet coconut soup)",130,0.8,3,26,1.5,16,30,[["1 mangkuk","1 bowl",200]],"e"],
+["jaj","🍫","Brownies","Brownie",466,5,26,56,2,40,300,[["1 potong","1 piece",50]],"u"],
+["jaj","🍰","Bolu (sponge cake)","Sponge cake",297,5.4,3,61,0.5,36,300,[["1 potong","1 slice",50]],"u"],
+["jaj","🍰","Cheesecake","Cheesecake",321,5.5,22.5,25.5,0.4,21,250,[["1 potong","1 slice",100]],"u"],
+["jaj","🥧","Pai apel","Apple pie",237,1.9,11,34,1.6,13,190,[["1 potong","1 slice",125]],"u"],
+["jaj","🍪","Cookies cokelat chip","Chocolate chip cookies",488,5.7,24,63,3,35,430,[["1 keping","1 cookie",20],["3 keping","3 cookies",60]],"u"],
+["jaj","🧇","Wafer krim","Cream wafer",510,5,28,59,1,35,150,[["1 bungkus","1 pack",25]],"e"],
+["jaj","🍫","Cokelat hitam (70-85%)","Dark chocolate (70-85%)",598,7.8,42.6,45.9,10.9,24,20,[["1 kotak kecil","1 small square",10],["3 kotak","3 squares",30]],"u"],
+["jaj","🍫","Cokelat putih","White chocolate",539,5.9,32.1,59.2,0.2,59,90,[["1 batang kecil","1 small bar",40]],"u"],
+["jaj","🍦","Es krim cokelat","Chocolate ice cream",216,3.8,11,28,1.2,22,76,[["1 scoop","1 scoop",70]],"u"],
+["jaj","🍬","Permen jelly (gummy)","Gummy candy",343,6.9,0.2,77,0,46,57,[["1 genggam","1 handful",30]],"u"],
+["jaj","🍬","Dodol","Dodol (sweet sticky candy)",350,1.5,6,72,1,50,20,[["1 potong","1 piece",25]],"e"],
+["jaj","🍪","Kue nastar","Nastar (pineapple tart)",420,5,19,57,1,25,120,[["1 buah","1 piece",20],["3 buah","3 pieces",60]],"e"],
+["jaj","🍫","Granola bar","Granola bar",471,10,20,64,5,30,270,[["1 batang","1 bar",40]],"u"],
+["jaj","🍮","Puding susu/cokelat","Milk/chocolate pudding",125,3,3.5,20,0,17,90,[["1 cup","1 cup",100]],"e"],
+
+["kri","🍘","Kerupuk (goreng)","Crackers (kerupuk, fried)",520,4,28,62,1,1,800,[["3 keping","3 pieces",30]]],
+["kri","🥔","Keripik kentang","Potato chips",536,7,34.6,52.9,4.8,0.3,525,[["1 bungkus kecil","1 small bag",30]]],
+["kri","🥔","Keripik singkong (asin)","Cassava chips (salted)",520,1.5,30,62,3,1,600,[["1 bungkus kecil","1 small bag",30]],"e"],
+["kri","🍌","Keripik pisang","Banana chips",519,2.3,33.6,58.4,7.7,35.3,6,[["1 bungkus kecil","1 small bag",30]],"u"],
+["kri","🟫","Keripik tempe","Tempeh chips",500,15,30,42,5,1,500,[["1 bungkus kecil","1 small bag",30]],"e"],
+["kri","🍠","Keripik ubi jalar","Sweet potato chips",510,2,30,58,5,10,400,[["1 bungkus kecil","1 small bag",30]],"e"],
+["kri","🌽","Keripik jagung (tortilla chips)","Corn/tortilla chips",489,7,23,63,5,1,400,[["1 genggam","1 handful",30]],"u"],
+["kri","🧀","Snack jagung puff keju","Cheese puffs",538,6.7,35.7,52,1.5,1,1000,[["1 bungkus kecil","1 small bag",25]],"u"],
+["kri","🍿","Popcorn tawar (tanpa minyak)","Air-popped popcorn",387,12.9,4.5,77.8,14.5,0.9,8,[["1 mangkuk besar","1 large bowl",30]],"u"],
+["kri","🍿","Popcorn asin berminyak","Oil-popped salted popcorn",500,8,30,55,9,0.5,800,[["1 mangkuk","1 bowl",40]],"e"],
+["kri","🥨","Pretzel asin","Salted pretzels",380,10,3,80,3,3,1360,[["1 genggam","1 handful",30]],"u"],
+["kri","🍘","Crackers asin (saltine)","Saltine crackers",421,9.5,10,74,3,1.5,1100,[["5 keping","5 crackers",15]],"u"],
+["gor","🍘","Rempeyek kacang","Rempeyek (peanut crackers)",470,13,29,40,3,1,400,[["1 keping","1 piece",15],["3 keping","3 pieces",45]],"e"],
+["kri","🍘","Rengginang","Rengginang (rice crackers)",430,5,18,62,1,1,500,[["1 keping","1 piece",20]],"e"],
+["kri","🍘","Emping melinjo (goreng)","Emping (fried melinjo crackers)",480,9,24,59,2.5,1,null,[["1 genggam","1 handful",25]],"e"],
+["kri","🥜","Kacang tanah goreng asin","Dry-roasted salted peanuts",587,23.7,49.7,21.5,8,4.8,813,[["1 genggam","1 handful",30]],"u"],
+["kri","🌻","Kuaci sangrai asin","Roasted salted sunflower seeds",582,19.3,49.8,24.1,11.1,2.7,411,[["1 genggam","1 handful",30]],"u"],
+["kri","🍜","Snack mi remes (mi goreng kering)","Crunchy instant noodle snack",480,8,22,62,2,5,1000,[["1 bungkus kecil","1 small pack",20]],"e"],
+
+["min","🥛","Susu sapi (full cream)","Whole milk",61,3.2,3.3,4.8,0,5.1,43,[["1 gelas","1 glass",240]]],
+["min","🥛","Susu skim","Skim milk",34,3.4,0.1,5,0,5,42,[["1 gelas","1 glass",240]]],
+["min","🥛","Yogurt plain","Plain yogurt",61,3.5,3.3,4.7,0,4.7,46,[["1 cup","1 cup",125]]],
+["min","🧀","Keju cheddar","Cheddar cheese",403,25,33,1.3,0,0.5,621,[["1 slice","1 slice",20]]],
+["min","🍵","Teh manis","Sweet tea",25,0,0,6.3,0,6.3,1,[["1 gelas","1 glass",250]]],
+["min","☕","Kopi hitam tanpa gula","Black coffee, no sugar",1,0.1,0,0,0,0,2,[["1 cangkir","1 cup",240]]],
+["min","🧋","Kopi susu gula aren","Palm-sugar milk coffee",62,1.4,1.8,10,0,9.5,25,[["1 gelas (300 ml)","1 cup (300 ml)",300]]],
+["min","🥤","Minuman cola","Cola",42,0,0,10.6,0,10.6,4,[["1 kaleng","1 can",330]]],
+["jus","🧃","Jus jeruk","Orange juice",45,0.7,0.2,10.4,0.2,8.4,1,[["1 gelas","1 glass",250]]],
+["min","🥥","Air kelapa","Coconut water",19,0.7,0.2,3.7,1.1,2.6,105,[["1 gelas","1 glass",250]]],
+["min","💧","Air putih","Water",0,0,0,0,0,0,0,[["1 gelas","1 glass",250]],"u"],
+["min","🍵","Teh tawar","Plain tea (unsweetened)",1,0,0,0.3,0,0,3,[["1 gelas","1 glass",250]],"u"],
+["min","🍵","Teh hijau (tanpa gula)","Green tea (unsweetened)",1,0.2,0,0,0,0,1,[["1 cangkir","1 cup",240]],"u"],
+["min","🥛","Susu kental manis","Sweetened condensed milk",321,7.9,8.7,54.4,0,54.4,127,[["1 sdm","1 tbsp",20]],"u"],
+["min","🥛","Susu bubuk full cream","Whole milk powder",496,26.3,26.7,38.4,0,38.4,371,[["1 sdm","1 tbsp",7],["4 sdm","4 tbsp",28]],"u"],
+["min","🥛","Susu cokelat","Chocolate milk",83,3.2,3.4,10.4,0.8,9.5,60,[["1 kotak","1 carton",200]],"u"],
+["min","🥛","Susu kedelai (tanpa gula)","Soy milk (unsweetened)",33,2.9,1.6,1.7,0.4,0.4,12,[["1 gelas","1 glass",240]],"u"],
+["min","🥛","Susu almond (tanpa gula)","Almond milk (unsweetened)",15,0.6,1.2,0.3,0.2,0,67,[["1 gelas","1 glass",240]],"u"],
+["min","🥛","Susu oat","Oat milk",48,1,1.5,7.5,0.8,3.6,40,[["1 gelas","1 glass",240]],"u"],
+["min","🥣","Yogurt Greek plain","Plain Greek yogurt",97,9,5,4,0,3.6,35,[["1 cup","1 cup",150]],"u"],
+["min","🥤","Yogurt minum (berasa buah)","Drinking yogurt (fruit)",70,2.5,1.5,12,0,11,50,[["1 botol","1 bottle",200]],"e"],
+["min","🥛","Kefir","Kefir",41,3.8,1,4.5,0,4.5,40,[["1 gelas","1 glass",240]],"u"],
+["min","🧀","Keju mozzarella","Mozzarella cheese",254,24.3,15.9,2.8,0,1.1,619,[["1 slice","1 slice",28]],"u"],
+["min","🧀","Keju parmesan","Parmesan cheese",431,38,28.6,4.1,0,0.9,1529,[["1 sdm parut","1 tbsp grated",5]],"u"],
+["min","🧀","Keju slice (olahan)","Processed cheese slice",330,19,25,4.5,0,3.5,1200,[["1 lembar","1 slice",20]],"e"],
+["min","🧀","Keju cottage","Cottage cheese",98,11.1,4.3,3.4,0,2.7,364,[["1/2 cup","1/2 cup",110]],"u"],
+["min","🧀","Cream cheese","Cream cheese",342,5.9,34.4,4.1,0,3.2,321,[["1 sdm","1 tbsp",15]],"u"],
+["min","🥛","Krim kental (whipping cream)","Whipping cream",340,2.1,36,2.8,0,2.9,38,[["1 sdm","1 tbsp",15]],"u"],
+["min","🧋","Teh susu boba","Boba milk tea",80,0.8,1.5,16,0,12,30,[["1 gelas (500 ml)","1 cup (500 ml)",500]],"e"],
+["min","☕","Kopi susu (latte)","Latte",50,3,2,5,0,4.5,40,[["1 gelas","1 cup",240]],"e"],
+["min","☕","Kopi 3-in-1 (diseduh)","3-in-1 instant coffee (prepared)",45,0.4,1,8.5,0,6,15,[["1 gelas","1 cup",150]],"e"],
+["jus","🥑","Jus alpukat (susu & gula)","Avocado juice (milk & sugar)",120,1.5,6,16,2,13,20,[["1 gelas","1 glass",250]],"e"],
+["jus","🧃","Jus apel","Apple juice",46,0.1,0.1,11.4,0.2,9.6,4,[["1 gelas","1 glass",250]],"u"],
+["jus","🧃","Jus anggur","Grape juice",60,0.4,0.1,14.8,0.2,14.2,5,[["1 gelas","1 glass",250]],"u"],
+["jus","🧃","Jus nanas","Pineapple juice",53,0.4,0.1,12.9,0.2,10,2,[["1 gelas","1 glass",250]],"u"],
+["min","🥤","Minuman isotonik","Sports drink",26,0,0,6.4,0,5.7,41,[["1 botol","1 bottle",500]],"u"],
+["min","⚡","Minuman energi","Energy drink",45,0,0,11,0,11,38,[["1 kaleng","1 can",250]],"u"],
+["min","🥤","Soda lemon-lime","Lemon-lime soda",40,0,0,10,0,9.6,11,[["1 kaleng","1 can",330]],"u"],
+["min","🧋","Teh kemasan manis","Bottled sweet tea",35,0,0,8.7,0,8.5,10,[["1 botol","1 bottle",350]],"e"],
+["min","🧃","Sirup (pekat)","Syrup (concentrate)",280,0,0,70,0,70,5,[["1 sdm","1 tbsp",15]],"e"],
+
+["bum","🍶","Kecap manis","Sweet soy sauce (kecap manis)",190,2,0.1,44,0,36,2500,[["1 sdm","1 tbsp",15]],"e"],
+["bum","🍶","Kecap asin","Soy sauce",53,8.1,0.6,4.9,0.8,0.4,5493,[["1 sdm","1 tbsp",16]],"u"],
+["bum","🍅","Saus tomat","Ketchup",101,1,0.1,25.8,0.4,21.3,907,[["1 sdm","1 tbsp",17]],"u"],
+["bum","🌶️","Saus sambal botolan","Bottled chili sauce",80,1.5,0.5,18,1.5,12,1500,[["1 sdm","1 tbsp",15]],"e"],
+["bum","🥚","Mayones","Mayonnaise",680,1,75,0.6,0,0.6,635,[["1 sdm","1 tbsp",14]],"u"],
+["bum","🌶️","Sambal terasi","Sambal terasi (shrimp paste chili)",55,2,2,8,3,4,1000,[["1 sdm","1 tbsp",15]],"e"],
+["bum","🥜","Bumbu kacang (pecel/sate)","Peanut sauce (pecel/satay)",250,10,17,15,3,5,500,[["2 sdm","2 tbsp",30]],"e"],
+["bum","🦪","Saus tiram","Oyster sauce",51,1.4,0.3,11,0.2,6,2733,[["1 sdm","1 tbsp",16]],"u"],
+["bum","🍓","Selai buah","Fruit jam",278,0.4,0.1,68.9,1.1,48.5,32,[["1 sdm","1 tbsp",20]],"u"],
+["bum","🍫","Selai cokelat hazelnut","Chocolate hazelnut spread",539,6.3,30.9,57.5,3.4,56.3,42,[["1 sdm","1 tbsp",20]],"u"],
+["bum","🥜","Selai kacang","Peanut butter",588,25.1,50.4,20,6,9.2,426,[["1 sdm","1 tbsp",16],["2 sdm","2 tbsp",32]],"u"],
+["bum","🫚","Jahe segar","Fresh ginger",80,1.8,0.8,17.8,2,1.7,13,[["1 ruas","1 thumb",10]],"u"],
+["bum","🌭","Mustard","Mustard",66,4,4,5.8,4,0.9,1135,[["1 sdm","1 tbsp",15]],"u"],
+["bum","🍲","Miso","Miso",199,11.7,6,26,5.4,6.2,3728,[["1 sdm","1 tbsp",17]],"u"],
+
+["lain","🛢️","Minyak goreng","Cooking oil",884,0,100,0,0,0,0,[["1 sendok makan","1 tbsp",14]]],
+["lain","🧈","Mentega","Butter",717,0.9,81,0.1,0,0.1,643,[["1 sendok makan","1 tbsp",14]]],
+["lain","🍬","Gula pasir","Sugar",387,0,0,100,0,100,1,[["1 sendok teh","1 tsp",4],["1 sendok makan","1 tbsp",12]]],
+["lain","🍯","Madu","Honey",304,0.3,0,82,0.2,82,4,[["1 sendok makan","1 tbsp",21]]],
+["lain","🥥","Santan kental","Coconut milk",197,2,21,2.8,0,2,13,[["100 ml","100 ml",100]]],
+["lain","🧈","Margarin","Margarine",717,0.2,80.5,0.9,0,0,751,[["1 sdm","1 tbsp",14]],"u"],
+["lain","🫒","Minyak zaitun","Olive oil",884,0,100,0,0,0,2,[["1 sdm","1 tbsp",14]],"u"],
+["lain","🥥","Minyak kelapa","Coconut oil",862,0,100,0,0,0,0,[["1 sdm","1 tbsp",14]],"u"],
+["lain","🧂","Garam dapur","Table salt",0,0,0,0,0,0,38758,[["1 sdt","1 tsp",6]],"u"],
+["lain","🍶","Cuka","Vinegar",18,0,0,0,0,0,2,[["1 sdm","1 tbsp",15]],"u"],
+["lain","🍯","Gula merah/gula aren","Palm/jaggery sugar",380,1,0.1,95,0,88,30,[["1 sdm","1 tbsp",12]],"e"],
+["lain","🌾","Tepung terigu","Wheat flour",364,10.3,1,76.3,2.7,0.3,2,[["1 sdm","1 tbsp",8],["1 cup","1 cup",125]],"u"],
+["lain","🌾","Tepung beras","Rice flour",366,6,1.4,80,2.4,0.1,0,[["1 sdm","1 tbsp",9]],"u"],
+["lain","🌽","Tepung maizena","Cornstarch",381,0.3,0.1,91.3,0.9,0,9,[["1 sdm","1 tbsp",8]],"u"],
+["lain","🌾","Tepung tapioka","Tapioca starch",358,0.2,0,88.7,0.9,3.4,1,[["1 sdm","1 tbsp",9]],"u"],
+["lain","💪","Whey protein (bubuk)","Whey protein powder",400,80,6,7,0,4,300,[["1 scoop","1 scoop",30]],"e"],
+/* ===== tambahan: jus murni (tanpa gula, tanpa susu, per 100 g/ml; porsi 1 gelas 250 ml) dan gorengan (estimasi resep umum, porsi per buah) ===== */
+["jus","🥭","Jus mangga murni","Pure mango juice",58,0.6,0.3,14,1.0,12.5,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍈","Jus jambu biji murni","Pure guava juice",50,0.4,0.1,12.5,1.0,9.5,4,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍉","Jus semangka murni","Pure watermelon juice",30,0.6,0.2,7.6,0.4,6.2,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🍈","Jus melon murni","Pure melon juice",32,0.7,0.2,7.8,0.4,7.4,12,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍅","Jus tomat murni","Pure tomato juice",17,0.9,0.3,3.5,0.4,2.6,10,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🥕","Jus wortel murni","Pure carrot juice",40,0.9,0.2,9.3,0.8,3.9,66,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🍊","Jus jeruk bali murni","Pure grapefruit juice",39,0.5,0.1,9.2,0.1,8,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍊","Jus jeruk keprok murni","Pure mandarin juice",43,0.5,0.2,10.1,0.2,8,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍋","Jus lemon murni","Pure lemon juice",22,0.4,0.2,6.9,0.3,2.5,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🍋","Jus jeruk nipis murni","Pure lime juice",25,0.4,0.1,8.4,0.4,1.7,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🧃","Jus belimbing murni","Pure starfruit juice",28,0.6,0.2,6.5,0.8,4.5,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus sirsak murni","Pure soursop juice",55,0.8,0.2,13.5,1,11,10,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus markisa murni","Pure passion fruit juice",51,0.4,0.1,13.6,0.2,11.2,13,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus pepaya murni","Pure papaya juice",40,0.4,0.2,10,0.9,7.2,8,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍌","Jus pisang murni","Pure banana juice",60,0.7,0.2,15,1.2,8.5,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🍓","Jus stroberi murni","Pure strawberry juice",30,0.5,0.2,7.2,0.8,5,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus buah naga murni","Pure dragon fruit juice",45,0.8,0.3,10.5,1,8,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus bit murni","Pure beetroot juice",40,1,0.1,9,0.3,7.5,75,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🥒","Jus timun murni","Pure cucumber juice",14,0.5,0.1,3.2,0.2,1.7,3,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🥬","Jus sayur hijau murni (bayam, selada, timun)","Pure green vegetable juice (spinach, lettuce, cucumber)",20,1.2,0.2,3.8,0.8,1.8,40,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus delima murni","Pure pomegranate juice",54,0.2,0.3,13.1,0.1,12.7,9,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🫐","Jus cranberry murni (tanpa gula)","Pure cranberry juice (unsweetened)",46,0.4,0.1,12.2,0.1,12.1,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🫐","Jus blueberry murni","Pure blueberry juice",45,0.5,0.2,11,0.6,9,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus prune murni","Pure prune juice",71,0.6,0,17.5,1.2,16.4,4,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"u"],
+["jus","🍐","Jus pir murni","Pure pear juice",46,0.1,0.1,11.2,0.2,9.7,2,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus leci murni","Pure lychee juice",55,0.4,0.1,13.8,0.2,12.5,1,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🥝","Jus kiwi murni","Pure kiwi juice",52,0.8,0.4,12,1.5,9,3,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🥑","Jus alpukat murni (tanpa susu & gula)","Pure avocado juice (no milk or sugar)",85,1,7.5,4.5,3,0.3,4,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🧃","Jus buah campur murni","Pure mixed fruit juice",50,0.6,0.2,12,0.7,9.5,3,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["jus","🎋","Sari tebu murni","Pure sugarcane juice",70,0.2,0.4,17,0,16.5,15,[["1 gelas (250 ml)","1 glass (250 ml)",250]],"e"],
+["gor","🟨","Tahu crispy (tahu goreng tepung)","Crispy fried tofu (battered)",250,10,16,15,1,0.5,300,[["1 buah","1 piece",30],["5 buah","5 pieces",150]],"e"],
+["gor","🟨","Tahu Sumedang goreng","Fried Sumedang tofu",260,12,19,10,1.5,0.5,150,[["1 buah","1 piece",30],["3 buah","3 pieces",90]],"e"],
+["gor","🟫","Tempe mendoan","Tempe mendoan (battered, half-fried)",230,10,14,16,3,0.5,350,[["1 buah","1 piece",40],["3 buah","3 pieces",120]],"e"],
+["gor","🟫","Tempe goreng tepung","Battered fried tempeh",280,11,18,19,3,0.5,350,[["1 buah","1 piece",35]],"e"],
+["gor","🟫","Oncom goreng","Fried oncom",280,14,18,17,5,0.5,15,[["1 potong","1 piece",30]],"e"],
+["gor","🍘","Combro","Combro (fried cassava with oncom)",235,3,11,31,2,1,300,[["1 buah","1 piece",50]],"e"],
+["gor","🍘","Misro","Misro (fried cassava with palm sugar)",225,1.5,7,39,2,12,100,[["1 buah","1 piece",50]],"e"],
+["gor","🍠","Ubi goreng","Fried sweet potato",210,1.5,9,32,2.5,8,60,[["1 potong","1 piece",50]],"e"],
+["gor","🥔","Talas goreng","Fried taro",230,1,11,32,3,0.5,60,[["1 potong","1 piece",50]],"e"],
+["gor","🌳","Sukun goreng","Fried breadfruit",190,1.5,8,30,3,6,50,[["1 potong","1 piece",50]],"e"],
+["gor","🍌","Pisang molen","Banana molen (fried pastry)",270,3,12,38,1.5,14,120,[["1 buah","1 piece",60]],"e"],
+["gor","🍌","Pisang aroma (lumpia pisang)","Fried banana spring roll",290,3,14,38,1.5,14,120,[["1 buah","1 piece",50]],"e"],
+["gor","🥟","Kroket","Croquette",230,6,13,23,1.5,1,380,[["1 buah","1 piece",60]],"e"],
+["gor","🌽","Perkedel jagung (bakwan jagung)","Corn fritter",230,5,13,24,2,3,380,[["1 buah","1 piece",35]],"e"],
+["gor","🍤","Bakwan udang","Shrimp fritter",260,8,15,24,1.5,1,450,[["1 buah","1 piece",40]],"e"],
+["gor","🍤","Tempura udang","Shrimp tempura",250,10,13,24,0.5,1,450,[["1 ekor","1 piece",40],["3 ekor","3 pieces",120]],"e"],
+["gor","🌭","Sosis goreng","Fried sausage",300,10,25,8,0.3,1,800,[["1 buah","1 piece",30]],"e"],
+["gor","🍡","Bakso goreng","Fried meatball",260,10,17,16,0.5,1,500,[["1 buah","1 piece",20],["5 buah","5 pieces",100]],"e"],
+["gor","🥟","Pangsit goreng","Fried wonton",330,7,20,30,1,1,400,[["1 buah","1 piece",15],["5 buah","5 pieces",75]],"e"],
+["gor","🥖","Cakwe","Cakwe (fried dough stick)",380,8,18,47,1.5,2,350,[["1 buah","1 piece",40]],"e"],
+["gor","🍄","Jamur crispy","Crispy fried mushrooms",290,5,18,28,2,1,400,[["1 porsi","1 serving",80]],"e"],
+["gor","🥞","Kue cucur","Kue cucur (fried palm sugar cake)",300,3,12,45,1,22,60,[["1 buah","1 piece",40]],"e"],
+["gor","🍞","Roti goreng","Fried bread",300,6,13,40,1.5,6,300,[["1 buah","1 piece",60]],"e"],
+["gor","🍥","Getuk goreng","Fried getuk (cassava cake)",230,1,8,38,1.5,12,40,[["1 potong","1 piece",60]],"e"],
+["gor","🍥","Pempek kapal selam goreng","Fried pempek kapal selam",210,9,8,26,0.5,1,600,[["1 buah","1 piece",100]],"e"],
+["gor","🍗","Ayam goreng kremes","Fried chicken with crispy flakes (kremes)",300,22,20,8,0.3,0.5,450,[["1 potong","1 piece",100]],"e"],
+];
+const FOODS = RAW.map(r => ({key:r[2], cat:r[0], em:r[1], n:[r[2], r[3]], kcal:r[4], p:r[5], f:r[6], c:r[7], fi:r[8], su:r[9], na:r[10], por:r[11].map(x => ({n:[x[0], x[1]], g:x[2]})), src:r[12] || ""}));
+const byKey = {}; FOODS.forEach(f => { byKey[f.key] = f; });
+const CATS = [["all","Semua","All"],["kar","Karbohidrat","Carbs"],["hew","Daging & unggas","Meat & poultry"],["ikn","Ikan & seafood","Fish & seafood"],["tel","Telur","Eggs"],["nab","Tahu, tempe & kacang","Tofu, tempeh & legumes"],["kac","Kacang & biji","Nuts & seeds"],["say","Sayur","Vegetables"],["bua","Buah","Fruit"],["jus","Jus (buah & sayur)","Juices"],["gor","Gorengan","Fried snacks"],["jadi","Makanan jadi","Dishes"],["jaj","Jajanan & kue","Snacks & sweets"],["kri","Keripik & cemilan asin","Chips & salty snacks"],["min","Susu, keju & minuman","Dairy & drinks"],["bum","Bumbu & saus","Sauces & spreads"],["lain","Lainnya","Other"]];
+/* acuan harian: Acuan Label Gizi (ALG) 2150 kkal; gula mengikuti batas anjuran 50 g */
+const REF = {kcal:2150, p:60, f:67, c:325, fi:30, su:50, na:2000};
+const NUT = [["p","Protein","Protein","g",1,false],["f","Lemak","Fat","g",1,true],["c","Karbohidrat","Carbohydrate","g",1,false],["fi","Serat","Fiber","g",1,false],["su","Gula","Sugar","g",1,true],["na","Natrium","Sodium","mg",0,true]];
+
+/* ===== Kalkulator AKG =====
+   Sumber: Peraturan Menteri Kesehatan RI Nomor 28 Tahun 2019 tentang Angka Kecukupan Gizi yang Dianjurkan untuk Masyarakat Indonesia, Lampiran I (Tabel 1 energi, protein, lemak, karbohidrat, serat, air; Tabel 2 vitamin; Tabel 3 mineral), per orang per hari.
+   g = kelompok umur (s: "" bayi/anak, "m" laki-laki, "f" perempuan); a = tambahan hamil (h1-h3) dan menyusui (s1-s2), dijumlahkan dengan kelompok perempuan.
+   t = [energi kkal, protein g, lemak g, omega-3 g, omega-6 g, karbohidrat g, serat g, air ml]
+   v = [vit A (mcg RE), D, E, K, B1, B2, B3, B5, B6, folat, B12, biotin, kolin, C]
+   m = [kalsium, fosfor, magnesium, besi, iodium, seng, selenium, mangan, fluor, kromium, kalium, natrium, klor, tembaga] */
+const AKG = {"g":[{"k":"0-5b","s":"","a":"0–5 bulan","e":"0–5 months","bb":6,"tb":60,"t":[550,9,31,0.5,4.4,59,0,700],"v":[375,10,4,5,0.2,0.3,2,1.7,0.1,80,0.4,5,125,40],"m":[200,100,30,0.3,90,1.1,7,0.003,0.01,0.2,400,120,180,200]},{"k":"6-11b","s":"","a":"6–11 bulan","e":"6–11 months","bb":9,"tb":72,"t":[800,15,35,0.5,4.4,105,11,900],"v":[400,10,5,10,0.3,0.4,4,1.8,0.3,80,1.5,6,150,50],"m":[270,275,55,11,120,3,10,0.7,0.5,6,700,370,570,220]},{"k":"1-3","s":"","a":"1–3 tahun","e":"1–3 years","bb":13,"tb":92,"t":[1350,20,45,0.7,7,215,19,1150],"v":[400,15,6,15,0.5,0.5,6,2,0.5,160,1.5,8,200,40],"m":[650,460,65,7,90,3,18,1.2,0.7,14,2600,800,1200,340]},{"k":"4-6","s":"","a":"4–6 tahun","e":"4–6 years","bb":19,"tb":113,"t":[1400,25,50,0.9,10,220,20,1450],"v":[450,15,7,20,0.6,0.6,8,3,0.6,200,1.5,12,250,45],"m":[1000,500,95,10,120,5,21,1.5,1,16,2700,900,1300,440]},{"k":"7-9","s":"","a":"7–9 tahun","e":"7–9 years","bb":27,"tb":130,"t":[1650,40,55,0.9,10,250,23,1650],"v":[500,15,8,25,0.9,0.9,10,4,1,300,2,12,375,45],"m":[1000,500,135,10,120,5,22,1.7,1.4,21,3200,1000,1500,570]},{"k":"10-12","s":"m","a":"10–12 tahun","e":"10–12 years","bb":36,"tb":145,"t":[2000,50,65,1.2,12,300,28,1850],"v":[600,15,11,35,1.1,1.3,12,5,1.3,400,3.5,20,375,50],"m":[1200,1250,160,8,120,8,22,1.9,1.8,28,3900,1300,1900,700]},{"k":"13-15","s":"m","a":"13–15 tahun","e":"13–15 years","bb":50,"tb":163,"t":[2400,70,80,1.6,16,350,34,2100],"v":[600,15,15,55,1.2,1.3,16,5,1.3,400,4,25,550,75],"m":[1200,1250,225,11,150,11,30,2.2,2.5,36,4800,1500,2300,795]},{"k":"16-18","s":"m","a":"16–18 tahun","e":"16–18 years","bb":60,"tb":168,"t":[2650,75,85,1.6,16,400,37,2300],"v":[700,15,15,55,1.2,1.3,16,5,1.3,400,4,30,550,90],"m":[1200,1250,270,11,150,11,36,2.3,4,41,5300,1700,2500,890]},{"k":"19-29","s":"m","a":"19–29 tahun","e":"19–29 years","bb":60,"tb":168,"t":[2650,65,75,1.6,17,430,37,2500],"v":[650,15,15,65,1.2,1.3,16,5,1.3,400,4,30,550,90],"m":[1000,700,360,9,150,11,30,2.3,4,36,4700,1500,2250,900]},{"k":"30-49","s":"m","a":"30–49 tahun","e":"30–49 years","bb":60,"tb":166,"t":[2550,65,70,1.6,17,415,36,2500],"v":[650,15,15,65,1.2,1.3,16,5,1.3,400,4,30,550,90],"m":[1000,700,360,9,150,11,30,2.3,4,34,4700,1500,2250,900]},{"k":"50-64","s":"m","a":"50–64 tahun","e":"50–64 years","bb":60,"tb":166,"t":[2150,65,60,1.6,14,340,30,2500],"v":[650,15,15,65,1.2,1.3,16,5,1.7,400,4,30,550,90],"m":[1200,700,360,9,150,11,30,2.3,4,29,4700,1300,2100,900]},{"k":"65-80","s":"m","a":"65–80 tahun","e":"65–80 years","bb":58,"tb":164,"t":[1800,64,50,1.6,14,275,25,1800],"v":[650,20,15,65,1.2,1.3,16,5,1.7,400,4,30,550,90],"m":[1200,700,350,9,150,11,29,2.3,4,24,4700,1100,1900,900]},{"k":"80+","s":"m","a":"80+ tahun","e":"80+ years","bb":58,"tb":164,"t":[1600,64,45,1.6,14,235,22,1600],"v":[650,20,15,65,1.2,1.3,16,5,1.7,400,4,30,550,90],"m":[1200,700,350,9,150,11,29,2.3,4,21,4700,1000,1600,900]},{"k":"10-12","s":"f","a":"10–12 tahun","e":"10–12 years","bb":38,"tb":147,"t":[1900,55,65,1.0,10,280,27,1850],"v":[600,15,15,35,1,1,12,5,1.2,400,3.5,20,375,50],"m":[1200,1250,170,8,120,8,19,1.6,1.9,26,4400,1400,2100,700]},{"k":"13-15","s":"f","a":"13–15 tahun","e":"13–15 years","bb":48,"tb":156,"t":[2050,65,70,1.1,11,300,29,2100],"v":[600,15,15,55,1.1,1,14,5,1.2,400,4,25,400,65],"m":[1200,1250,220,15,150,9,24,1.6,2.4,27,4800,1500,2300,795]},{"k":"16-18","s":"f","a":"16–18 tahun","e":"16–18 years","bb":52,"tb":159,"t":[2100,65,70,1.1,11,300,29,2150],"v":[600,15,15,55,1.1,1,14,5,1.2,400,4,30,425,75],"m":[1200,1250,230,15,150,9,26,1.8,3,29,5000,1600,2400,890]},{"k":"19-29","s":"f","a":"19–29 tahun","e":"19–29 years","bb":55,"tb":159,"t":[2250,60,65,1.1,12,360,32,2350],"v":[600,15,15,55,1.1,1.1,14,5,1.3,400,4,30,425,75],"m":[1000,700,330,18,150,8,24,1.8,3,30,4700,1500,2250,900]},{"k":"30-49","s":"f","a":"30–49 tahun","e":"30–49 years","bb":56,"tb":158,"t":[2150,60,60,1.1,12,340,30,2350],"v":[600,15,15,55,1.1,1.1,14,5,1.3,400,4,30,425,75],"m":[1000,700,340,18,150,8,25,1.8,3,29,4700,1500,2250,900]},{"k":"50-64","s":"f","a":"50–64 tahun","e":"50–64 years","bb":56,"tb":158,"t":[1800,60,50,1.1,11,280,25,2350],"v":[600,15,15,55,1.1,1.1,14,5,1.5,400,4,30,425,75],"m":[1200,700,340,8,150,8,25,1.8,3,24,4700,1400,2100,900]},{"k":"65-80","s":"f","a":"65–80 tahun","e":"65–80 years","bb":53,"tb":157,"t":[1550,58,45,1.1,11,230,22,1550],"v":[600,20,20,55,1.1,1.1,14,5,1.5,400,4,30,425,75],"m":[1200,700,320,8,150,8,24,1.8,3,21,4700,1200,1900,900]},{"k":"80+","s":"f","a":"80+ tahun","e":"80+ years","bb":53,"tb":157,"t":[1400,58,40,1.1,11,200,20,1400],"v":[600,20,20,55,1.1,1.1,14,5,1.5,400,4,30,425,75],"m":[1200,700,320,8,150,8,24,1.8,3,19,4700,1000,1600,900]}],"a":[{"k":"h1","a":"Hamil trimester 1","e":"Pregnant, trimester 1","t":[180,1,2.3,0.3,2,25,3,300],"v":[300,0,0,0,0.3,0.3,4,1,0.6,200,0.5,0,25,10],"m":[200,0,0,0,70,2,5,0.2,0,5,0,0,0,100]},{"k":"h2","a":"Hamil trimester 2","e":"Pregnant, trimester 2","t":[300,10,2.3,0.3,2,40,4,300],"v":[300,0,0,0,0.3,0.3,4,1,0.6,200,0.5,0,25,10],"m":[200,0,0,9,70,4,5,0.2,0,5,0,0,0,100]},{"k":"h3","a":"Hamil trimester 3","e":"Pregnant, trimester 3","t":[300,30,2.3,0.3,2,40,4,300],"v":[300,0,0,0,0.3,0.3,4,1,0.6,200,0.5,0,25,10],"m":[200,0,0,9,70,4,5,0.2,0,5,0,0,0,100]},{"k":"s1","a":"Menyusui 6 bulan pertama","e":"Breastfeeding, first 6 months","t":[330,20,2.2,0.2,2,45,5,800],"v":[350,0,4,0,0.4,0.5,3,2,0.6,100,1,5,125,45],"m":[200,0,0,0,140,5,10,0.8,0,20,400,0,0,400]},{"k":"s2","a":"Menyusui 6 bulan kedua","e":"Breastfeeding, second 6 months","t":[400,15,2.2,0.2,2,55,6,650],"v":[350,0,4,0,0.4,0.5,3,2,0.6,100,1,5,125,45],"m":[200,0,0,0,140,5,10,0.8,0,20,400,0,0,400]}]};
+const AKG_V = [["Vitamin A","Vitamin A","mcg RE"],["Vitamin D","Vitamin D","mcg"],["Vitamin E","Vitamin E","mg"],["Vitamin K","Vitamin K","mcg"],["Vitamin B1 (tiamin)","Vitamin B1 (thiamin)","mg"],["Vitamin B2 (riboflavin)","Vitamin B2 (riboflavin)","mg"],["Vitamin B3 (niasin)","Vitamin B3 (niacin)","mg"],["Vitamin B5 (pantotenat)","Vitamin B5 (pantothenic acid)","mg"],["Vitamin B6","Vitamin B6","mg"],["Folat","Folate","mcg"],["Vitamin B12","Vitamin B12","mcg"],["Biotin","Biotin","mcg"],["Kolin","Choline","mg"],["Vitamin C","Vitamin C","mg"]];
+const AKG_M = [["Kalsium","Calcium","mg"],["Fosfor","Phosphorus","mg"],["Magnesium","Magnesium","mg"],["Besi","Iron","mg"],["Iodium","Iodine","mcg"],["Seng","Zinc","mg"],["Selenium","Selenium","mcg"],["Mangan","Manganese","mg"],["Fluor","Fluoride","mg"],["Kromium","Chromium","mcg"],["Kalium","Potassium","mg"],["Natrium","Sodium","mg"],["Klorida","Chloride","mg"],["Tembaga","Copper","mcg"]];
+const AKG_PREG_OK = ["13-15","16-18","19-29","30-49"];
+let akgSt = (() => { const a = load("akg", null) || {}; return {k:AKG.g.some(x => x.k === a.k) ? a.k : "19-29", s:a.s === "f" ? "f" : "m", st:["n","h1","h2","h3","s1","s2"].indexOf(a.st) >= 0 ? a.st : "n", use:a.use === true}; })();
+const saveAkg = () => { if(!save("akg", akgSt)) toast(L("Penyimpanan penuh, pilihan tidak tersimpan.", "Storage is full, your choice was not saved.")); };
+const akgKid = k => AKG.g.some(x => x.k === k && x.s === "");
+function akgNow(){
+  const kid = akgKid(akgSt.k), s = kid ? "" : akgSt.s;
+  const g = AKG.g.find(x => x.k === akgSt.k && x.s === s) || AKG.g[0];
+  const ad = (!kid && s === "f" && AKG_PREG_OK.indexOf(akgSt.k) >= 0 && akgSt.st !== "n") ? AKG.a.find(x => x.k === akgSt.st) : null;
+  const sum = (a, b) => a.map((v, i) => Math.round((v + (b ? b[i] : 0)) * 1000) / 1000);
+  return {g:g, ad:ad, t:sum(g.t, ad && ad.t), v:sum(g.v, ad && ad.v), m:sum(g.m, ad && ad.m)};
+}
+function akgLabel(r){
+  const sx = r.g.s === "" ? "" : r.g.s === "m" ? L("Laki-laki ", "Male ") : L("Perempuan ", "Female ");
+  return sx + (lang === "en" ? r.g.e : r.g.a) + (r.ad ? " + " + (lang === "en" ? r.ad.e : r.ad.a).toLowerCase() : "");
+}
+/* acuan harian untuk persen di seluruh menu: bawaan (label gizi 2150 kkal) atau AKG pilihan pengguna */
+function applyRef(){
+  REF.kcal = 2150; REF.p = 60; REF.f = 67; REF.c = 325; REF.fi = 30;
+  if(akgSt.use){ const r = akgNow(); REF.kcal = r.t[0] || 2150; REF.p = r.t[1] || 60; REF.f = r.t[2] || 67; REF.c = r.t[5] || 325; REF.fi = r.t[6] || 30; }
+}
+const refTxt = () => akgSt.use ? L("AKG " + akgLabel(akgNow()) + " (" + fx(REF.kcal, 0) + " kkal)", "the RDA for " + akgLabel(akgNow()) + " (" + fx(REF.kcal, 0) + " kcal)") : L("acuan harian label gizi (2150 kkal)", "the daily label reference (2,150 kcal)");
+const enNote = t => { const pc = Math.round(t.kcal / REF.kcal * 100); return akgSt.use ? L("= " + pc + "% dari kebutuhan energi AKG (" + fx(REF.kcal, 0) + " kkal).", "= " + pc + "% of the RDA energy (" + fx(REF.kcal, 0) + " kcal).") : L("= " + pc + "% dari acuan energi harian (2150 kkal).", "= " + pc + "% of the daily energy reference (2,150 kcal)."); };
+const nm = f => f.n[lang === "en" ? 1 : 0];
+const catName = k => { const c = CATS.find(x => x[0] === k); return c ? c[lang === "en" ? 2 : 1] : ""; };
+const num = (v, d) => v === null || v === undefined ? "–" : fx(v, d);
+
+/* ===== keadaan ===== */
+let view = "list", q = "", cat = "all", sel = null, grams = 100;
+let plate = (() => { const a = load("plate", []); return Array.isArray(a) ? a.filter(x => x && byKey[x.k] && +x.g > 0).slice(0, 40).map(x => ({k:x.k, g:Math.min(5000, +x.g)})) : []; })();
+const savePlate = () => { if(!save("plate", plate)) toast(L("Penyimpanan penuh, perubahan tidak tersimpan.", "Storage is full, the change was not saved.")); };
+
+/* hitung total: items = [{f, g}]; nilai tidak diketahui tidak dihitung dan ditandai di unk */
+function calc(items){
+  const t = {kcal:0, p:0, f:0, c:0, fi:0, su:0, na:0, unk:{su:false, na:false}};
+  items.forEach(it => { const k = it.g / 100; t.kcal += it.f.kcal * k; t.p += it.f.p * k; t.f += it.f.f * k; t.c += it.f.c * k; t.fi += it.f.fi * k;
+    ["su", "na"].forEach(x => { if(it.f[x] === null) t.unk[x] = true; else t[x] += it.f[x] * k; }); });
+  return t;
+}
+function nutRows(t){
+  const w = el("div");
+  NUT.forEach(n => {
+    const v = t[n[0]], unk = t.unk && t.unk[n[0]], pct = REF[n[0]] ? v / REF[n[0]] * 100 : 0;
+    const r = el("div", "nr"), h = el("div", "h"), a = el("span", "", L(n[1], n[2])), b = el("b", "", (unk && !v ? "–" : fx(v, n[4]) + (unk ? "+" : "")) + " " + n[3]);
+    b.append(el("em", "", unk && !v ? "" : Math.round(pct) + "%"));
+    h.append(a, b); const bar = el("div", "bar"), i = el("i"); i.style.width = Math.min(100, pct) + "%";
+    if(n[5]) i.className = pct >= 60 ? "hi" : pct >= 30 ? "lim" : ""; bar.append(i); r.append(h, bar); w.append(r);
+  });
+  w.append(el("p", "hint", L("Persen terhadap " + refTxt() + ". Tanda + berarti ada bahan yang nilainya belum diketahui.", "Percent of " + refTxt() + ". A + means some items have unknown values.")));
+  return w;
+}
+function energySplit(t){
+  const pk = t.p * 4, fk = t.f * 9, ck = t.c * 4, s = pk + fk + ck; if(s <= 0) return null;
+  const w = el("div"), bar = el("div", "split");
+  [[pk, "var(--ok)"], [fk, "var(--gold)"], [ck, "var(--blue)"]].forEach(x => { const i = el("i"); i.style.width = (x[0] / s * 100) + "%"; i.style.background = x[1]; bar.append(i); });
+  const lg = el("div", "leg"), pc = v => Math.round(v / s * 100) + "%";
+  lg.append(el("span", "p", L("Protein ", "Protein ") + pc(pk)), el("span", "f", L("Lemak ", "Fat ") + pc(fk)), el("span", "c", L("Karbo ", "Carbs ") + pc(ck)));
+  w.append(bar, lg); return w;
+}
+function flagsFor(t){
+  const w = el("div", "flags"), add = (txt, c) => w.append(el("span", "flag " + c, txt));
+  if(t.na / REF.na >= .3) add(L("Tinggi natrium", "High sodium"), "bad");
+  if(t.su / REF.su >= .3) add(L("Tinggi gula", "High sugar"), "bad");
+  if(t.f / REF.f >= .3) add(L("Tinggi lemak", "High fat"), "bad");
+  if(t.p / REF.p >= .3) add(L("Tinggi protein", "High protein"), "good");
+  if(t.fi / REF.fi >= .2) add(L("Tinggi serat", "High fiber"), "good");
+  return w.children.length ? w : null;
+}
+
+/* ===== tampilan ===== */
+function go(v){ view = v; $("vList").hidden = v !== "list"; $("vDet").hidden = v !== "det"; $("vPlate").hidden = v !== "plate"; $("vAkg").hidden = v !== "akg"; paintTabs(); if(v === "det") paintDetail(); if(v === "plate") paintPlate(); if(v === "akg") paintAkg(); try{ window.scrollTo(0, 0); }catch(e){} }
+function paintTabs(){
+  const n = $("tabs"); n.textContent = "";
+  [["list", L("Cari makanan", "Find food")], ["plate", L("Piringku", "My plate") + (plate.length ? " (" + plate.length + ")" : "")], ["akg", L("Kalkulator AKG", "RDA calculator")]].forEach(t => {
+    const on = view === t[0] || (t[0] === "list" && view === "det");
+    n.append(btn(t[1], "tab" + (on ? " on" : ""), () => go(t[0])));
+  });
+}
+function paintCats(){
+  const n = $("cats"); n.textContent = "";
+  CATS.forEach(c => n.append(btn(c[lang === "en" ? 2 : 1], "chip" + (cat === c[0] ? " on" : ""), () => { cat = c[0]; paintCats(); paintList(); })));
+}
+function paintList(){
+  const box = $("list"); box.textContent = "";
+  const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const a = FOODS.filter(f => (cat === "all" || f.cat === cat) && toks.every(t => (f.n[0] + " " + f.n[1]).toLowerCase().includes(t)));
+  a.sort((x, y) => nm(x).localeCompare(nm(y), lang === "en" ? "en" : "id"));
+  if(toks.length) a.sort((x, y) => (nm(y).toLowerCase().startsWith(toks[0]) ? 1 : 0) - (nm(x).toLowerCase().startsWith(toks[0]) ? 1 : 0));
+  a.forEach(f => {
+    const r = el("button", "fi"); r.type = "button";
+    const nb = el("div", "nb"); nb.append(el("b", "", nm(f)), el("small", "", catName(f.cat) + " · P " + num(f.p, 1) + " · " + L("L ", "F ") + num(f.f, 1) + " · K " + num(f.c, 1)));
+    const kc = el("div", "kc", String(Math.round(f.kcal))); kc.append(el("small", "", L("kkal/100 g", "kcal/100 g")));
+    r.append(el("span", "em", f.em), nb, kc); r.onclick = () => openDetail(f); box.append(r);
+  });
+  $("cnt").textContent = a.length ? L(a.length + " makanan · nilai per 100 g", a.length + " foods · values per 100 g") : L("Tidak ditemukan. Coba kata lain atau kategori Semua.", "Nothing found. Try another word or the All category.");
+}
+function openDetail(f){ sel = f; grams = f.por[0].g; go("det"); }
+function paintDetail(){
+  const f = sel, d = $("vDet"); d.textContent = ""; if(!f){ go("list"); return; }
+  d.append(btn("← " + L("Kembali", "Back"), "btn ghost sm", () => go("list")));
+  const p1 = el("div", "panel"); p1.style.marginTop = "12px";
+  const dh = el("div", "dh"), tx = el("div"); tx.append(el("h2", "", nm(f)), el("small", "", catName(f.cat) + " · " + L("per 100 g: ", "per 100 g: ") + Math.round(f.kcal) + " " + L("kkal", "kcal")));
+  dh.append(el("span", "em", f.em), tx); p1.append(dh);
+  if(f.src) p1.append(el("p", "hint", f.src === "e" ? L("Dasar nilai: estimasi resep umum; bisa berbeda jauh menurut penjual dan resep.", "Basis: estimate for a typical recipe; can differ a lot by seller and recipe.") : L("Dasar nilai: acuan USDA FoodData Central dan TKPI Kemenkes.", "Basis: USDA FoodData Central and Indonesian TKPI references.")));
+  p1.append(el("span", "label", "")); p1.lastChild.style.marginTop = "14px"; p1.lastChild.textContent = L("Porsi", "Portion");
+  const chips = el("div", "row2"), mkChip = (txt, g) => { const b = btn(txt, "chip" + (grams === g ? " on" : ""), () => { grams = g; $("gIn").value = g; paintChipsOn(); paintRes(); }); b.dataset.g = g; return b; };
+  f.por.forEach(p => chips.append(mkChip(p.n[lang === "en" ? 1 : 0] + " (" + p.g + " g)", p.g)));
+  if(!f.por.some(p => p.g === 100)) chips.append(mkChip("100 g", 100));
+  chips.id = "pChips"; p1.append(chips);
+  const gin = el("div", "gin"), inp = el("input"); inp.id = "gIn"; inp.type = "number"; inp.inputMode = "decimal"; inp.min = "1"; inp.max = "5000"; inp.step = "any"; inp.value = grams; inp.setAttribute("aria-label", L("Jumlah dalam gram", "Amount in grams"));
+  inp.addEventListener("input", () => { const v = parseFloat(String(inp.value).replace(",", ".")); if(isFinite(v) && v > 0 && v <= 5000){ grams = v; paintChipsOn(); paintRes(); } });
+  gin.append(inp, el("span", "", L("gram", "grams"))); p1.append(gin); d.append(p1);
+  const res = el("div", "panel"); res.id = "dRes"; d.append(res);
+  const add = btn("＋ " + L("Tambah ke Piringku", "Add to My plate"), "btn", () => { addPlate(f, grams); });
+  d.append(add);
+  paintRes();
+}
+function paintChipsOn(){ const c = $("pChips"); if(!c) return; [...c.children].forEach(b => b.classList.toggle("on", +b.dataset.g === grams)); }
+function paintRes(){
+  const r = $("dRes"); if(!r || !sel) return; r.textContent = "";
+  const t = calc([{f:sel, g:grams}]);
+  const big = el("div", "big", fx(Math.round(t.kcal), 0)); big.append(el("small", "", L("kkal · ", "kcal · ") + fx(grams, grams % 1 ? 1 : 0) + " g")); r.append(big);
+  r.append(el("p", "hint", enNote(t)));
+  const tl = el("div", "tiles");
+  [[L("PROTEIN", "PROTEIN"), t.p], [L("LEMAK", "FAT"), t.f], [L("KARBO", "CARBS"), t.c]].forEach(x => { const c = el("div", "tile"); c.append(el("small", "", x[0]), el("b", "", fx(x[1], 1)), el("em", "", "g")); tl.append(c); });
+  r.append(tl); const es = energySplit(t); if(es) r.append(es);
+  const fl = flagsFor(t); if(fl) r.append(fl);
+  r.append(nutRows(t));
+}
+function addPlate(f, g){
+  const g2 = Math.round(g * 10) / 10, ex = plate.find(x => x.k === f.key);
+  if(ex) ex.g = Math.min(5000, Math.round((ex.g + g2) * 10) / 10);
+  else if(plate.length >= 40){ toast(L("Piringku penuh (maks. 40 item).", "Plate is full (max 40 items).")); return; }
+  else plate.push({k:f.key, g:g2});
+  savePlate(); paintTabs(); if(DEMO && tu && tu.prac) tu.did = 1; toast(L("Ditambahkan ke Piringku.", "Added to My plate."));
+}
+/* ===== level menu Piringku =====
+   Menilai KESEIMBANGAN gizi (bukan jumlah kalori), sehingga berlaku untuk satu kali makan maupun sehari penuh.
+   Skor 0-100 dari enam kriteria berbobot; level 1-5 dari skor. */
+const LV_COL = ["#e2644f", "#e8904a", "#e6c77a", "#8fd16f", "#4cc38a"];
+function lvInfo(n){
+  return [
+    [L("Perlu diperbaiki", "Needs work"), L("Susunan gizi masih jauh dari seimbang: ada zat yang terlalu banyak atau terlalu sedikit. Ikuti saran di bawah untuk memperbaikinya.", "The nutrient mix is far from balanced: some nutrients are too high or too low. Follow the suggestions below to improve it.")],
+    [L("Cukup", "Fair"), L("Sebagian gizi sudah pas, tetapi masih ada beberapa yang perlu dibenahi agar menu lebih seimbang.", "Some nutrients are on target, but a few still need adjusting for a more balanced menu.")],
+    [L("Baik", "Good"), L("Susunan gizi sudah cukup seimbang. Sedikit penyesuaian akan membuatnya lebih baik lagi.", "The nutrient mix is fairly balanced. A small adjustment would make it even better.")],
+    [L("Sangat baik", "Very good"), L("Hampir seimbang. Hanya satu atau dua zat yang masih bisa diperbaiki.", "Almost balanced. Only one or two nutrients could still be improved.")],
+    [L("Seimbang", "Balanced"), L("Susunan gizi seimbang menurut kriteria di bawah. Pertahankan dan tetap variasikan menu harianmu.", "The nutrient mix is balanced by the criteria below. Keep it up and keep varying your daily menu.")]
+  ][n - 1];
+}
+function plateLevel(t){
+  const em = t.p * 4 + t.f * 9 + t.c * 4;
+  if(!(t.kcal >= 1) || !(em > 0)) return null;
+  const kid = akgSt.use && akgKid(akgSt.k);
+  const band = (v, a, b, ta, tb) => v >= a && v <= b ? 1 : v < a ? Math.max(0, (v - ta) / (a - ta)) : Math.max(0, (tb - v) / (tb - b));
+  const pc = t.p * 4 / em * 100, fc = t.f * 9 / em * 100, cc = t.c * 4 / em * 100;
+  const fiD = t.fi / t.kcal * 1000, naD = t.na / t.kcal * 1000, suS = t.su * 4 / t.kcal * 100;
+  const fLo = kid ? 25 : 20, fHi = kid ? 45 : 35;
+  const C = [
+    {k:"c", w:20, v:cc, s:band(cc, 45, 65, 25, 80), dir:cc < 45 ? -1 : cc > 65 ? 1 : 0, lo:45, hi:65},
+    {k:"p", w:15, v:pc, s:band(pc, 10, 35, 3, 50), dir:pc < 10 ? -1 : pc > 35 ? 1 : 0, lo:10, hi:35},
+    {k:"f", w:20, v:fc, s:band(fc, fLo, fHi, fLo - 10, fHi + 15), dir:fc < fLo ? -1 : fc > fHi ? 1 : 0, lo:fLo, hi:fHi},
+    {k:"fi", w:20, v:fiD, s:Math.min(1, fiD / 14), dir:fiD < 14 ? -1 : 0},
+    {k:"na", w:15, v:naD, s:naD <= 1000 ? 1 : naD >= 2000 ? 0 : (2000 - naD) / 1000, dir:naD > 1000 ? 1 : 0, skip:t.unk.na && !t.na},
+    {k:"su", w:10, v:suS, s:suS <= 10 ? 1 : suS >= 25 ? 0 : (25 - suS) / 15, dir:suS > 10 ? 1 : 0, skip:t.unk.su && !t.su}
+  ].filter(x => !x.skip);
+  const W = C.reduce((a, x) => a + x.w, 0), score = Math.round(C.reduce((a, x) => a + x.w * x.s, 0) / W * 100);
+  return {score:score, n:score >= 90 ? 5 : score >= 75 ? 4 : score >= 60 ? 3 : score >= 40 ? 2 : 1, C:C, kid:kid};
+}
+function lvName(k){ return {c:L("Karbohidrat", "Carbohydrate"), p:L("Protein", "Protein"), f:L("Lemak", "Fat"), fi:L("Serat", "Fiber"), na:L("Natrium", "Sodium"), su:L("Gula", "Sugar")}[k]; }
+function lvVal(x){ return x.k === "fi" ? fx(x.v, 0) + " g/1000 " + L("kkal", "kcal") : x.k === "na" ? fx(x.v, 0) + " mg/1000 " + L("kkal", "kcal") : Math.round(x.v) + "% " + L("energi", "energy"); }
+function lvTarget(x){ return x.k === "fi" ? "≥ 14 g/1000 " + L("kkal", "kcal") : x.k === "na" ? "≤ 1000 mg/1000 " + L("kkal", "kcal") : x.k === "su" ? "≤ 10% " + L("energi", "energy") : x.lo + "–" + x.hi + "% " + L("energi", "energy"); }
+function lvTip(x){
+  const k = x.k + (x.dir < 0 ? "-" : "+");
+  const T = {
+    "c-":[L("Karbohidrat kurang. Tambahkan sumber karbohidrat kompleks seperti nasi merah, ubi, jagung, atau roti gandum.", "Carbohydrates are low. Add complex carbs such as brown rice, sweet potato, corn, or whole-grain bread."), 0],
+    "c+":[L("Karbohidrat terlalu dominan. Kurangi porsi nasi, mi, atau roti, lalu tambah lauk dan sayur.", "Carbohydrates dominate. Reduce the rice, noodles, or bread and add protein foods and vegetables."), 0],
+    "p-":[L("Protein kurang. Tambahkan telur, ikan, ayam tanpa kulit, tempe, tahu, atau kacang-kacangan.", "Protein is low. Add eggs, fish, skinless chicken, tempeh, tofu, or legumes."), 0],
+    "p+":[L("Protein terlalu dominan. Imbangi dengan karbohidrat kompleks dan sayur.", "Protein dominates. Balance it with complex carbs and vegetables."), 0],
+    "f-":[L("Lemak agak rendah. Tambahkan lemak sehat seperti alpukat, kacang, atau ikan berlemak.", "Fat is a bit low. Add healthy fats such as avocado, nuts, or oily fish."), 0],
+    "f+":[L("Lemak tinggi. Kurangi gorengan, santan, dan makanan berminyak; pilih cara masak direbus, dikukus, atau dipanggang.", "Fat is high. Cut down on fried food, coconut milk, and oily dishes; choose boiling, steaming, or grilling."), 0],
+    "fi-":[L("Serat kurang. Tambahkan sayur, buah utuh (bukan jus), kacang-kacangan, atau biji-bijian.", "Fiber is low. Add vegetables, whole fruit (not juice), legumes, or whole grains."), 0],
+    "na+":[L("Natrium tinggi. Kurangi makanan asin dan olahan, kuah, kecap, serta saus; jangan menambah garam.", "Sodium is high. Cut down on salty and processed foods, broth, soy sauce, and sauces; do not add extra salt."), 0],
+    "su+":[L("Gula tinggi. Ganti minuman manis dengan air putih atau teh tawar, dan kurangi kue serta camilan manis.", "Sugar is high. Swap sweet drinks for water or plain tea and cut down on cakes and sweet snacks."), 0]
+  };
+  return T[k] ? T[k][0] : null;
+}
+function levelPanel(t){
+  const r = plateLevel(t); if(!r) return null;
+  const info = lvInfo(r.n), p = el("div", "panel");
+  p.style.setProperty("--lvc", LV_COL[r.n - 1]);
+  p.append(el("span", "label", L("Level menu", "Menu level")));
+  const hd = el("div", "lv-head"), bd = el("div", "lv-badge"), tx = el("div", "lv-tx");
+  bd.append(el("small", "", "LEVEL"), el("b", "", String(r.n)));
+  tx.append(el("b", "lv-name", info[0]), el("small", "", L("Skor ", "Score ") + r.score + "/100"));
+  hd.append(bd, tx); p.append(hd);
+  const sc = el("div", "lv-scale"); for(let i = 1; i <= 5; i++) sc.append(el("i", i <= r.n ? "on" : ""));
+  const en = el("div", "lv-ends"); en.append(el("span", "", "1 " + lvInfo(1)[0]), el("span", "", "5 " + lvInfo(5)[0]));
+  p.append(sc, en, el("p", "lv-desc", info[1]));
+
+  p.append(el("p", "sec", L("Rincian penilaian", "Score breakdown")));
+  const rows = el("div"); rows.style.marginTop = "6px";
+  r.C.forEach(x => {
+    const row = el("div", "lv-row"), dot = el("span", "dot"), nm2 = el("div", "nm");
+    const st = x.s >= .85 ? [L("Ideal", "Ideal"), "var(--ok)"] : x.s >= .4 ? [L("Cukup", "Fair"), "var(--gold2)"] : [L("Perlu perhatian", "Needs attention"), "var(--bad)"];
+    dot.style.background = st[1];
+    nm2.append(el("span", "", lvName(x.k)), el("small", "", st[0] + " · " + L("target ", "target ") + lvTarget(x)));
+    row.append(dot, nm2, el("b", "", lvVal(x))); rows.append(row);
+  });
+  p.append(rows);
+
+  p.append(el("p", "sec", L("Saran", "Suggestions")));
+  const tips = r.C.filter(x => x.s < .85).sort((a, b) => b.w * (1 - b.s) - a.w * (1 - a.s)).slice(0, 4).map(lvTip).filter(Boolean);
+  const ul = el("ul", "lv-tips");
+  if(!tips.length) tips.push(L("Susunan gizi sudah seimbang. Pertahankan variasi makanan dan minum air putih yang cukup.", "The nutrient mix is balanced. Keep varying your foods and drink enough water."));
+  tips.forEach(s => ul.append(el("li", "", s)));
+  const pct = Math.round(t.kcal / REF.kcal * 100);
+  if(pct > 110) ul.append(el("li", "note", L("Total energi sudah " + pct + "% dari " + refTxt() + ". Jika ini untuk sehari penuh, kurangi porsi.", "Total energy is already " + pct + "% of " + refTxt() + ". If this is for a full day, reduce the portions.")));
+  if(t.unk.na || t.unk.su) ul.append(el("li", "note", L("Ada makanan yang nilai gula atau natriumnya belum diketahui, jadi penilaian zat itu belum lengkap.", "Some foods have unknown sugar or sodium values, so that part of the score is incomplete.")));
+  if(r.kid) ul.append(el("li", "note", L("Profil AKG anak dipakai: rentang lemak dilebarkan, tetapi level tetap perkiraan umum.", "A child RDA profile is on: the fat range is widened, but the level is still a general estimate.")));
+  p.append(ul);
+
+  const d = el("details", "dt"); d.append(el("summary", "", L("Cara penilaian level", "How the level is scored")));
+  const g = el("div", "dg");
+  r.C.forEach(x => g.append(el("span", "", lvName(x.k) + " (" + L("bobot ", "weight ") + x.w + ")"), el("b", "", lvTarget(x))));
+  d.append(g, el("p", "hint", L("Level 1: skor di bawah 40 · Level 2: 40–59 · Level 3: 60–74 · Level 4: 75–89 · Level 5: 90–100.", "Level 1: score below 40 · Level 2: 40–59 · Level 3: 60–74 · Level 4: 75–89 · Level 5: 90–100.")),
+    el("p", "hint", L("Level menilai keseimbangan gizi, bukan jumlah kalori, dan berlaku untuk satu kali makan maupun sehari penuh. Gula dihitung sebagai gula total (termasuk gula alami buah dan susu). Kriteria memakai rentang umum pedoman gizi (mis. AMDR dan batas natrium 2000 mg per hari); ini panduan umum, bukan diagnosis. Bila punya kondisi khusus (diabetes, hipertensi, ginjal, hamil) atau menyusun menu anak, konsultasikan ke dokter atau ahli gizi.", "The level rates nutrient balance, not calorie count, and works for a single meal or a full day. Sugar is counted as total sugar (including natural sugar from fruit and milk). The criteria use common nutrition-guideline ranges (e.g. AMDR and the 2,000 mg daily sodium limit); this is general guidance, not a diagnosis. If you have a medical condition (diabetes, hypertension, kidney disease, pregnancy) or are planning a child's menu, consult a doctor or dietitian.")));
+  p.append(d);
+  return p;
+}
+function paintPlate(){
+  const d = $("vPlate"); d.textContent = "";
+  if(!plate.length){
+    const p = el("div", "panel"); p.append(el("span", "label", L("Piringku", "My plate")), el("p", "hint", L("Belum ada makanan. Pilih makanan, atur porsinya, lalu ketuk Tambah ke Piringku untuk menjumlah kalori dan gizi satu hari atau satu kali makan.", "No food yet. Pick a food, set the portion, then tap Add to My plate to total calories and nutrients for a day or a meal.")));
+    p.firstChild.nextSibling.style.marginTop = "0"; d.append(p, btn(L("Cari makanan", "Find food"), "btn", () => go("list"))); return;
+  }
+  const items = plate.map(x => ({f:byKey[x.k], g:x.g, x}));
+  const p1 = el("div", "panel"); p1.append(el("span", "label", L("Isi piring", "On the plate")));
+  items.forEach(it => {
+    const row = el("div", "pi"), nb = el("div", "nb"), kc = Math.round(it.f.kcal * it.g / 100);
+    nb.append(el("b", "", nm(it.f)), el("small", "", fx(it.g, it.g % 1 ? 1 : 0) + " g · " + kc + " " + L("kkal", "kcal")));
+    const st = el("div", "st");
+    const step = (dlt) => { it.x.g = Math.max(10, Math.min(5000, Math.round((it.x.g + dlt) * 10) / 10)); savePlate(); paintPlate(); };
+    st.append(btn("−", "", () => step(-10)), btn("+", "", () => step(10)), btn("✕", "rm", () => { plate = plate.filter(y => y !== it.x); savePlate(); paintTabs(); paintPlate(); }));
+    row.append(el("span", "em", it.f.em), nb, st); p1.append(row);
+  });
+  d.append(p1);
+  const t = calc(items), p2 = el("div", "panel");
+  const lvp = levelPanel(t); if(lvp) d.append(lvp);
+  const big = el("div", "big", fx(Math.round(t.kcal), 0)); big.append(el("small", "", L("Total kkal", "Total kcal"))); p2.append(big);
+  p2.append(el("p", "hint", enNote(t)));
+  const es = energySplit(t); if(es) p2.append(es);
+  const fl = flagsFor(t); if(fl) p2.append(fl);
+  p2.append(nutRows(t)); d.append(p2);
+  const clr = btn(L("Kosongkan piring", "Clear plate"), "btn danger", () => { if(!clr.dataset.sure){ clr.dataset.sure = "1"; clr.textContent = L("Ketuk lagi untuk menghapus", "Tap again to clear"); setTimeout(() => { if(clr.isConnected){ delete clr.dataset.sure; clr.textContent = L("Kosongkan piring", "Clear plate"); } }, 3000); return; } plate = []; savePlate(); paintTabs(); paintPlate(); });
+  d.append(clr);
+}
+
+/* ===== tampilan kalkulator AKG ===== */
+function aRow(name, target, unit, dec, val, lim, note){
+  const r = el("div", "nr"), h = el("div", "h"), b = el("b", "", fx(target, dec) + " " + unit), has = val !== null && target > 0, pct = has ? val / target * 100 : 0;
+  if(has) b.append(el("em", "", Math.round(pct) + "%"));
+  h.append(el("span", "", name), b); r.append(h);
+  if(has){ const bar = el("div", "bar"), i = el("i"); i.style.width = Math.min(100, pct) + "%"; i.className = lim ? (pct > 100 ? "hi" : pct >= 80 ? "lim" : "") : (pct > 130 ? "lim" : ""); bar.append(i); r.append(bar, el("small", "mut", L("Piringku: ", "My plate: ") + fx(val, dec) + " " + unit)); }
+  if(note) r.append(el("small", "mut", note));
+  return r;
+}
+function akgList(title, names, vals, dec){
+  const d = el("details", "dt"); d.append(el("summary", "", title));
+  const g = el("div", "dg");
+  names.forEach((n, i) => { const v = vals[i]; g.append(el("span", "", n[lang === "en" ? 1 : 0]), el("b", "", fx(v, v < 1 && v > 0 ? (v < 0.01 ? 3 : 2) : (v % 1 ? 1 : 0)) + " " + n[2])); });
+  d.append(g); return d;
+}
+function paintAkg(){
+  const d = $("vAkg"); d.textContent = "";
+  const kid = akgKid(akgSt.k), p1 = el("div", "panel");
+  p1.append(el("span", "label", L("Profil Anda", "Your profile")));
+  const l1 = el("label", "flab", L("Kelompok umur", "Age group")); l1.htmlFor = "akgAge"; l1.style.marginTop = "0";
+  const sel = el("select", "sel"); sel.id = "akgAge";
+  const seen = []; AKG.g.forEach(x => { if(seen.indexOf(x.k) < 0){ seen.push(x.k); const o = el("option", "", lang === "en" ? x.e : x.a); o.value = x.k; o.selected = x.k === akgSt.k; sel.append(o); } });
+  sel.onchange = () => { akgSt.k = sel.value; if(AKG_PREG_OK.indexOf(akgSt.k) < 0) akgSt.st = "n"; saveAkg(); applyRef(); paintAkg(); paintTabs(); };
+  p1.append(l1, sel);
+  if(!kid){
+    p1.append(el("span", "flab", L("Jenis kelamin", "Sex")));
+    const row = el("div", "row2");
+    [["m", L("Laki-laki", "Male")], ["f", L("Perempuan", "Female")]].forEach(x => row.append(btn(x[1], "chip" + (akgSt.s === x[0] ? " on" : ""), () => { akgSt.s = x[0]; if(x[0] !== "f") akgSt.st = "n"; saveAkg(); applyRef(); paintAkg(); })));
+    p1.append(row);
+    if(akgSt.s === "f" && AKG_PREG_OK.indexOf(akgSt.k) >= 0){
+      const l2 = el("label", "flab", L("Kondisi", "Condition")); l2.htmlFor = "akgSt";
+      const s2 = el("select", "sel"); s2.id = "akgSt";
+      [["n", L("Tidak hamil / tidak menyusui", "Not pregnant / not breastfeeding")]].concat(AKG.a.map(a => [a.k, lang === "en" ? a.e : a.a])).forEach(x => { const o = el("option", "", x[1]); o.value = x[0]; o.selected = x[0] === akgSt.st; s2.append(o); });
+      s2.onchange = () => { akgSt.st = s2.value; saveAkg(); applyRef(); paintAkg(); };
+      p1.append(l2, s2);
+    }
+  }
+  d.append(p1);
+
+  const r = akgNow(), t = plate.length ? calc(plate.map(x => ({f:byKey[x.k], g:x.g}))) : null;
+  const p2 = el("div", "panel");
+  p2.append(el("span", "label", L("Kebutuhan gizi harian (AKG)", "Daily nutrient needs (RDA)")));
+  p2.append(el("div", "dh")); p2.lastChild.append(el("h2", "", akgLabel(r)));
+  if(r.g.bb) p2.lastChild.append(el("small", "", L("Acuan: berat " + r.g.bb + " kg, tinggi " + r.g.tb + " cm", "Reference: " + r.g.bb + " kg, " + r.g.tb + " cm")));
+  const big = el("div", "big", fx(Math.round(r.t[0]), 0)); big.append(el("small", "", L("kkal per hari", "kcal per day"))); big.style.marginTop = "12px"; p2.append(big);
+  if(r.ad) p2.append(el("p", "hint", L("Sudah termasuk tambahan untuk kondisi ini sesuai Permenkes.", "Includes the extra amounts for this condition as set by the regulation.")));
+  const tl = el("div", "tiles");
+  [[L("PROTEIN", "PROTEIN"), r.t[1]], [L("LEMAK", "FAT"), r.t[2]], [L("KARBO", "CARBS"), r.t[5]]].forEach(x => { const c = el("div", "tile"); c.append(el("small", "", x[0]), el("b", "", fx(x[1], x[1] % 1 ? 1 : 0)), el("em", "", "g")); tl.append(c); });
+  p2.append(tl);
+  p2.append(el("p", "sec", t ? L("Dibanding isi Piringku", "Compared with My plate") : L("Target harian", "Daily targets")));
+  const pl = t ? t : null;
+  p2.append(aRow(L("Energi", "Energy"), r.t[0], L("kkal", "kcal"), 0, pl ? pl.kcal : null, false));
+  p2.append(aRow(L("Protein", "Protein"), r.t[1], "g", 0, pl ? pl.p : null, false));
+  p2.append(aRow(L("Lemak total", "Total fat"), r.t[2], "g", 0, pl ? pl.f : null, true));
+  p2.append(aRow(L("Karbohidrat", "Carbohydrate"), r.t[5], "g", 0, pl ? pl.c : null, false));
+  p2.append(aRow(L("Serat", "Fiber"), r.t[6], "g", 0, pl ? pl.fi : null, false));
+  p2.append(aRow(L("Air", "Water"), r.t[7], "ml", 0, null, false, L("Termasuk air dari makanan dan minuman.", "Includes water from food and drinks.")));
+  p2.append(aRow(L("Natrium", "Sodium"), r.m[11], "mg", 0, pl ? pl.na : null, true, pl && pl.unk.na ? L("Ada makanan yang natriumnya belum diketahui.", "Some foods have unknown sodium.") : ""));
+  p2.append(aRow(L("Gula (batas anjuran)", "Sugar (recommended limit)"), 50, "g", 0, pl ? pl.su : null, true, L("Bukan bagian AKG; batas anjuran Kemenkes (Permenkes 30/2013) 50 g, setara 4 sendok makan.", "Not part of the RDA; Indonesian MoH recommended limit (Permenkes 30/2013) of 50 g, about 4 tablespoons.") + (pl && pl.unk.su ? " " + L("Ada makanan yang gulanya belum diketahui.", "Some foods have unknown sugar.") : "")));
+  if(!t) p2.append(el("p", "hint", L("Tambahkan makanan ke Piringku untuk membandingkan asupan Anda dengan angka di atas.", "Add foods to My plate to compare your intake with the numbers above.")));
+  d.append(p2);
+  if(!t) d.append(btn(L("Cari makanan", "Find food"), "btn ghost", () => go("list")));
+
+  const p3 = el("div", "panel");
+  p3.append(el("span", "label", L("Lemak esensial, vitamin, dan mineral", "Essential fats, vitamins, and minerals")));
+  p3.append(el("p", "hint", L("Omega-3: " + fx(r.t[3], 1) + " g · Omega-6: " + fx(r.t[4], 1) + " g per hari.", "Omega-3: " + fx(r.t[3], 1) + " g · Omega-6: " + fx(r.t[4], 1) + " g per day.")));
+  p3.lastChild.style.marginTop = "0";
+  p3.append(akgList(L("Vitamin", "Vitamins"), AKG_V, r.v), akgList(L("Mineral", "Minerals"), AKG_M, r.m));
+  p3.append(el("p", "hint", L("Angka vitamin dan mineral adalah acuan kebutuhan. Aplikasi ini belum menghitung kandungannya dari makanan.", "Vitamin and mineral figures are reference needs. This app does not yet calculate them from foods.")));
+  d.append(p3);
+
+  d.append(btn(akgSt.use ? "✓ " + L("Dipakai sebagai acuan harian", "Used as daily reference") : L("Pakai sebagai acuan harian", "Use as daily reference"), akgSt.use ? "btn" : "btn ghost", () => { akgSt.use = !akgSt.use; saveAkg(); applyRef(); paintAkg(); toast(akgSt.use ? L("Persen di menu ini kini mengikuti AKG Anda.", "Percentages in this menu now follow your RDA.") : L("Kembali ke acuan label gizi 2150 kkal.", "Back to the 2,150 kcal label reference.")); }));
+  d.append(el("p", "hint", L("Bila dipakai, persen pada detail makanan dan Piringku memakai AKG di atas (gula tetap batas 50 g, natrium tetap batas 2000 mg untuk penanda “tinggi”).", "When on, percentages in food details and My plate use the RDA above (sugar stays at 50 g and sodium at 2,000 mg for the “high” flags).")));
+  d.append(el("p", "tiny", L("Sumber: Permenkes RI No. 28 Tahun 2019 tentang Angka Kecukupan Gizi yang Dianjurkan untuk Masyarakat Indonesia (Lampiran I). AKG adalah angka rata-rata untuk orang sehat menurut kelompok umur, jenis kelamin, dan berat serta tinggi acuan; kebutuhan pribadi dapat berbeda menurut aktivitas dan kondisi kesehatan. Untuk perkiraan pribadi, gunakan menu BMI & KALORI. Bukan pengganti saran dokter atau ahli gizi.", "Source: Indonesian Ministry of Health Regulation No. 28 of 2019 on the Recommended Dietary Allowances (Annex I). RDAs are averages for healthy people by age group, sex, and reference weight and height; personal needs vary with activity and health. For a personal estimate use the BMI & CALORIES menu. Not a substitute for medical or dietitian advice.")));
+}
+function paint(){
+  document.documentElement.lang = lang;
+  $("t").textContent = L("Info Kandungan Makanan", "Food Nutrition Info");
+  $("sub").textContent = L("Kalori dan gizi makanan sehari-hari, per porsi, plus kalkulator AKG.", "Calories and nutrients of everyday foods, per portion, plus an RDA calculator.");
+  $("q").placeholder = L("Cari makanan (mis. nasi, jus mangga, tempe)", "Search food (e.g. rice, mango juice, tempeh)");
+  $("note").textContent = L("Nilai perkiraan rata-rata (acuan TKPI Kemenkes dan USDA); bisa berbeda menurut merek, resep, dan cara masak. Bukan pengganti saran dokter atau ahli gizi.", "Approximate average values (TKPI Indonesia and USDA references); they vary by brand, recipe, and cooking method. Not a substitute for medical or dietitian advice.");
+  paintTabs(); paintCats(); paintList(); if(TU_UI) tuLabel();
+  if(view === "det") paintDetail(); if(view === "plate") paintPlate(); if(view === "akg") paintAkg();
+}
+$("q").addEventListener("input", () => { q = $("q").value.slice(0, 40); $("qx").hidden = !q; paintList(); });
+$("qx").addEventListener("click", () => { $("q").value = ""; q = ""; $("qx").hidden = true; paintList(); $("q").focus(); });
+/* bahasa mengikuti Pengaturan beranda (kunci mk_lang) */
+window.addEventListener("storage", e => { if(!e.key || e.key === "mk_lang"){ const l = readLang(); if(l !== lang){ lang = l; paint(); } } });
+
+/* ===== TUTORIAL PEMULA: cari makanan -> detail dan porsi -> Piringku -> Kalkulator AKG -> latihan menambah makanan =====
+   Selama DEMO aktif, save() tidak menulis apa pun (Piringku dan pilihan AKG asli diparkir di realPlate/realAkg dan dikembalikan saat selesai).
+   Penanda selesai: localStorage "mk_tut" ({o:1}). Otomatis hanya untuk pengguna baru (Piringku kosong dan AKG belum pernah dipilih). */
+const TU_KEY = "mk_tut"; let realPlate = null, realAkg = null;
+TU_UI = {
+  id:{ skip:"Lewati", back:"Kembali", next:"Lanjut ›", fin:"Selesai ✓", replay:"🎓 Ulangi tutorial", coach:"Cari satu makanan, buka detailnya, lalu ketuk ＋ Tambah ke Piringku." },
+  en:{ skip:"Skip", back:"Back", next:"Next ›", fin:"Done ✓", replay:"🎓 Replay tutorial", coach:"Find a food, open its details, then tap ＋ Add to My plate." }
+};
+const tuU = () => TU_UI[lang] || TU_UI.id;
+const tuX = o => o[lang] || o.id;
+function tuRd(){ try{ const v = JSON.parse(localStorage.getItem(TU_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }catch(e){ return {}; } }
+function tuSave(){ const v = tuRd(); v.o = 1; try{ localStorage.setItem(TU_KEY, JSON.stringify(v)); }catch(e){} }
+function tuVis(e){ return !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight || (e.getClientRects && e.getClientRects().length)); }
+function tuLabel(){ const b = $("bTut"); if(b) b.textContent = tuU().replay; }
+function demoOn(){
+  if(DEMO) return; realPlate = plate; realAkg = akgSt; DEMO = true;
+  plate = []; akgSt = {k:"19-29", s:"m", st:"n", use:false}; sel = null; grams = 100; q = ""; $("q").value = ""; $("qx").hidden = true; cat = "all"; applyRef(); go("list"); paint();
+}
+function demoOff(){
+  if(!DEMO) return;
+  DEMO = false; plate = realPlate || []; akgSt = realAkg || akgSt; realPlate = realAkg = null; applyRef();
+  sel = null; grams = 100; q = ""; $("q").value = ""; $("qx").hidden = true; cat = "all"; go("list"); paint(); window.scrollTo(0, 0);
+}
+function demoPlate(){
+  plate = []; [["Nasi putih", 150], ["Dada ayam rebus (tanpa kulit)", 100], ["Bayam rebus", 100]].forEach(x => { if(byKey[x[0]]) plate.push({k:x[0], g:x[1]}); });
+  paintTabs();
+}
+function demoClearPlate(){ plate = []; sel = null; paintTabs(); }
+function tuView(s){
+  if(!s.v) return;
+  if(s.v === "det" && !sel){ sel = byKey["Nasi putih"] || FOODS[0]; grams = sel.por[0].g; }
+  if(view !== s.v) go(s.v);
+}
+const TU_STEPS = [
+  {v:"list", c:1, t:{id:"👋 Selamat datang di Info Makanan!", en:"👋 Welcome to Food Nutrition Info!"},
+   d:{id:"Cari kalori dan gizi makanan sehari-hari, hitung per porsi, susun Piringku, dan bandingkan dengan kebutuhan harian (AKG). Kita latihan dengan <b>data contoh</b> yang tidak mengubah Piringku dan pilihan AKG-mu. Sekitar dua menit.",
+      en:"Look up calories and nutrients of everyday foods, calculate per portion, build My plate, and compare with daily needs (RDA). We'll practice with <b>sample data</b> that does not change your My plate or RDA choice. About two minutes."}, act:demoOn},
+  {v:"list", q:".sbox", t:{id:"1. Cari makanan", en:"1. Search foods"},
+   d:{id:"Ketik nama makanan, misalnya nasi, jus mangga, atau tempe. Boleh lebih dari satu kata.",
+      en:"Type a food name, such as rice, mango juice, or tempeh. More than one word is fine."}},
+  {v:"list", q:"#cats", t:{id:"2. Kategori", en:"2. Categories"},
+   d:{id:"Geser ke samping dan ketuk kategori untuk mempersempit daftar, misalnya Sayur, Buah, atau Gorengan.",
+      en:"Swipe sideways and tap a category to narrow the list, such as Vegetables, Fruit, or Fried food."}},
+  {v:"list", q:"#list .fi", t:{id:"3. Daftar makanan", en:"3. Food list"},
+   d:{id:"Angka besar di kanan adalah kalori per 100 g. Di bawah nama ada ringkasan protein (P), lemak (L), dan karbohidrat (K). Ketuk Lanjut, aku bukakan detail Nasi putih.",
+      en:"The big number on the right is calories per 100 g. Under the name is a summary of protein (P), fat (F), and carbs (C). Tap Next and I'll open the details for White rice."}},
+  {v:"det", q:"#pChips", t:{id:"4. Pilih porsi", en:"4. Pick a portion"},
+   d:{id:"Ketuk porsi umum seperti 1 centong atau 1 piring, dan hasilnya langsung menyesuaikan.",
+      en:"Tap a common portion such as 1 scoop or 1 plate and the result adjusts right away."}},
+  {v:"det", q:".gin", t:{id:"5. Atau ketik gram", en:"5. Or type grams"},
+   d:{id:"Punya timbangan? Ketik beratnya dalam gram untuk hasil yang lebih pas.",
+      en:"Have a scale? Type the weight in grams for a closer result."}},
+  {v:"det", q:"#dRes > .big", t:{id:"6. Hasil gizi", en:"6. Nutrition result"},
+   d:{id:"Angka besar adalah kalori porsimu. Di bawahnya ada protein, lemak, karbohidrat, pembagian energinya, lalu serat, gula, dan natrium. Persen di sampingnya dibandingkan dengan acuan harian. Tanda “+” berarti ada kandungan yang belum diketahui.",
+      en:"The big number is the calories of your portion. Below it: protein, fat, carbs, the energy split, then fiber, sugar, and sodium. The percentages are compared with the daily reference. A “+” means some content is unknown."}},
+  {v:"det", q:"#vDet > .btn:last-child", t:{id:"7. Tambah ke Piringku", en:"7. Add to My plate"},
+   d:{id:"Ketuk untuk memasukkan porsi ini ke Piringku, tempat kamu menjumlahkan satu kali makan atau seharian. Ketuk Lanjut, aku masukkan nasi, ayam, dan bayam sebagai contoh.",
+      en:"Tap to put this portion in My plate, where you add up a meal or a whole day. Tap Next and I'll add rice, chicken, and spinach as an example."}, act:demoPlate},
+  {v:"plate", q:"#vPlate > .panel:nth-child(1)", t:{id:"8. Isi piring", en:"8. On the plate"},
+   d:{id:"Ketuk − atau + untuk mengubah porsi 10 g, atau ✕ untuk membuang makanannya.",
+      en:"Tap − or + to change the portion by 10 g, or ✕ to remove the food."}},
+  {v:"plate", q:"#vPlate > .panel:nth-child(2) .lv-head", t:{id:"9. Level Piringku", en:"9. My plate level"},
+   d:{id:"Level 1 sampai 5 menilai keseimbangan karbohidrat, protein, lemak, serat, natrium, dan gula. Gulir ke bawah untuk rincian dan saran perbaikannya, serta <b>Cara penilaian level</b> untuk aturannya.",
+      en:"A level from 1 to 5 rates the balance of carbs, protein, fat, fiber, sodium, and sugar. Scroll down for the breakdown and tips, and <b>How the level is scored</b> for the rules."}},
+  {v:"plate", q:"#vPlate > .panel:nth-child(3) .big", t:{id:"10. Total gizi", en:"10. Total nutrition"},
+   d:{id:"Jumlah kalori dan gizi seluruh isi piring, dibandingkan dengan acuan harian. Ketuk Lanjut untuk ke Kalkulator AKG.",
+      en:"Total calories and nutrients of everything on the plate, compared with the daily reference. Tap Next to go to the RDA calculator."}},
+  {v:"akg", q:"#vAkg > .panel:nth-child(1)", t:{id:"11. Profil AKG", en:"11. RDA profile"},
+   d:{id:"Pilih kelompok umur dan jenis kelamin. Untuk perempuan usia subur, ada pilihan hamil atau menyusui.",
+      en:"Pick an age group and sex. For women of childbearing age there is a pregnant or breastfeeding option."}},
+  {v:"akg", q:"#vAkg > .panel:nth-child(2) .big", t:{id:"12. Kebutuhan harian", en:"12. Daily needs"},
+   d:{id:"Angka kecukupan gizi harian menurut Permenkes 28/2019. Gulir ke bawah untuk rinciannya. Kalau Piringku terisi, tiap baris dibandingkan dengan isi piring lewat bilah persen.",
+      en:"Recommended daily nutrient amounts per Indonesian regulation (Permenkes 28/2019). Scroll down for details. When My plate has food, each row is compared with it using percent bars."}},
+  {v:"akg", q:"#vAkg > button:last-of-type", t:{id:"13. Pakai sebagai acuan", en:"13. Use as reference"},
+   d:{id:"Nyalakan agar persen di detail makanan dan Piringku memakai AKG profilmu, bukan acuan label gizi 2150 kkal. Tutorial tidak menyalakannya untukmu.",
+      en:"Turn it on so the percentages in food details and My plate use your RDA profile instead of the 2150 kcal label reference. The tutorial does not turn it on for you."}},
+  {v:"list", c:1, t:{id:"Giliranmu! 🍽️", en:"Your turn! 🍽️"},
+   d:{id:"Cari satu makanan favoritmu, buka detailnya, lalu ketuk <b>＋ Tambah ke Piringku</b>. Ini hanya latihan dan tidak disimpan.",
+      en:"Find a favorite food, open its details, then tap <b>＋ Add to My plate</b>. This is only practice and is not saved."}, act:demoClearPlate, nl:{id:"Mulai latihan ›", en:"Start practice ›"}, prac:1}
+];
+const TU_FIN = [
+  {v:"plate", q:"#vPlate > .panel:nth-child(1)", t:{id:"🎉 Masuk ke Piringku!", en:"🎉 It's on My plate!"},
+   d:{id:"Makanan pilihanmu muncul di Piringku. Ketuk Lanjut, aku hapus data contoh dan kembalikan Piringku serta pilihan AKG-mu seperti semula.",
+      en:"Your food is on My plate. Tap Next and I'll remove the sample data and restore your My plate and RDA choice as they were."}, act:demoOff},
+  {v:"list", q:".sbox", t:{id:"Sekarang makananmu sendiri", en:"Now your own foods"},
+   d:{id:"Data contoh sudah dihapus dan tidak ada yang berubah. Cari makanan pertamamu di sini. Tutorial ini bisa diulang dari tombol 🎓 di bagian bawah.",
+      en:"The sample data is gone and nothing changed. Find your first food here. You can replay this tutorial from the 🎓 button at the bottom."},
+   nl:{id:"Mulai ▶", en:"Start ▶"}}
+];
+function tuEl(tag, cls, txt){ const e = document.createElement(tag); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; }
+function tuMount(){
+  if($("tutO")) return;
+  const o = tuEl("div"), h = tuEl("div"), c = tuEl("div");
+  o.id = "tutO"; h.id = "tutH"; c.id = "tutC"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", tuX(TU_STEPS[0].t));
+  o.append(h, c); document.body.append(o);
+}
+function tuPlace(){
+  if(!tu) return;
+  const s = tu.s[tu.i], o = $("tutO"), h = $("tutH"), c = $("tutC"); if(!o || !h || !c) return;
+  const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = s.q ? document.querySelector(s.q) : null; let y;
+  if(s.q && tuVis(e)){
+    const r = e.getBoundingClientRect(), p = 6; o.className = ""; h.style.display = "block";
+    h.style.left = (r.left - p) + "px"; h.style.top = (r.top - p) + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = (r.height + p * 2) + "px";
+    if(vh - (r.bottom + p) - 12 >= ch) y = r.bottom + p + 12; else if(r.top - p - 12 >= ch) y = r.top - p - 12 - ch; else y = Math.max(8, vh - ch - 8);
+  }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+  c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+}
+function tuRender(){
+  const s = tu.s[tu.i], n = tu.s.length, c = $("tutC"), last = tu.i === n - 1, u = tuU();
+  tuView(s);
+  c.innerHTML = "";
+  c.append(tuEl("b", "", tuX(s.t)));
+  const d = tuEl("p"); d.innerHTML = tuX(s.d); c.append(d);
+  const f = tuEl("div", "tutf"), sm = tuEl("small", "", (tu.i + 1) + " / " + n);
+  const sk = tuEl("button", "tsk", u.skip); sk.type = "button"; sk.onclick = () => tuEnd();
+  const pv = tuEl("button", "", "‹"); pv.type = "button"; pv.setAttribute("aria-label", u.back); pv.hidden = tu.i === 0 || tu.s[tu.i - 1].v !== s.v; pv.onclick = () => tuGo(tu.i - 1);
+  const nx = tuEl("button", "tnx", s.nl ? tuX(s.nl) : (last ? u.fin : u.next)); nx.type = "button"; nx.onclick = tuAdv;
+  if(!last || s.prac) f.append(sk);
+  f.append(sm, pv, nx); c.append(f);
+  const e = s.q ? document.querySelector(s.q) : null; if(e && tuVis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
+  tuPlace(); requestAnimationFrame(tuPlace); setTimeout(tuPlace, 160);
+  try{ nx.focus({preventScroll:true}); }catch(x){}
+}
+function tuGo(i){ if(!tu) return; tu.i = Math.max(0, Math.min(tu.s.length - 1, i)); tuRender(); }
+function tuAdv(){
+  const s = tu.s[tu.i];
+  if(s.act){ try{ s.act(); }catch(e){} }
+  if(s.prac){ tuPrac(); return; }
+  if(tu.i >= tu.s.length - 1) tuEnd(); else tuGo(tu.i + 1);
+}
+function tuClr(){ clearInterval(tu.pi); ["tutB", "tutP"].forEach(i => { const x = $(i); if(x) x.remove(); }); }
+/* latihan: layar tutorial dilepas, elemen yang perlu diketuk disorot sesuai layar yang sedang dibuka */
+function tuPrac(){
+  const o = $("tutO"); if(o) o.remove(); tu.prac = 1; tu.did = 0; go("list");
+  const b = tuEl("div"), t = tuEl("span", "", tuU().coach), k = tuEl("button", "", tuU().skip), p = tuEl("div");
+  b.id = "tutB"; p.id = "tutP"; k.type = "button"; k.onclick = () => tuEnd();
+  b.append(t, k); document.body.append(b, p);
+  b.style.bottom = "calc(76px + env(safe-area-inset-bottom,0px))";
+  window.scrollTo(0, 0); tu.pi = setInterval(tuTick, 250); tuTick();
+}
+function tuTick(){
+  if(!tu || !tu.prac) return;
+  if(!DEMO){ tuEnd(); return; }
+  if(tu.did){ tuFin(); return; }
+  const p = $("tutP"), sl = view === "list" ? ".sbox" : view === "det" ? "#vDet > .btn:last-child" : "#tabs .tab:first-child", g = document.querySelector(sl);
+  if(p && tuVis(g)){
+    const r = g.getBoundingClientRect();
+    p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+  }else if(p) p.style.display = "none";
+}
+function tuFin(){ tuClr(); tu.prac = 0; tu.s = TU_FIN; tu.i = 0; tuMount(); tuRender(); }
+function tuKey(e){ if(tu && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); tuEnd(); } }
+function tuEnd(){
+  if(!tu) return;
+  clearInterval(tu.iv); tuClr(); window.removeEventListener("resize", tuPlace); document.removeEventListener("keydown", tuKey, true);
+  const o = $("tutO"); if(o) o.remove();
+  demoOff(); tuSave(); const f = tu.f; tu = null;
+  try{ if(f && f.focus) f.focus(); }catch(e){}
+}
+function tuStart(force){
+  if(tu) return;
+  if(!force && tuRd().o) return;
+  tu = {s:TU_STEPS, i:0, f:document.activeElement, iv:0, pi:0, prac:0, did:0};
+  tuMount(); window.addEventListener("resize", tuPlace); document.addEventListener("keydown", tuKey, true);
+  tu.iv = setInterval(tuPlace, 400); tuRender();
+}
+$("bTut").addEventListener("click", () => tuStart(true));
+
+applyRef();
+paint();
+tuLabel();
+/* otomatis hanya untuk pengguna baru: Piringku kosong, AKG belum pernah dipilih, dan tutorial belum pernah selesai */
+(function auto(n){
+  if(tu || tuRd().o || plate.length || load("akg", null) !== null) return;
+  if(!tuVis($("q"))){ if(n < 300) setTimeout(() => auto(n + 1), 1000); return; }
+  setTimeout(() => { if(!tu && !plate.length) tuStart(false); }, 700);
+})(0);
+</script>
+<script>
+/* Aksesibilitas: kolom isian yang hanya punya placeholder diberi aria-label yang sama (ikut berubah bila placeholder diganti bahasa) */
+(function(){
+  function sync(e){ if(e.getAttribute("data-phl") === "1") e.setAttribute("aria-label", e.getAttribute("placeholder") || ""); }
+  function init(){
+    var mo = window.MutationObserver ? new MutationObserver(function(l){ l.forEach(function(m){ sync(m.target); }); }) : null;
+    document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(function(e){
+      if(e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.title || (e.labels && e.labels.length)) return;
+      e.setAttribute("data-phl", "1"); sync(e); if(mo) mo.observe(e, {attributes:true, attributeFilter:["placeholder"]});
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+</body>
+</html>

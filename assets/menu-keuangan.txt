@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KEUANGAN</title>
+<style>
+:root{--bg:#0d1017;--card:#171c27;--field:#0f131b;--line:#262d3b;--text:#eef0f4;--muted:#8b93a5;--gold:#d4a94f;--gold2:#f0cf86;--ok:#4cc38a;--warn:#e8a838;--bad:#e5534b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:18px 16px calc(34px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.brand{text-align:center}.brand .icon{font-size:34px}.brand h1{margin:4px 0 0;font-size:20px;letter-spacing:.14em}
+.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px}
+.tab{flex:1;min-height:40px;padding:0 4px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.tab.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;font-weight:700}
+main{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.label{display:block;font-size:14px;font-weight:600;color:var(--gold);margin:0 0 10px}
+.hint,small{font-size:13px;line-height:1.5;color:var(--muted)}
+.hint{margin:8px 0 0}
+.big{font-size:32px;font-weight:700;color:var(--gold2);line-height:1.15;margin-bottom:6px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);min-width:0}
+.tile small{display:block}.tile b{display:block;margin-top:3px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .l{min-width:0;flex:1}.row .l b{display:block;font-size:14px;font-weight:600}
+.row .r{text-align:right;white-space:nowrap;font-weight:600;font-size:14px}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.fld>span{font-size:13.5px;color:var(--muted)}
+input,select{width:100%;min-height:48px;padding:0 12px;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:12px}
+input:focus,select:focus{outline:0;border-color:var(--gold)}
+#fa{font-size:22px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+.cat i{font-style:normal;font-size:20px}
+.cat.on{border-color:var(--gold);background:rgba(212,169,79,.12);color:var(--gold2)}
+.btn{width:100%;min-height:52px;font:inherit;font-size:15px;font-weight:700;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;border-radius:12px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line);font-weight:600}
+.btn.in{background:var(--ok);color:#06210f;min-height:64px;font-size:16px}
+.btn.out{background:var(--bad);color:#1f0705;min-height:64px;font-size:16px}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad);font-weight:600}
+.btn.sure{background:var(--bad);color:#1f0705}
+.ovl{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65)}
+.dlg{width:100%;max-width:360px;padding:20px;background:var(--card);border:1px solid var(--bad);border-radius:16px}
+.dlg h2{margin:0 0 10px;font-size:17px;line-height:1.35}.dlg p{margin:0 0 16px;font-size:14px;line-height:1.6;color:var(--muted)}.dlg p b{color:var(--text)}
+.dlg .two{margin-top:0}
+.x{min-width:40px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;cursor:pointer}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:10px}.mnav b{font-size:15px}
+.bar{height:8px;border-radius:99px;background:var(--field);overflow:hidden;margin:7px 0 5px}
+.bar i{display:block;height:100%;background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+.brow{padding:10px 0;border-top:1px solid var(--line)}.brow:first-of-type{border-top:0}
+.rowh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.rowh input{width:140px;min-height:40px;text-align:right;font-size:15px}
+.empty{color:var(--muted);font-size:14px;line-height:1.6;margin:0;text-align:center;padding:6px 0}
+details{margin-bottom:14px}summary{cursor:pointer;color:var(--gold2);font-size:14px;padding:6px 0}details[open] summary{margin-bottom:10px}
+.tip ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:var(--text)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--gold);color:#1a1405;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;transition:.2s;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+/* ===== Tampilan disederhanakan: tipografi tenang, permukaan datar, satu warna aksen ===== */
+body{font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{gap:14px;padding-top:22px}
+.brand{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:0 2px 14px;border-bottom:1px solid var(--line)}
+.brand .icon{display:none}
+.brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.16em}
+.tabs{gap:2px;padding:3px;background:var(--field);border-radius:12px}
+.tab{min-height:38px;border-radius:9px;font-size:13px;font-weight:500;line-height:1.15;transition:background .15s,color .15s}
+.tab.on{background:var(--gold);color:#1a1405;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.panel{border-radius:14px;padding:18px 16px}
+.label{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.big:not(.ok):not(.bad):not(.warn){color:var(--text)}
+.hint,small{font-size:12.5px}
+.tile{padding:12px;border-radius:12px;background:var(--field);border-color:transparent}
+.tile b{font-size:15px;font-weight:600}
+.row{padding:12px 0}
+.row .l small{display:block;margin-top:2px;font-size:12.5px}
+input,select{min-height:46px;border-radius:10px}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.btn{min-height:48px;font-size:15px;font-weight:600;border-radius:12px;background:var(--gold);transition:filter .15s,transform .1s}
+.btn:active{transform:scale(.985);filter:brightness(.95)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500;min-height:46px}
+.btn.in,.btn.out{min-height:54px;font-size:15px;font-weight:600}
+.btn.in{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.btn.out{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+.btn.danger{border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+.cat{border-radius:12px;min-height:60px}
+.cat.on{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.dlg{border-color:var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.x{border-radius:10px}
+.bar{height:6px}
+.toast{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+summary{color:var(--text);font-weight:500}
+/* ===== Tutorial pemula (offline, data contoh) + jendela Panduan ===== */
+.brand .x{min-height:34px;font-size:12px;font-weight:700;color:var(--gold2);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:999px;padding:0 12px}
+#rlM .rls{width:100%;max-width:400px;max-height:100%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.rlh{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.rlh b{flex:1;font-size:16px}
+#rlB{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 12px;font-size:14px;line-height:1.55}
+#rlB h3{margin:14px 0 4px;font-size:14px;color:var(--gold2)}
+#rlB p{margin:6px 0}#rlB ul{margin:4px 0;padding-left:18px}#rlB li{margin:4px 0}
+.rle{padding:8px 10px;border-radius:10px;background:var(--field);text-align:center;font-size:13.5px;line-height:1.5}
+.rlf{flex:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#tutO{position:fixed;inset:0;z-index:70;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5}
+#tutC ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tutf small{flex:1}
+.tutf button{min-height:38px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.tutf .go{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.tutf .sk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:0 12px}
+#tutP{position:fixed;display:none;z-index:60;border:3px solid var(--gold);border-radius:12px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+#tutB{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;padding:9px 12px;font:inherit;font-size:12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2);cursor:pointer}
+@media (prefers-reduced-motion:reduce){#tutP{animation:none}#tutH{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="brand"><div class="icon">💰</div><h1 id="t">KEUANGAN</h1><button class="x" id="bGd" type="button" aria-haspopup="dialog"></button></div>
+<nav class="tabs" id="tabs"></nav>
+<main id="v"></main>
+<div class="toast" id="toast" role="status"></div>
+<div class="ovl" id="rlM" role="dialog" aria-modal="true" aria-labelledby="rlT" hidden><div class="rls"><div class="rlh"><b id="rlT"></b><button class="x" id="rlX" type="button">✕</button></div><div id="rlB"></div><div class="rlf"><button class="btn" id="rlOk" type="button"></button><button class="btn ghost" id="rlTut" type="button" style="margin-top:8px"></button></div></div></div>
+<div class="ovl" id="ovl" role="alertdialog" aria-modal="true" aria-labelledby="ovT" aria-describedby="ovP" hidden><div class="dlg"><h2 id="ovT"></h2><p id="ovP"></p><div class="two"><button class="btn ghost" id="ovNo" data-a="cancelreset"></button><button class="btn sure" data-a="doreset"></button></div></div></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const K = "kg_db";
+const readLang = () => { try{ return String(localStorage.getItem("kg_lang") || "id").replace(/"/g, "") === "en" ? "en" : "id"; }catch(e){ return "id"; } };
+let lang = readLang();
+const L = (i, e) => lang === "en" ? e : i;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const num = s => +String(s).replace(/[^\d]/g, "") || 0;
+const fmtN = n => Math.round(n).toLocaleString(lang === "en" ? "en-US" : "id-ID");
+const rp = n => (n < 0 ? "−" : "") + "Rp " + fmtN(Math.abs(n));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const thisM = () => today().slice(0, 7);
+const MN = {id:["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"], en:["January","February","March","April","May","June","July","August","September","October","November","December"]};
+const mLab = m => MN[lang][+m.slice(5) - 1] + " " + m.slice(0, 4);
+const mShift = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+let tt = 0;
+function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms || 2400); }
+
+/* ===== data: satu kunci kg_db (ikut tersinkron ke akun oleh beranda) ===== */
+function load(){ try{ const d = JSON.parse(localStorage.getItem(K) || "null"); if(d && d.v === 1){ if(!d.cc) d.cc = []; if(!d.ci) d.ci = []; return d; } }catch(e){} return {v:1, w:[{id:"w1", n:"Tunai", t:"cash", b:0}], t:[], bu:{}, g:[], cc:[], ci:[]}; }
+let db = load();
+let DEMO = false;   /* true selama tutorial: db berisi data contoh, save() tidak menulis apa pun */
+/* sinkron ke dokumen keuangan di akun (lewat beranda); kg_ts = waktu perubahan terakhir, dipakai untuk menentukan data mana yang lebih baru */
+let syT = 0;
+function syncSoon(){ clearTimeout(syT); syT = setTimeout(() => { try{ const A = window.parent !== window ? window.parent.satuTitikAuth : null; if(A && A.kgSync) Promise.resolve(A.kgSync()).then(r => { if(r === "big") toast(L("Data keuangan terlalu besar untuk disinkronkan ke akun. Simpan salinan lewat CSV.", "Finance data is too large to sync to your account. Save a copy as CSV."), 5000); }).catch(() => {}); }catch(e){} }, 800); }
+function save(){ if(DEMO) return true; try{ localStorage.setItem(K, JSON.stringify(db)); try{ localStorage.setItem("kg_ts", String(Date.now())); }catch(e){} syncSoon(); return true; }catch(e){ toast(L("Penyimpanan penuh, perubahan tidak tersimpan.", "Storage is full, the change was not saved.")); return false; } }
+
+const CO = [["food","🍚","Makan","Food"],["trans","🚌","Transport","Transport"],["shop","🛒","Belanja","Shopping"],["bill","🧾","Tagihan","Bills"],["fun","🎮","Hiburan","Fun"],["health","💊","Kesehatan","Health"],["edu","📚","Sekolah","School"]];
+const OTH = ["oth","➕","Lainnya","Other"];
+const CI = [["sal","💼","Gaji","Salary"],["biz","🏪","Usaha","Business"],["gift","🎁","Hadiah","Gift"]];
+const cr = c => c[4] ? c[2] : L(c[2], c[3]);
+const cn = c => esc(cr(c));
+/* jatah belanja = kategori uang keluar: 7 bawaan + buatan sendiri (db.cc); "Lainnya" hanya tampil bila ada catatan lama */
+const expCats = () => CO.concat(db.cc.map(c => [c.id, "🏷️", c.n, c.n, 1]));
+const allCats = () => expCats().concat(db.t.some(x => x.k === "out" && x.c === "oth") ? [OTH] : []);
+/* kategori uang masuk: 3 bawaan + buatan sendiri (db.ci) + "Lainnya" (tombol untuk membuat kategori baru) */
+const incCats = () => CI.concat(db.ci.map(c => [c.id, "🏷️", c.n, c.n, 1]), [OTH]);
+const catName = (c, k) => { const x = (k === "in" ? incCats() : expCats().concat([OTH])).find(y => y[0] === c); return x ? cn(x) : "-"; };
+const wn = id => { const w = db.w.find(x => x.id === id); return w ? esc(w.n) : "?"; };
+const inM = m => db.t.filter(x => x.d.slice(0, 7) === m);
+const sum = (a, k) => a.filter(x => x.k === k).reduce((s, x) => s + x.a, 0);
+const bal = w => db.t.reduce((s, x) => s + (x.k === "in" && x.w === w.id ? x.a : x.k === "out" && x.w === w.id ? -x.a : x.k === "tf" ? (x.w === w.id ? -x.a : 0) + (x.w2 === w.id ? x.a : 0) : 0), +w.b || 0);
+const spentBy = m => { const o = {}; inM(m).filter(x => x.k === "out").forEach(x => { o[x.c] = (o[x.c] || 0) + x.a; }); return o; };
+const byDate = (a, b) => b.d.localeCompare(a.d) || b.id.localeCompare(a.id);
+
+/* ===== tampilan ===== */
+const S = {tab:"home", m:thisM(), f:null};
+const newF = k => ({k:k || "out", c:k === "in" ? "sal" : "food", w:db.w[0] ? db.w[0].id : "", d:today(), n:"", a:""});
+S.f = newF();
+const TABS = [["home","Beranda","Home"],["hist","Riwayat","History"],["bu","Jatah belanja","Limits"],["go","Tabungan","Savings"]];
+const mnav = () => '<div class="mnav"><button class="x" data-a="mm" data-v="-1" aria-label="' + L("Bulan sebelumnya", "Previous month") + '">‹</button><b>' + mLab(S.m) + '</b><button class="x" data-a="mm" data-v="1" aria-label="' + L("Bulan berikutnya", "Next month") + '">›</button></div>';
+const back = () => '<button class="x" style="align-self:flex-start" data-a="tab" data-v="home">‹ ' + L("Beranda", "Home") + '</button>';
+const wopts = (sel, skip) => db.w.filter(w => w.id !== skip).map(w => '<option value="' + w.id + '"' + (sel === w.id ? " selected" : "") + '>' + esc(w.n) + '</option>').join("");
+const delBtn = (a, v) => '<button class="x" data-a="' + a + '" data-v="' + v + '" aria-label="' + L("Hapus", "Delete") + '">✕</button>';
+
+function txRow(x, del){
+  const sign = x.k === "in" ? "+" : x.k === "out" ? "−" : "", cl = x.k === "in" ? "ok" : x.k === "out" ? "bad" : "";
+  const title = x.k === "tf" ? L("Pindah uang", "Moved money") : catName(x.c, x.k);
+  const meta = x.d + (x.k === "tf" ? " – " + wn(x.w) + " → " + wn(x.w2) : db.w.length > 1 ? " – " + wn(x.w) : "") + (x.n ? " – " + esc(x.n) : "");
+  return '<div class="row"><div class="l"><b>' + title + '</b><small>' + meta + '</small></div><div class="r ' + cl + '">' + sign + "Rp " + fmtN(x.a) + '</div>' + (del ? delBtn("deltx", x.id) : "") + '</div>';
+}
+
+/* ===== KUNCI MENU (PIN + sidik jari) =====
+   Konfigurasi hanya di perangkat ini (kg_lock, tidak ikut sinkron): { s: salt, h: hash PBKDF2 PIN, l: panjang PIN, g: detik sebelum terkunci lagi,
+   b: sidik jari aktif, o: uid Google pemasang (untuk pemulihan lupa PIN), f: salah berturut-turut, u: terkunci sampai (ms) }.
+   Ini kunci tampilan, bukan enkripsi: data di perangkat dan akun tetap tidak terenkripsi. */
+const LK = "kg_lock";
+let locked = false, asking = false, checking = false, hiddenAt = 0, recShow = "", recMode = false, bioAuto = false;
+const REC_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newRecCode = () => { const a = crypto.getRandomValues(new Uint8Array(10)); let t = ""; for(let i = 0; i < 10; i++){ t += REC_ABC[a[i] % 32]; if(i === 4) t += "-"; } return t; };
+const recNorm = t => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+/* Kunci Aplikasi di jendela induk (null bila mati atau tidak ada) */
+const appLk = () => { try{ const A = window.parent !== window ? window.parent.stAppLock : null; return A && A.active && A.active() ? A : null; }catch(e){ return null; } };
+const lcfg = () => { try{ const c = JSON.parse(localStorage.getItem(LK) || "null"); return c && ((c.h && c.s) || c.dev || (c.app && appLk())) ? c : null; }catch(e){ return null; } };
+/* mode "ikut Kunci Aplikasi" (app) tidak mengunci menu sendiri: Kunci Aplikasi sudah menutup seluruh aplikasi */
+const lockOn = () => { const c = lcfg(); return !!c && !c.app; };
+const lsave = c => { try{ localStorage.setItem(LK, JSON.stringify(c)); return true; }catch(e){ toast(L("Penyimpanan penuh, kunci tidak tersimpan.", "Storage is full, the lock was not saved.")); return false; } };
+const parentAuth = () => { try{ return window.parent !== window ? window.parent.satuTitikAuth : null; }catch(e){ return null; } };
+const hexOf = b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+const newSalt = () => hexOf(crypto.getRandomValues(new Uint8Array(16)));
+async function hashPin(pin, salt){
+  const enc = new TextEncoder(), k = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
+  return hexOf(await crypto.subtle.deriveBits({ name:"PBKDF2", hash:"SHA-256", salt: enc.encode(salt), iterations: 100000 }, k, 256));
+}
+/* sidik jari lewat plugin Capacitor: @aparajita/capacitor-biometric-auth (BiometricAuthNative) atau capacitor-native-biometric (NativeBiometric) */
+const bio = (() => {
+  let P = null, N = null, ready = false;
+  const init = () => { if(ready) return; ready = true; try{
+    const C = window.parent.Capacitor || window.Capacitor; if(!(C && C.isNativePlatform && C.isNativePlatform())) return;
+    const g = n => { try{ return (C.Plugins && C.Plugins[n]) || (C.registerPlugin ? C.registerPlugin(n) : null); }catch(e){ return null; } };
+    P = g("BiometricAuthNative"); N = g("NativeBiometric");
+  }catch(e){} };
+  const unimpl = e => !!e && (e.code === "UNIMPLEMENTED" || /not implemented|unimplemented/i.test(String(e.message || e)));
+  async function ok(){
+    init();
+    try{ if(P){ const r = await P.checkBiometry(); if(r && r.isAvailable) return true; } }catch(e){}
+    try{ if(N){ const r = await N.isAvailable(); if(r && r.isAvailable) return true; } }catch(e){}
+    return false;
+  }
+  async function ask(reason, fallback){
+    init();
+    if(P){ try{ await (P.internalAuthenticate || P.authenticate).call(P, { reason, cancelTitle: fallback ? L("Batal", "Cancel") : L("Pakai PIN", "Use PIN"), allowDeviceCredential: !!fallback, androidTitle: "KEUANGAN", androidSubtitle: reason }); return true; }catch(e){ window.__bioErr = String((e && (e.code || e.message)) || e); if(!(N && unimpl(e))) return false; } }
+    if(N){ try{ await N.verifyIdentity({ reason, title: "KEUANGAN", subtitle: reason, useFallback: !!fallback, maxAttempts: 3 }); return true; }catch(e){} }
+    return false;
+  }
+  /* true bila ada pengaman perangkat: biometrik terdaftar ATAU PIN/pola/password layar HP */
+  async function can(){
+    if(await ok()) return true;
+    init();
+    try{ if(P){ const r = await P.checkBiometry(); if(r && r.deviceIsSecure) return true; } }catch(e){}
+    return false;
+  }
+  return { ok, ask, can };
+})();
+locked = lockOn();
+function lockNow(){ if(!lockOn()) return; locked = true; recMode = false; bioAuto = false; S.tab = "home"; S.f = newF(); $("ovl").hidden = true; paint(); }
+function openLock(){ const c = lcfg(); if(c){ c.f = 0; c.u = 0; lsave(c); } locked = false; recMode = false; bioAuto = false; paint(); window.scrollTo(0, 0); }
+/* minta kunci layar HP: sidik jari, atau pola/PIN/password layar sebagai cadangan. Bila HP tak punya pengaman, tetap pakai PIN menu. */
+async function askBio(manual){
+  const c = lcfg(); if(!c || !locked || asking) return;
+  if(c.dev && !(await bio.can())){ openLock(); return; }   /* kunci HP: HP tanpa kunci layar tidak punya apa yang bisa diminta */
+  if(!(await bio.can())){ if(manual === true) toast(L("HP ini belum punya kunci layar. Pakai PIN menu.", "This phone has no screen lock. Use the menu PIN."), 3500); return; }
+  asking = true; let ok = false;
+  try{ ok = await bio.ask(L("Buka menu Keuangan", "Unlock Finance"), true); }catch(e){} finally{ asking = false; }
+  if(ok && locked) openLock();
+}
+async function unlockWith(pin){
+  const c = lcfg(); if(!c){ locked = false; paint(); return; }
+  if(checking) return;
+  const wait = (+c.u || 0) - Date.now();
+  if(wait > 0){ lockTick(); return toast(L("Terlalu banyak percobaan. Coba lagi nanti.", "Too many attempts. Try again later.")); }
+  if(!/^\d{4,8}$/.test(pin || "")) return toast(L("Masukkan PIN 4 sampai 8 angka.", "Enter a 4 to 8 digit PIN."));
+  checking = true;
+  try{
+    if(await hashPin(pin, c.s) === c.h){ openLock(); return; }
+    c.f = (+c.f || 0) + 1;
+    if(c.f % 5 === 0) c.u = Date.now() + Math.min(30 * Math.pow(2, c.f / 5 - 1), 900) * 1000;
+    lsave(c); const i = $("lkp"); if(i){ i.value = ""; i.focus(); }
+    toast(L("PIN salah.", "Wrong PIN.")); lockTick();
+  }catch(e){ toast(L("Gagal memeriksa PIN.", "Could not check the PIN.")); }
+  finally{ checking = false; }
+}
+function lockTick(){
+  const w = $("lkx"); if(!w) return;
+  const c = lcfg(), r = c ? Math.ceil(((+c.u || 0) - Date.now()) / 1000) : 0;
+  w.textContent = r > 0 ? L("Terlalu banyak percobaan. Coba lagi dalam " + r + " detik.", "Too many attempts. Try again in " + r + " seconds.") : "";
+}
+setInterval(lockTick, 1000);
+function lockScreen(){
+  const c = lcfg();
+  if(c && c.dev) return '<section class="panel" style="text-align:center"><div style="font-size:40px">🔒</div><span class="label" style="margin-top:6px">' + L("Menu Keuangan terkunci", "Finance is locked") + '</span><button class="btn" style="margin-top:12px" data-a="lkbioask">🔓 ' + L("Buka dengan kunci HP", "Unlock with phone lock") + '</button></section>';
+  return '<section class="panel" style="text-align:center"><div style="font-size:40px">🔒</div><span class="label" style="margin-top:6px">' + L("Menu Keuangan terkunci", "Finance is locked") + '</span>' +
+    '<label class="fld"><span>' + L("Masukkan PIN", "Enter your PIN") + '</span><input id="lkp" data-pin type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:.3em"></label>' +
+    '<p class="hint bad" id="lkx"></p><p class="hint" id="lkw"></p>' +
+    '<button class="btn" data-a="lkgo">' + L("Buka", "Unlock") + '</button>' +
+    (c ? '<button class="btn ghost" style="margin-top:8px" data-a="lkbioask">👆 ' + L("Pakai Sidik Jari", "Use Fingerprint") + '</button>' : "") +
+    (c && c.rh ? (recMode
+      ? '<label class="fld"><span>' + L("Kode pemulihan", "Recovery code") + '</span><input id="lkrc" type="text" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="XXXXX-XXXXX" style="text-align:center;letter-spacing:.1em"></label><button class="btn ghost" data-a="lkrecuse">' + L("Hapus PIN dengan kode ini", "Remove PIN with this code") + '</button>'
+      : '<button class="x" style="margin-top:12px" data-a="lkrecmode">🔑 ' + L("Pakai kode pemulihan", "Use recovery code") + '</button>') : "") +
+    (c && c.rh ? "" : '<button class="x" style="margin-top:12px" data-a="lkforgot">' + L("Lupa PIN?", "Forgot PIN?") + '</button>') + '</section>';
+}
+const pinFld = (id, label) => '<label class="fld"><span>' + label + '</span><input id="' + id + '" data-pin type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••"></label>';
+function recView(){
+  return '<section class="panel" style="text-align:center"><div style="font-size:40px">🔑</div><span class="label" style="margin-top:6px">' + L("Kode pemulihan", "Recovery code") + '</span>' +
+    '<div style="font-size:26px;font-weight:700;letter-spacing:.12em;margin:10px 0;user-select:all">' + recShow + '</div>' +
+    '<p class="hint" style="margin:0 0 12px">' + L("Simpan kode ini di tempat aman. Kode tidak akan ditampilkan lagi. Bila lupa PIN, kode ini membuka kunci tanpa menghapus data.", "Keep this code somewhere safe. It will not be shown again. If you forget your PIN, this code unlocks without deleting your data.") + '</p>' +
+    '<button class="btn ghost" data-a="lkreccopy">' + L("Salin kode", "Copy code") + '</button>' +
+    '<button class="btn" style="margin-top:8px" data-a="lkrecok">' + L("Sudah saya catat", "I have saved it") + '</button></section>';
+}
+function lkView(){
+  const c = lcfg();
+  if(recShow) return recView();
+  if(!c) return back() + '<section class="panel"><span class="label">🔒 ' + L("Kunci menu Keuangan", "Lock Finance") + '</span><p class="hint" style="margin:0 0 12px">' + L("Menu ini terkunci setiap kali ditinggalkan dan dibuka dengan sidik jari, PIN, atau pola HP. Aplikasi tidak menyimpan PIN. Berlaku hanya di perangkat ini.", "This menu locks whenever you leave it and opens with your phone’s fingerprint, PIN, or pattern. The app does not store any PIN. Applies only on this device.") + '</p>' +
+    ((window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? '<button class="btn" data-a="lkdev">🔒 ' + L("Aktifkan kunci menu", "Turn on menu lock") + '</button>' : '<p class="hint" style="margin:0">' + L("Kunci HP hanya tersedia di aplikasi Android, tidak di versi web.", "The phone lock is only available in the Android app, not the web version.") + '</p>') + '</section>';
+  if(c.app) return back() + '<section class="panel"><span class="label">🔒 ' + L("Kunci aktif (ikut Kunci Aplikasi)", "Lock is on (follows App Lock)") + ' <span class="ok">✓</span></span>' +
+    '<p class="hint">' + L("Menu ini dilindungi Kunci Aplikasi. Tidak ada PIN atau kode pemulihan terpisah di menu ini. Menghapus semua data dan mematikan kunci ini meminta verifikasi Kunci Aplikasi.", "This menu is protected by the App Lock. It has no separate PIN or recovery code. Deleting all data and turning this lock off ask for App Lock verification.") + '</p></section>' +
+    '<section class="panel"><button class="btn ghost" data-a="lkdev">📱 ' + L("Pakai kunci HP untuk menu ini", "Use the phone lock for this menu") + '</button></section>' + '<section class="panel"><button class="btn danger" data-a="lkappoff">' + L("Matikan kunci menu", "Turn off menu lock") + '</button></section>';
+  const g = +c.g || 0, opt = (v, i, e) => '<option value="' + v + '"' + (g === v ? " selected" : "") + '>' + L(i, e) + '</option>';
+  if(c.dev) return back() + '<section class="panel"><span class="label">🔒 ' + L("Kunci aktif (kunci HP)", "Lock is on (phone lock)") + ' <span class="ok">✓</span></span>' +
+    '<label class="fld"><span>' + L("Kunci lagi setelah keluar dari aplikasi", "Lock again after leaving the app") + '</span><select data-lg>' + opt(0, "Langsung", "Immediately") + opt(30, "30 detik", "30 seconds") + opt(60, "1 menit", "1 minute") + opt(300, "5 menit", "5 minutes") + '</select></label>' +
+    '<p class="hint">' + L("Memakai kunci bawaan HP. Tidak ada PIN atau kode pemulihan di menu ini.", "Using the phone’s own lock. This menu has no PIN or recovery code.") + '</p></section>' +
+    '<section class="panel"><button class="btn danger" data-a="lkdevoff">' + L("Matikan kunci", "Turn off lock") + '</button></section>';
+  return back() + '<section class="panel"><span class="label">🔒 ' + L("Kunci aktif", "Lock is on") + ' <span class="ok">✓</span></span>' +
+    '<label class="fld"><span>' + L("Kunci lagi setelah keluar dari aplikasi", "Lock again after leaving the app") + '</span><select data-lg>' + opt(0, "Langsung", "Immediately") + opt(30, "30 detik", "30 seconds") + opt(60, "1 menit", "1 minute") + opt(300, "5 menit", "5 minutes") + '</select></label>' +
+    '<button class="btn ghost" data-a="lkbio">👆 ' + (c.b ? L("Matikan sidik jari", "Turn off fingerprint") : L("Aktifkan sidik jari", "Turn on fingerprint")) + '</button></section>' +
+    '<section class="panel"><span class="label">' + L("Ubah PIN", "Change PIN") + '</span>' + pinFld("lkc", L("PIN saat ini", "Current PIN")) + pinFld("lk1", L("PIN baru (4-8 angka)", "New PIN (4-8 digits)")) + pinFld("lk2", L("Ulangi PIN baru", "Repeat new PIN")) + '<button class="btn ghost" data-a="lkchg">' + L("Simpan PIN baru", "Save new PIN") + '</button></section>' +
+    ((window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? '<section class="panel"><button class="btn ghost" data-a="lktodev">📱 ' + L("Pindah ke kunci HP (hapus PIN menu)", "Switch to the phone lock (remove the menu PIN)") + '</button></section>' : "") + '<section class="panel"><span class="label">' + L("Matikan kunci", "Turn off lock") + '</span>' + pinFld("lko", L("Masukkan PIN", "Enter PIN")) + '<button class="btn danger" data-a="lkoff">' + L("Matikan kunci", "Turn off lock") + '</button></section>' +
+    '<section class="panel"><span class="label">🔑 ' + (c.rh ? L("Buat ulang kode pemulihan", "Create a new recovery code") : L("Buat kode pemulihan", "Create a recovery code")) + '</span><p class="hint" style="margin:0 0 12px">' + (c.rh ? "" : L("⚠️ Belum ada kode pemulihan. Tanpa kode, lupa PIN hanya bisa diatasi dengan menghapus data. ", "⚠️ No recovery code yet. Without one, a forgotten PIN can only be fixed by deleting data. ")) + L("Kode pemulihan dipakai bila kamu lupa PIN, tanpa menghapus data. Kode lama tidak berlaku lagi setelah dibuat ulang.", "A recovery code lets you remove the lock if you forget your PIN, without deleting data. The old code stops working once a new one is made.") + '</p>' + pinFld("lkrp", L("Masukkan PIN", "Enter PIN")) + '<button class="btn ghost" data-a="lkrecnew">' + L("Buat kode", "Create code") + '</button></section>';
+}
+function pinCheck(p1, p2){
+  if(!(window.crypto && crypto.subtle)) return L("Perangkat ini tidak mendukung kunci PIN.", "This device doesn't support PIN lock.");
+  if(!/^\d{4,8}$/.test(p1)) return L("PIN harus 4 sampai 8 angka.", "PIN must be 4 to 8 digits.");
+  if(p1 !== p2) return L("Kedua PIN tidak sama.", "The two PINs don't match.");
+  return "";
+}
+async function lkSet(){
+  const p1 = $("lk1").value, p2 = $("lk2").value, bad = pinCheck(p1, p2); if(bad) return toast(bad);
+  const s = newSalt(), A = parentAuth(), rc = newRecCode(), rs = newSalt();
+  if(lsave({ s, h: await hashPin(p1, s), l: p1.length, g: 30, b: await bio.ok(), o: A && A.user ? A.user.uid : "", f: 0, u: 0, rs, rh: await hashPin(recNorm(rc), rs) })){ recShow = rc; toast(L("Kunci aktif ✓", "Lock is on ✓")); paint(); }
+}
+async function lkChg(){
+  const c = lcfg(); if(!c) return;
+  if(await hashPin($("lkc").value, c.s) !== c.h) return toast(L("PIN saat ini salah.", "Current PIN is wrong."));
+  const p1 = $("lk1").value, p2 = $("lk2").value, bad = pinCheck(p1, p2); if(bad) return toast(bad);
+  c.s = newSalt(); c.h = await hashPin(p1, c.s); c.l = p1.length;
+  if(lsave(c)){ toast(L("PIN diganti ✓", "PIN changed ✓")); paint(); }
+}
+async function lkDev(){
+  if(!(await bio.can())) return toast(L("HP ini belum punya kunci layar. Pakai PIN.", "This phone has no screen lock. Use a PIN."), 3500);
+  if(asking) return; asking = true; let ok = false;
+  try{ ok = await bio.ask(L("Aktifkan kunci menu Keuangan", "Turn on the Finance lock"), true); }catch(e){} finally{ asking = false; }
+  if(!ok) return toast(L("Verifikasi dibatalkan.", "Verification cancelled."));
+  const A = parentAuth();
+  if(lsave({ dev: 1, g: 30, b: true, o: A && A.user ? A.user.uid : "", f: 0, u: 0 })){ toast(L("Kunci aktif ✓", "Lock is on ✓")); paint(); }
+}
+async function lkApp(){
+  if(!appLk()) return toast(L("Kunci Aplikasi belum aktif. Aktifkan dulu di Pengaturan.", "App Lock is not on. Turn it on in Settings first."), 3500);
+  const c0 = lcfg();   /* sudah ada kunci sendiri: buktikan dulu bahwa itu kamu sebelum dilepas */
+  if(c0 && !c0.app && !(await secureGate(L("Ganti kunci menu Keuangan ke Kunci Aplikasi", "Switch the Finance lock to the App Lock")))) return toast(L("Verifikasi dibatalkan.", "Verification cancelled."));
+  if(lsave({ app: 1 })){ toast(L("Kunci aktif ✓", "Lock is on ✓")); paint(); }
+}
+async function lkToDev(){
+  const c = lcfg(); if(!c) return;
+  if(!(await secureGate(L("Pindah kunci menu Keuangan ke kunci HP", "Switch the Finance lock to the phone lock")))) return toast(L("Verifikasi dibatalkan.", "Verification cancelled."));
+  await lkDev();
+}
+async function lkAppOff(){
+  if(!lcfg() || !(await secureGate(L("Matikan kunci menu Keuangan", "Turn off the Finance lock")))) return;
+  try{ localStorage.removeItem(LK); }catch(e){} toast(L("Kunci dimatikan.", "Lock turned off.")); paint();
+}
+async function lkDevOff(){
+  if(!lcfg() || !(await secureGate(L("Matikan kunci menu Keuangan", "Turn off the Finance lock")))) return;
+  try{ localStorage.removeItem(LK); }catch(e){} toast(L("Kunci dimatikan.", "Lock turned off.")); paint();
+}
+async function lkOff(){
+  const c = lcfg(); if(!c) return;
+  if(await hashPin($("lko").value, c.s) !== c.h) return toast(L("PIN salah.", "Wrong PIN."));
+  try{ localStorage.removeItem(LK); }catch(e){} toast(L("Kunci dimatikan.", "Lock turned off.")); paint();
+}
+/* kotak PIN menu untuk verifikasi aksi berbahaya (jalur cadangan bila HP tanpa sidik jari/PIN layar) */
+function pinPrompt(reason){
+  return new Promise(res => {
+    if(!lcfg()) return res(false);
+    const o = document.createElement("div"); o.className = "ovl"; o.style.zIndex = "30";
+    o.setAttribute("role", "alertdialog"); o.setAttribute("aria-modal", "true");
+    o.innerHTML = '<div class="dlg"><h2>' + L("Masukkan PIN menu", "Enter your menu PIN") + '</h2><p>' + reason + '</p>' +
+      '<input id="gpin" data-pin type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" style="width:100%;text-align:center;font-size:22px;letter-spacing:.3em;margin-bottom:8px">' +
+      '<p id="gpe" style="color:var(--bad);min-height:18px;margin:0 0 10px"></p>' +
+      '<div class="two"><button class="btn ghost" id="gno" type="button">' + L("Batal", "Cancel") + '</button><button class="btn sure" id="gok" type="button">' + L("Lanjut", "Continue") + '</button></div></div>';
+    document.body.appendChild(o);
+    const inp = o.querySelector("#gpin"), err = o.querySelector("#gpe"); let busy = false;
+    const done = v => { o.remove(); res(v); };
+    const go = async () => {
+      if(busy) return; const c = lcfg(); if(!c) return done(false);
+      const wait = (+c.u || 0) - Date.now();
+      if(wait > 0){ err.textContent = L("Terlalu banyak percobaan. Coba lagi dalam " + Math.ceil(wait / 1000) + " detik.", "Too many attempts. Try again in " + Math.ceil(wait / 1000) + " seconds."); return; }
+      if(!/^\d{4,8}$/.test(inp.value)){ err.textContent = L("Masukkan PIN 4 sampai 8 angka.", "Enter a 4 to 8 digit PIN."); return; }
+      busy = true;
+      try{
+        if(await hashPin(inp.value, c.s) === c.h){ c.f = 0; c.u = 0; lsave(c); return done(true); }
+        c.f = (+c.f || 0) + 1;
+        if(c.f % 5 === 0) c.u = Date.now() + Math.min(30 * Math.pow(2, c.f / 5 - 1), 900) * 1000;
+        lsave(c); inp.value = ""; inp.focus(); err.textContent = L("PIN salah.", "Wrong PIN.");
+      }catch(e){ err.textContent = L("Gagal memeriksa PIN.", "Could not check the PIN."); }
+      finally{ busy = false; }
+    };
+    o.querySelector("#gok").addEventListener("click", go);
+    o.querySelector("#gno").addEventListener("click", () => done(false));
+    inp.addEventListener("keydown", e => { if(e.key === "Enter") go(); else if(e.key === "Escape") done(false); });
+    setTimeout(() => inp.focus(), 50);
+  });
+}
+/* verifikasi aksi berbahaya: 1) sidik jari (dialog sistem juga menerima PIN/pola layar HP),
+   2) bila gagal atau HP tak punya pengaman: PIN menu, 3) tanpa pengaman sama sekali: lanjut seperti biasa */
+async function secureGate(reason){
+  if(asking) return false;
+  const cc = lcfg();
+  if(cc && cc.app){   /* ikut Kunci Aplikasi: verifikasi dengan cara membuka Kunci Aplikasi */
+    const A = appLk(); if(!A) return false;
+    asking = true; let ok = false;
+    try{ ok = await A.verify(reason); }catch(e){ ok = false; } finally{ asking = false; }
+    return ok;
+  }
+  if(!cc && appLk()){   /* tanpa kunci menu sendiri: pakai cara membuka Kunci Aplikasi */
+    asking = true; let okA = false;
+    try{ okA = await appLk().verify(reason); }catch(e){ okA = false; } finally{ asking = false; }
+    return okA;
+  }
+  const avail = await bio.can();
+  if(avail){
+    asking = true; let ok = false;
+    try{ ok = await bio.ask(reason, true); }catch(e){ ok = false; } finally{ asking = false; }
+    if(ok) return true;
+  }
+  if(lcfg()) return lcfg().dev ? false : await pinPrompt(reason);
+  return !avail;
+}
+async function doReset(){
+  $("ovl").hidden = true;
+  if(!(await secureGate(L("Verifikasi untuk menghapus semua data keuangan", "Verify to delete all financial data")))) return toast(L("Verifikasi dibatalkan. Data tidak dihapus.", "Verification cancelled. Nothing was deleted."));
+  const old = db; db = {v:1, w:[{id:uid(), n:"Tunai", t:"cash", b:0}], t:[], bu:{}, g:[], cc:[], ci:[]};
+  if(save()){ S.f = newF(); S.m = thisM(); S.tab = "home"; toast(L("Semua data keuangan sudah dihapus.", "All financial data was deleted.")); paint(); window.scrollTo(0, 0); } else db = old;
+}
+/* memakai kode pemulihan: minta sidik jari dulu (bila HP punya sidik jari/biometrik terdaftar) */
+async function lkRecGate(){
+  if(asking) return;
+  /* menyesuaikan HP: ada sidik jari -> sidik jari dulu; tanpa sidik jari tapi ada PIN/pola layar -> PIN/pola layar; tanpa pengaman layar -> langsung ke kode */
+  let ok = true;
+  const hasFp = await bio.ok(), hasLock = hasFp || await bio.can();
+  if(hasLock){
+    ok = false; asking = true; window.__bioErr = "";
+    try{ ok = await bio.ask(hasFp ? L("Verifikasi sidik jari untuk memakai kode pemulihan", "Verify your fingerprint to use the recovery code") : L("Masukkan PIN atau pola layar HP untuk memakai kode pemulihan", "Enter your phone PIN or pattern to use the recovery code"), true); }catch(e){ ok = false; } finally{ asking = false; }
+  }
+  if(!ok) return toast(L("Verifikasi dibatalkan.", "Verification cancelled.") + (window.__bioErr ? " [" + window.__bioErr + "]" : ""), 5000);
+  recMode = true; paint();
+}
+async function lkRecNew(){
+  const c = lcfg(); if(!c) return;
+  try{
+    if(await hashPin($("lkrp").value, c.s) !== c.h) return toast(L("PIN salah.", "Wrong PIN."));
+    const rc = newRecCode(); c.rs = newSalt(); c.rh = await hashPin(recNorm(rc), c.rs);
+    if(lsave(c)){ recShow = rc; paint(); }
+  }catch(e){ toast(L("Gagal membuat kode pemulihan.", "Could not create the recovery code.")); }
+}
+async function lkRecUse(){
+  const c = lcfg(); if(!c || !c.rh) return;
+  const wait = (+c.u || 0) - Date.now();
+  if(wait > 0){ lockTick(); return toast(L("Terlalu banyak percobaan. Coba lagi nanti.", "Too many attempts. Try again later.")); }
+  const code = recNorm($("lkrc") ? $("lkrc").value : "");
+  if(code.length !== 10) return toast(L("Kode pemulihan terdiri dari 10 huruf/angka.", "The recovery code has 10 letters/digits."));
+  try{
+    if(await hashPin(code, c.rs) === c.rh){
+      try{ localStorage.removeItem(LK); }catch(e){}
+      locked = false; recMode = false; paint();
+      toast(L("PIN dihapus, data aman. Buat PIN baru lewat tombol Kunci.", "PIN removed, data is safe. Set a new PIN with the Lock button."), 4500);
+      return;
+    }
+    c.f = (+c.f || 0) + 1;
+    if(c.f % 5 === 0) c.u = Date.now() + Math.min(30 * Math.pow(2, c.f / 5 - 1), 900) * 1000;
+    lsave(c); toast(L("Kode pemulihan salah.", "Wrong recovery code.")); lockTick();
+  }catch(e){ toast(L("Gagal memeriksa kode.", "Could not check the code.")); }
+}
+async function lkBio(){
+  const c = lcfg(); if(!c) return;
+  if(c.b){ c.b = false; lsave(c); toast(L("Sidik jari dimatikan.", "Fingerprint turned off.")); paint(); return; }
+  if(!(await bio.ok())) return toast(L("Sidik jari tidak tersedia. Pastikan sudah ada sidik jari terdaftar di HP dan aplikasi memakai plugin biometrik.", "Fingerprint isn't available. Make sure one is enrolled on the phone and the app includes the biometric plugin."), 4500);
+  let ok = false; asking = true;
+  try{ ok = await bio.ask(L("Aktifkan sidik jari untuk menu Keuangan", "Enable fingerprint for Finance")); }catch(e){} finally{ asking = false; }
+  if(ok){ c.b = true; lsave(c); toast(L("Sidik jari aktif ✓", "Fingerprint on ✓")); paint(); } else toast(L("Verifikasi dibatalkan.", "Verification cancelled.") + (window.__bioErr ? " [" + window.__bioErr + "]" : ""), 6000);
+}
+/* lupa PIN: bila PIN dipasang saat masuk akun, cukup masuk ulang dengan akun yang sama; bila tidak, satu-satunya jalan adalah menghapus data keuangan di perangkat ini */
+async function lkForgot(b){
+  const c = lcfg(); if(!c || c.rh) return;   /* PIN yang punya kode pemulihan: pemulihan hanya lewat kode */
+  const w = $("lkw"); if(w) w.textContent = L("PIN ini tidak punya kode pemulihan, jadi pemulihan hanya lewat penghapusan semua data. Ketuk sekali lagi untuk menghapus.", "This PIN has no recovery code, so recovery is only possible by deleting all data. Tap again to delete.");
+  arm(b, () => { try{ localStorage.removeItem(K); localStorage.removeItem("kg_ts"); localStorage.removeItem(LK); }catch(e){} db = load(); S.f = newF(); S.tab = "home"; locked = false; paint(); toast(L("Data keuangan di perangkat ini dihapus.", "Finance data on this device was deleted.")); });
+}
+/* kunci lagi saat kembali dari latar belakang (sesuai pengaturan g) */
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  const c = lcfg(); if(!c || c.app || locked || asking || !hiddenAt) return;
+  if(Date.now() - hiddenAt >= (+c.g || 0) * 1000) lockNow();
+});
+
+/* ringkasan jatah belanja yang ikut berubah saat mengetik (tanpa menunggu tersimpan) */
+function buSumHtml(tot, nw){
+  const inc = inM(S.m).filter(x => x.k === "in").reduce((a, x) => a + x.a, 0), all = tot + nw, left = inc - all;
+  return '<span class="label">' + L("Total jatah belanja", "Total spending limits") + '</span>' +
+    '<div class="big" style="font-size:28px;margin-bottom:4px">' + rp(all) + '</div>' +
+    '<small>' + (nw ? L("Sudah termasuk jatah baru ", "Includes the new limit ") + '<b>' + rp(nw) + '</b>' : L("Jumlah semua batas bulan ini", "Sum of all limits this month")) + '</small>' +
+    '<div class="tiles" style="margin-top:12px"><div class="tile"><small>' + L("Pemasukan bulan ini", "Income this month") + '</small><b>' + rp(inc) + '</b></div>' +
+    '<div class="tile"><small>' + L("Sisa setelah jatah", "Left after limits") + '</small><b class="' + (left < 0 ? "bad" : "ok") + '">' + (left < 0 ? "−" : "") + rp(Math.abs(left)) + '</b></div></div>' +
+    '<small style="display:block;margin-top:10px" class="' + (left < 0 ? "bad" : "") + '">' + (!inc ? L("Belum ada pemasukan bulan ini, jadi belum ada pembanding.", "No income this month yet, so there is nothing to compare with.") : left < 0 ? L("Jatah melebihi pemasukan sebesar ", "Limits exceed income by ") + rp(-left) + "." : L("Jatah memakai ", "Limits use ") + Math.round(all / inc * 100) + L("% dari pemasukan.", "% of income.")) + '</small>';
+}
+function buUpdate(){
+  const box = $("bsum"); if(!box) return;
+  let tot = 0; document.querySelectorAll("[data-bu]").forEach(i => { tot += num(i.value); });
+  box.innerHTML = buSumHtml(tot, $("ccl") ? num($("ccl").value) : 0);
+}
+const VIEWS = {
+  lk(){ return lkView(); },
+  home(){
+    const m = thisM(), a = inM(m), tot = db.w.reduce((s, w) => s + bal(w), 0);
+    const bu = Object.keys(db.bu).filter(k => db.bu[k] > 0), sp = spentBy(m), left = bu.reduce((s, k) => s + db.bu[k] - (sp[k] || 0), 0);
+    const rec = db.t.slice().sort(byDate).slice(0, 5), ws = warns();
+    const wbox = ws.length ? '<section class="panel" style="border-color:' + (ws.some(x => x.s > x.lim) ? "var(--bad)" : "var(--warn)") + '"><span class="label">⚠️ ' + L("Perhatian jatah belanja", "Spending limit alert") + '</span>' + ws.map(x => '<p class="hint" style="margin:6px 0 0;color:var(--text)"><b class="' + (x.s > x.lim ? "bad" : "warn") + '">' + x.c[1] + " " + cn(x.c) + '</b>: ' + (x.s > x.lim ? L("sudah lewat ", "over by ") + rp(x.s - x.lim) : L("hampir habis, sisa ", "almost used up, ") + rp(x.lim - x.s) + L("", " left")) + '</p>').join("") + '</section>' : "";
+    return '<section class="panel"><span class="label">' + L("Uang kamu sekarang", "Your money now") + '</span><div class="big' + (tot < 0 ? " bad" : "") + '">' + rp(tot) + '</div>' +
+      '<small>' + L("Bulan ini: masuk ", "This month: in ") + '<b class="ok">' + rp(sum(a, "in")) + '</b>' + L(", keluar ", ", out ") + '<b class="bad">' + rp(sum(a, "out")) + '</b></small>' +
+      (bu.length ? '<br><small>' + L("Sisa jatah belanja bulan ini: ", "Spending limit left this month: ") + '<b class="' + (left < 0 ? "bad" : "ok") + '">' + rp(left) + '</b></small>' : "") + '</section>' + wbox +
+      '<div class="two"><button class="btn in" data-a="new" data-v="in">＋ ' + L("Uang masuk", "Money in") + '</button><button class="btn out" data-a="new" data-v="out">－ ' + L("Uang keluar", "Money out") + '</button></div>' +
+      (db.t.length ? '<section class="panel"><span class="label">' + L("Terakhir dicatat", "Latest") + '</span>' + rec.map(x => txRow(x)).join("") + '<button class="btn ghost" style="margin-top:10px" data-a="tab" data-v="hist">' + L("Lihat semua", "See all") + '</button></section>' :
+        '<section class="panel tip"><span class="label">' + L("Cara pakai", "How to use") + '</span><ol><li>' + L("Tekan <b>Uang masuk</b> saat dapat uang.", "Tap <b>Money in</b> when you receive money.") + '</li><li>' + L("Tekan <b>Uang keluar</b> saat memakai uang.", "Tap <b>Money out</b> when you spend.") + '</li><li>' + L("Saldo dihitung otomatis.", "Your balance updates by itself.") + '</li></ol><p class="hint">' + L("Sudah punya uang sebelum mulai mencatat? Isi di <b>Dompet saya</b> bagian Saldo awal.", "Already have money before you start? Enter it under Starting balance in <b>My wallets</b>.") + '</p></section>') +
+      '<button class="btn ghost" data-a="tab" data-v="wa">' + L("Dompet saya", "My wallets") + '</button>' +
+      '<button class="btn ghost" data-a="tab" data-v="lk">🔒 ' + L("Kunci menu", "Lock menu") + (lcfg() ? " ✓" : "") + '</button>' +
+      '<button class="btn ghost" data-a="bkexp">💾 ' + L("Cadangkan data (file)", "Back up data (file)") + '</button>' +
+      '<button class="btn ghost" data-a="bkimp">📂 ' + L("Pulihkan dari file", "Restore from file") + '</button>' +
+      '<p class="hint" style="text-align:center">' + L("Simpan file cadangan di tempat aman (penyimpanan cloud, email, atau penyimpanan lain). Kalau ganti HP, pilih Pulihkan dari file. File tidak dienkripsi dan tidak berisi PIN.", "Keep the backup file somewhere safe (cloud storage, email, or other storage). If you switch phones, choose Restore from file. The file is not encrypted and does not contain the PIN.") + '</p>' +
+      '<button class="btn danger" data-a="askreset">' + L("Reset semua catatan keuangan", "Reset all financial records") + '</button>' +
+      '<p class="hint" style="text-align:center">' + L("Data tersimpan di HP dan ikut tersinkron ke akun saat kamu masuk.", "Data is saved on this phone and syncs to your account when you sign in.") + '</p>';
+  },
+  add(){
+    const f = S.f, out = f.k === "out", cats = out ? expCats() : incCats();
+    return '<section class="panel"><span class="label">' + (out ? L("Uang keluar", "Money out") : L("Uang masuk", "Money in")) + '</span>' +
+      '<label class="fld"><span>' + L("Berapa? (Rp)", "How much? (Rp)") + '</span><input id="fa" data-money inputmode="numeric" autocomplete="off" placeholder="0" value="' + (f.a ? fmtN(num(f.a)) : "") + '"></label>' +
+      '<div class="fld"><span>' + (out ? L("Untuk apa?", "What for?") : L("Dari mana?", "From where?")) + '</span><div class="cats">' + cats.map(c => { const o = !out && c[0] === "oth"; return '<button class="cat' + ((o ? f.nc : f.c === c[0]) ? " on" : "") + '" data-a="' + (o ? "newcat" : "cat") + '" data-v="' + c[0] + '"><i>' + c[1] + '</i>' + cn(c) + '</button>'; }).join("") + (out ? '<button class="cat' + (f.nc ? " on" : "") + '" data-a="newcat"><i>＋</i>' + L("Tambah", "Add") + '</button>' : "") + '</div>' +
+      (f.nc ? '<div style="display:flex;gap:8px;margin-top:10px"><input id="fnc" maxlength="30" autocomplete="off" placeholder="' + (out ? L("Nama jatah belanja baru", "New spending limit name") : L("Nama kategori baru, contoh: Bonus", "New category name, e.g. Bonus")) + '"><button class="btn ghost" style="width:auto;padding:0 16px" data-a="mkcat">' + L("Buat", "Create") + '</button></div>' : "") + (!out && f.c.indexOf("c_") === 0 ? '<div style="text-align:right;margin-top:8px"><button class="x" data-a="delci" data-v="' + f.c + '">' + L("Hapus kategori ini", "Delete this category") + '</button></div>' : "") + '</div>' +
+      '<label class="fld"><span>' + L("Catatan (boleh kosong)", "Note (optional)") + '</span><input id="fn" maxlength="80" autocomplete="off" value="' + esc(f.n) + '"></label>' +
+      '<details><summary>' + (db.w.length > 1 ? L("Ubah tanggal atau dompet", "Change date or wallet") : L("Ubah tanggal", "Change date")) + '</summary><label class="fld"><span>' + L("Tanggal", "Date") + '</span><input id="fd" type="date" value="' + esc(f.d) + '"></label>' +
+      (db.w.length > 1 ? '<label class="fld"><span>' + L("Dompet", "Wallet") + '</span><select id="fw">' + wopts(f.w) + '</select></label>' : "") + '</details>' +
+      '<button class="btn" data-a="addtx">' + L("Simpan", "Save") + '</button><button class="btn ghost" style="margin-top:8px" data-a="tab" data-v="home">' + L("Batal", "Cancel") + '</button></section>';
+  },
+  hist(){
+    const a = inM(S.m), inc = sum(a, "in"), out = sum(a, "out"), sp = spentBy(S.m), list = a.slice().sort(byDate);
+    const cats = allCats().filter(c => sp[c[0]]).sort((x, y) => sp[y[0]] - sp[x[0]]);
+    return '<section class="panel">' + mnav() + '<div class="tiles" style="margin-top:12px"><div class="tile"><small>' + L("Uang masuk", "Money in") + '</small><b class="ok">' + rp(inc) + '</b></div><div class="tile"><small>' + L("Uang keluar", "Money out") + '</small><b class="bad">' + rp(out) + '</b></div></div><p class="hint">' + L("Sisa bulan ini: ", "Left this month: ") + '<b>' + rp(inc - out) + '</b></p></section>' +
+      (cats.length ? '<section class="panel"><span class="label">' + L("Uang keluar untuk apa saja", "Where the money went") + '</span>' + cats.map(c => '<div class="brow"><div class="rowh"><span>' + c[1] + " " + cn(c) + '</span><b>' + rp(sp[c[0]]) + '</b></div><div class="bar"><i style="width:' + (sp[c[0]] / out * 100) + '%"></i></div></div>').join("") + '</section>' : "") +
+      '<section class="panel">' + (list.length ? list.map(x => txRow(x, true)).join("") : '<p class="empty">' + L("Belum ada catatan di bulan ini.", "Nothing recorded this month.") + '</p>') + '</section>' +
+      (db.t.length ? '<button class="btn ghost" data-a="csv">' + L("Simpan semua catatan sebagai file (CSV)", "Save all records as a file (CSV)") + '</button>' : "");
+  },
+  bu(){
+    const sp = spentBy(S.m);
+    const rows = allCats().map(c => {
+      const lim = +db.bu[c[0]] || 0, s = sp[c[0]] || 0, cl = !lim ? "" : s > lim ? "bad" : s >= lim * .8 ? "warn" : "ok";
+      return '<div class="brow"><div class="rowh"><span>' + c[1] + " " + cn(c) + '</span><input data-bu="' + c[0] + '" data-money inputmode="numeric" placeholder="' + L("Batas", "Limit") + '" aria-label="' + L("Batas ", "Limit for ") + cn(c) + '" value="' + (lim ? fmtN(lim) : "") + '"></div>' +
+        (lim ? '<div class="bar"><i class="' + cl + '" style="width:' + Math.min(100, s / lim * 100) + '%"></i></div><small class="' + (cl === "bad" ? "bad" : "") + '">' + L("Terpakai ", "Used ") + rp(s) + L(" dari ", " of ") + rp(lim) + (s > lim ? L(". Sudah lewat!", ". Over the limit!") : cl === "warn" ? L(". Hampir habis!", ". Almost used up!") : "") + '</small>' : (s ? '<small>' + L("Terpakai ", "Used ") + rp(s) + '</small>' : "")) + (c[4] ? '<div style="text-align:right;margin-top:6px">' + delBtn("delcc", c[0]) + '</div>' : "") + '</div>';
+    }).join("");
+    return '<section class="panel">' + mnav() + '<p class="hint">' + L("Tentukan batas uang keluar tiap bulan untuk hal yang ingin kamu jaga. Kosongkan kalau tidak perlu.", "Set a monthly limit for what you want to keep in check. Leave empty if not needed.") + '</p></section><section class="panel" id="bsum" style="position:sticky;top:8px;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.35)">' + buSumHtml(allCats().reduce((a, c) => a + (+db.bu[c[0]] || 0), 0), 0) + '</section><section class="panel">' + rows + '</section>' +
+      '<section class="panel"><span class="label">' + L("Tambah jatah belanja", "Add a spending limit") + '</span><label class="fld"><span>' + L("Judul jatah belanja", "Title") + '</span><input id="ccn" maxlength="30" autocomplete="off" placeholder="' + L("Contoh: Jajan anak, Kopi", "Example: Coffee, Kids' snacks") + '"></label><label class="fld"><span>' + L("Batas tiap bulan (Rp, boleh kosong)", "Monthly limit (Rp, optional)") + '</span><input id="ccl" data-money inputmode="numeric" autocomplete="off"></label><button class="btn" data-a="addcc">' + L("Tambah jatah belanja", "Add spending limit") + '</button></section>';
+  },
+  go(){
+    const rows = db.g.map(g => { const p = Math.min(100, g.s / g.a * 100); return '<div class="brow"><div class="rowh"><b>' + esc(g.n) + '</b>' + delBtn("delg", g.id) + '</div><div class="bar"><i style="width:' + p + '%"></i></div><small>' + rp(g.s) + L(" dari ", " of ") + rp(g.a) + (g.s >= g.a ? L(". Tercapai! 🎉", ". Reached! 🎉") : " (" + Math.floor(p) + "%)") + '</small>' +
+      '<div class="two" style="margin-top:8px"><input id="gs_' + g.id + '" data-money inputmode="numeric" placeholder="' + L("Berapa?", "How much?") + '" aria-label="' + L("Jumlah ditabung", "Amount saved") + '"><button class="btn ghost" data-a="sav" data-v="' + g.id + '">' + L("Tambah", "Add") + '</button></div></div>'; }).join("");
+    return '<section class="panel"><span class="label">' + L("Tabunganmu", "Your savings") + '</span>' + (rows || '<p class="empty">' + L("Belum ada tabungan. Buat satu di bawah, misalnya dana darurat.", "No savings yet. Create one below, like an emergency fund.") + '</p>') + '</section>' +
+      '<section class="panel"><span class="label">' + L("Buat tabungan baru", "New savings") + '</span><label class="fld"><span>' + L("Untuk apa?", "What for?") + '</span><input id="gn" maxlength="40" autocomplete="off" placeholder="' + L("Contoh: Dana darurat", "Example: Emergency fund") + '"></label><label class="fld"><span>' + L("Mau terkumpul berapa? (Rp)", "How much to save? (Rp)") + '</span><input id="ga" data-money inputmode="numeric" autocomplete="off"></label><button class="btn" data-a="addg">' + L("Buat tabungan", "Create") + '</button></section>';
+  },
+  wa(){
+    const rows = db.w.map(w => '<div class="brow"><div class="rowh"><b>' + esc(w.n) + '</b><b class="' + (bal(w) < 0 ? "bad" : "") + '">' + rp(bal(w)) + '</b></div><div class="rowh" style="margin-top:8px"><small>' + L("Saldo awal", "Starting balance") + '</small><input data-wb="' + w.id + '" data-money inputmode="numeric" value="' + (+w.b ? fmtN(w.b) : "") + '" placeholder="0" aria-label="' + L("Saldo awal ", "Starting balance ") + esc(w.n) + '"></div><div style="text-align:right;margin-top:8px">' + delBtn("delw", w.id) + '</div></div>').join("");
+    return back() + '<section class="panel"><span class="label">' + L("Dompet saya", "My wallets") + '</span>' + rows + '<p class="hint">' + L("Pakai satu dompet saja sudah cukup. Tambah dompet kalau uangmu terpisah, misalnya tunai dan rekening bank.", "One wallet is enough. Add more if your money is split, like cash and a bank account.") + '</p></section>' +
+      '<section class="panel"><span class="label">' + L("Tambah dompet", "Add a wallet") + '</span><label class="fld"><span>' + L("Nama dompet", "Wallet name") + '</span><input id="wn" maxlength="30" autocomplete="off" placeholder="' + L("Contoh: Rekening BCA", "Example: Bank account") + '"></label><label class="fld"><span>' + L("Uang di dalamnya (Rp)", "Money in it (Rp)") + '</span><input id="wb" data-money inputmode="numeric" autocomplete="off"></label><button class="btn" data-a="addw">' + L("Tambah dompet", "Add wallet") + '</button></section>' +
+      (db.w.length > 1 ? '<section class="panel"><span class="label">' + L("Pindahkan uang", "Move money") + '</span><div class="two"><label class="fld"><span>' + L("Dari", "From") + '</span><select id="mf">' + wopts(db.w[0].id) + '</select></label><label class="fld"><span>' + L("Ke", "To") + '</span><select id="mt">' + wopts(db.w[1].id) + '</select></label></div><label class="fld"><span>' + L("Berapa? (Rp)", "How much? (Rp)") + '</span><input id="ma" data-money inputmode="numeric" autocomplete="off"></label><button class="btn" data-a="mv">' + L("Pindahkan", "Move") + '</button></section>' : "");
+  }
+};
+
+function warns(){ const sp = spentBy(thisM()); return allCats().map(c => { const lim = +db.bu[c[0]] || 0, s = sp[c[0]] || 0; return lim && s >= lim * .8 ? {c, lim, s, p:s / lim} : null; }).filter(Boolean).sort((a, b) => b.p - a.p); }
+function warnMsg(f){
+  let m = L("Tersimpan ✓", "Saved ✓"), ms = 0;
+  if(f.k === "out"){ const lim = +db.bu[f.c] || 0, c = allCats().find(x => x[0] === f.c);
+    if(lim && c){ const s = spentBy(f.d.slice(0, 7))[f.c] || 0, n = cr(c);
+      if(s > lim){ m = "⚠️ " + L("Jatah " + n + " sudah lewat batas!", "The " + n + " limit is over!"); ms = 4500; }
+      else if(s >= lim * .8){ m = "⚠️ " + L("Jatah " + n + " hampir habis (" + Math.floor(s / lim * 100) + "%)", "The " + n + " limit is almost used up (" + Math.floor(s / lim * 100) + "%)"); ms = 4500; } } }
+  return [m, ms];
+}
+function paint(){
+  $("t").textContent = L("KEUANGAN", "FINANCE");
+  $("tabs").hidden = locked;
+  $("bGd").textContent = "📖 " + L("Panduan", "Guide"); $("bGd").hidden = locked;
+  $("tabs").innerHTML = TABS.map(t => '<button class="tab' + (S.tab === t[0] ? " on" : "") + '" data-a="tab" data-v="' + t[0] + '">' + L(t[1], t[2]) + '</button>').join("");
+  $("v").innerHTML = locked ? lockScreen() : VIEWS[S.tab]();
+  if(locked){ lockTick(); setTimeout(() => { const i = $("lkp"); if(i) i.focus(); }, 60); const c = lcfg(); if(c && !bioAuto){ bioAuto = true; setTimeout(askBio, 350); } }
+}
+function grab(){
+  if(S.tab !== "add" || !$("fa")) return;
+  const f = S.f; f.a = $("fa").value; f.n = $("fn").value; f.d = $("fd").value || f.d; if($("fw")) f.w = $("fw").value;
+}
+function arm(b, fn){ if(b.dataset.arm){ fn(); return; } b.dataset.arm = "1"; b.dataset.o = b.textContent; b.textContent = L("Hapus?", "Delete?"); setTimeout(() => { if(b.isConnected){ delete b.dataset.arm; b.textContent = b.dataset.o; } }, 3000); }
+/* ===== CADANGAN: simpan semua data keuangan ke file JSON, dan pulihkan dari file (mis. saat ganti HP) =====
+   Isi file: { app:"satu-titik-keuangan", fmt:1, at, data:db }. Tidak berisi PIN/kode pemulihan. Tidak dienkripsi. */
+function askBox(title, html, yes){
+  return new Promise(res => {
+    const o = document.createElement("div"); o.className = "ovl"; o.style.zIndex = "30";
+    o.setAttribute("role", "alertdialog"); o.setAttribute("aria-modal", "true");
+    o.innerHTML = '<div class="dlg"><h2>' + title + '</h2><p>' + html + '</p><div class="two"><button class="btn ghost" id="bxn" type="button">' + L("Batal", "Cancel") + '</button><button class="btn sure" id="bxy" type="button">' + yes + '</button></div></div>';
+    document.body.appendChild(o);
+    const done = v => { o.remove(); res(v); };
+    o.querySelector("#bxy").addEventListener("click", () => done(true));
+    o.querySelector("#bxn").addEventListener("click", () => done(false));
+    setTimeout(() => { const b = o.querySelector("#bxn"); if(b) b.focus(); }, 50);
+  });
+}
+/* membersihkan isi file sebelum dipakai: tipe, panjang, tanggal, dan id dipastikan wajar */
+function cleanDb(raw){
+  if(!raw || typeof raw !== "object") return null;
+  const d = raw.app === "satu-titik-keuangan" ? raw.data : raw;
+  if(!d || typeof d !== "object" || d.v !== 1 || !Array.isArray(d.w) || !Array.isArray(d.t)) return null;
+  const id = x => String(x == null ? "" : x).replace(/[^\w-]/g, "_").slice(0, 40);
+  const tx = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
+  const amt = n => { n = Math.floor(+n); return isFinite(n) && n > 0 ? Math.min(n, 1e13) : 0; };
+  const ymd = x => /^\d{4}-\d{2}-\d{2}$/.test(String(x)) ? String(x) : "";
+  const out = {v:1, w:[], t:[], bu:{}, g:[], cc:[], ci:[]}, seen = new Set(); let skip = Math.max(0, d.t.length - 50000);
+  d.w.slice(0, 50).forEach(w => { const i = w && id(w.id); if(!i || seen.has("w" + i)) return; seen.add("w" + i); out.w.push({id:i, n:tx(w.n, 30) || "Dompet", t:tx(w.t, 12) || "cash", b:amt(w.b)}); });
+  if(!out.w.length) return null;
+  const wid = new Set(out.w.map(w => w.id));
+  d.t.slice(0, 50000).forEach(x => {
+    if(!x || typeof x !== "object"){ skip++; return; }
+    const k = x.k, i = id(x.id), a = amt(x.a), dt = ymd(x.d), w = id(x.w), w2 = k === "tf" ? id(x.w2) : "";
+    if(!(k === "in" || k === "out" || k === "tf") || !i || !a || !dt || !wid.has(w) || (k === "tf" && (!wid.has(w2) || w2 === w)) || seen.has("t" + i)){ skip++; return; }
+    seen.add("t" + i);
+    out.t.push({id:i, d:dt, k, a, c:k === "tf" ? "" : id(x.c), w, w2, n:tx(x.n, 80)});
+  });
+  if(d.bu && typeof d.bu === "object") Object.keys(d.bu).slice(0, 300).forEach(k => { const a = amt(d.bu[k]); if(a) out.bu[id(k)] = a; });
+  (Array.isArray(d.g) ? d.g : []).slice(0, 100).forEach(x => { const i = x && id(x.id); if(!i || seen.has("g" + i)) return; seen.add("g" + i); out.g.push({id:i, n:tx(x.n, 40) || "Tabungan", a:amt(x.a), s:amt(x.s), d:ymd(x.d)}); });
+  ["cc", "ci"].forEach(key => (Array.isArray(d[key]) ? d[key] : []).slice(0, 100).forEach(x => { const i = x && id(x.id), n = x && tx(x.n, 30); if(!i || !n || seen.has(key + i)) return; seen.add(key + i); out[key].push({id:i, n}); }));
+  return {d:out, skip};
+}
+/* ===== EKSPOR: dua pilihan, "Simpan di HP" (folder Dokumen/Satu Titik) dan "Bagikan" (lembar bagikan) ===== */
+function exportChoice(){
+  return new Promise(res => {
+    const o = document.createElement("div"); o.className = "ovl"; o.style.zIndex = "30";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+    o.innerHTML = '<div class="dlg"><h2>' + L("Ekspor file", "Export file") + '</h2><p>' + L("Mau disimpan atau dibagikan?", "Save it or share it?") + '</p>' +
+      '<button class="btn" id="exs" type="button" style="margin-bottom:8px">💾 ' + L("Simpan di HP", "Save on phone") + '</button>' +
+      '<button class="btn ghost" id="exh" type="button" style="margin-bottom:8px">📤 ' + L("Bagikan", "Share") + '</button>' +
+      '<button class="x" id="exc" type="button">' + L("Batal", "Cancel") + '</button></div>';
+    document.body.appendChild(o);
+    const done = v => { o.remove(); res(v); };
+    o.querySelector("#exs").addEventListener("click", () => done("save"));
+    o.querySelector("#exh").addEventListener("click", () => done("share"));
+    o.querySelector("#exc").addEventListener("click", () => done(""));
+    o.addEventListener("click", e => { if(e.target === o) done(""); });
+  });
+}
+function exportDownload(blob, name){
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+async function exportFile(blob, name, title){
+  const m = await exportChoice(); if(!m) return;
+  if(m === "save"){
+    /* Aplikasi Android: tulis langsung ke Dokumen/Satu Titik */
+    try{
+      const C = parent.Capacitor;
+      if(C && C.isNativePlatform && C.isNativePlatform()){
+        const FS = (C.Plugins && C.Plugins.Filesystem) || (C.registerPlugin && C.registerPlugin("Filesystem"));
+        if(FS){
+          const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+          try{ await FS.requestPermissions(); }catch(e){}
+          try{ await FS.writeFile({ path:"Satu Titik/" + name, data:b64, directory:"DOCUMENTS", recursive:true }); toast(L("Disimpan di Dokumen/Satu Titik.", "Saved to Documents/Satu Titik."), 3500); return; }catch(e){}
+        }
+        /* gagal simpan langsung: buka lembar bagikan supaya bisa disimpan manual */
+        if(parent.stNativeShare && await parent.stNativeShare(blob, name, title)){ toast(L("Pilih tempat menyimpan file.", "Choose where to save the file."), 3500); return; }
+      }
+    }catch(e){}
+    exportDownload(blob, name); toast(L("File diunduh.", "File downloaded."), 3500); return;
+  }
+  try{ if(parent.stNativeShare && await parent.stNativeShare(blob, name, title)) return; }catch(e){}
+  try{ const f = new File([blob], name, {type:blob.type}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title}); return; } }catch(e){ if(e && e.name === "AbortError") return; }
+  exportDownload(blob, name); toast(L("File diunduh.", "File downloaded."), 3500);
+}
+async function backupExport(){
+  const blob = new Blob([JSON.stringify({app:"satu-titik-keuangan", fmt:1, at:new Date().toISOString(), data:db})], {type:"application/json"}), name = "Cadangan_Keuangan_" + today() + ".json";
+  await exportFile(blob, name, "Keuangan");
+}
+let bkIn = null;
+function backupImport(){
+  if(!bkIn){
+    bkIn = document.createElement("input"); bkIn.type = "file"; bkIn.accept = "application/json,.json"; bkIn.style.display = "none"; document.body.appendChild(bkIn);
+    bkIn.addEventListener("change", () => { const f = bkIn.files && bkIn.files[0]; bkIn.value = ""; if(f) backupRead(f); });
+  }
+  bkIn.click();
+}
+function backupRead(f){
+  const bad = () => toast(L("File cadangan tidak valid.", "Invalid backup file."), 3500);
+  if(f.size > 8 * 1048576) return toast(L("File terlalu besar.", "The file is too large."), 3500);
+  const rd = new FileReader();
+  rd.onload = () => { let j = null; try{ j = JSON.parse(String(rd.result || "")); }catch(e){} const c = cleanDb(j); if(!c) return bad(); backupApply(c); };
+  rd.onerror = bad;
+  rd.readAsText(f);
+}
+async function backupApply(c){
+  const n = c.d, have = db.t.length || db.g.length || db.w.length > 1 || db.cc.length || db.ci.length;
+  const info = L(n.t.length + " catatan, " + n.w.length + " dompet, " + n.g.length + " tabungan.", n.t.length + " records, " + n.w.length + " wallets, " + n.g.length + " savings.") + (c.skip ? " " + L(c.skip + " baris rusak dilewati.", c.skip + " damaged rows were skipped.") : "");
+  const yes = await askBox(L("Pulihkan data dari file?", "Restore data from file?"), info + "<br><br>" + L("Semua data keuangan di HP ini akan <b>diganti</b> dengan isi file. Data yang sekarang hilang permanen.", "All finance data on this phone will be <b>replaced</b> by the file. The current data is lost permanently."), L("Ya, pulihkan", "Yes, restore"));
+  if(!yes) return;
+  if(have && !(await secureGate(L("Verifikasi untuk memulihkan data keuangan", "Verify to restore finance data")))) return toast(L("Verifikasi dibatalkan. Data tidak diganti.", "Verification cancelled. Nothing was replaced."), 3500);
+  const old = db; db = n;
+  if(save()){ S.f = newF(); S.m = thisM(); S.tab = "home"; toast(L("Data berhasil dipulihkan ✓", "Data restored ✓"), 3500); paint(); window.scrollTo(0, 0); } else db = old;
+}
+async function csv(){
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"', nm = id => { const w = db.w.find(x => x.id === id); return w ? w.n : ""; };
+  const rows = [["date","type","category","wallet","to_wallet","amount","note"].map(q).join(",")].concat(db.t.slice().sort(byDate).map(x => [x.d, x.k, x.k === "tf" ? "" : catName(x.c, x.k), nm(x.w), nm(x.w2), x.a, x.n].map(q).join(",")));
+  const blob = new Blob(["\ufeff" + rows.join("\n")], {type:"text/csv"}), name = "keuangan.csv";
+  await exportFile(blob, name, "Keuangan");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if(a === "tab"){ grab(); S.tab = v; paint(); window.scrollTo(0, 0); }
+  else if(a === "mm"){ S.m = mShift(S.m, +v); paint(); }
+  else if(a === "new"){ S.f = newF(v); S.tab = "add"; paint(); window.scrollTo(0, 0); }
+  else if(a === "cat"){ grab(); S.f.c = v; paint(); }
+  else if(a === "addtx"){
+    grab(); const f = S.f, amt = num(f.a);
+    if(!amt) return toast(L("Isi jumlah uangnya dulu.", "Enter the amount first."));
+    if(!/^\d{4}-\d\d-\d\d$/.test(f.d)) return toast(L("Isi tanggalnya dulu.", "Enter the date first."));
+    db.t.push({id:uid(), d:f.d, k:f.k, a:amt, c:f.c, w:f.w, w2:"", n:f.n.trim().slice(0, 80)});
+    if(save()){ const wm = warnMsg(f); S.m = f.d.slice(0, 7); S.f = newF(); S.tab = "home"; toast(wm[0], wm[1]); paint(); window.scrollTo(0, 0); } else db.t.pop();
+  }
+  else if(a === "deltx") arm(b, () => { db.t = db.t.filter(x => x.id !== v); save(); paint(); });
+  else if(a === "addw"){
+    const n = $("wn").value.trim(); if(!n) return toast(L("Isi nama dompetnya dulu.", "Enter a wallet name first."));
+    db.w.push({id:uid(), n:n.slice(0, 30), t:"cash", b:num($("wb").value)}); if(save()){ toast(L("Dompet ditambahkan ✓", "Wallet added ✓")); paint(); }
+  }
+  else if(a === "delw") arm(b, () => {
+    if(db.t.some(x => x.w === v || x.w2 === v)) return toast(L("Dompet ini sudah punya catatan, jadi tidak bisa dihapus.", "This wallet has records, so it can't be deleted."));
+    if(db.w.length < 2) return toast(L("Harus ada minimal satu dompet.", "You need at least one wallet."));
+    db.w = db.w.filter(x => x.id !== v); S.f = newF(); save(); paint();
+  });
+  else if(a === "mv"){
+    const f = $("mf").value, t = $("mt").value, amt = num($("ma").value);
+    if(!amt) return toast(L("Isi jumlah uangnya dulu.", "Enter the amount first."));
+    if(f === t) return toast(L("Pilih dua dompet yang berbeda.", "Pick two different wallets."));
+    db.t.push({id:uid(), d:today(), k:"tf", a:amt, c:"", w:f, w2:t, n:""}); if(save()){ toast(L("Uang dipindahkan ✓", "Money moved ✓")); paint(); } else db.t.pop();
+  }
+  else if(a === "addg"){
+    const n = $("gn").value.trim(), amt = num($("ga").value); if(!n || !amt) return toast(L("Isi tujuan dan jumlahnya dulu.", "Enter what it's for and the amount."));
+    db.g.push({id:uid(), n:n.slice(0, 40), a:amt, s:0, d:""}); if(save()){ toast(L("Tabungan dibuat ✓", "Savings created ✓")); paint(); }
+  }
+  else if(a === "sav"){
+    const x = num($("gs_" + v).value), g = db.g.find(y => y.id === v); if(!g || !x) return toast(L("Isi jumlahnya dulu.", "Enter the amount first."));
+    g.s += x; if(save()){ toast(g.s >= g.a ? L("Tabungan tercapai! 🎉", "Goal reached! 🎉") : L("Tabungan bertambah ✓", "Savings added ✓")); paint(); } else g.s -= x;
+  }
+  else if(a === "delg") arm(b, () => { db.g = db.g.filter(x => x.id !== v); save(); paint(); });
+  else if(a === "newcat"){ grab(); S.f.nc = !S.f.nc; paint(); }
+  else if(a === "mkcat"){
+    const n = $("fnc").value.trim(), inc = S.f.k === "in"; if(!n) return toast(inc ? L("Isi nama kategorinya dulu.", "Enter a category name first.") : L("Isi nama jatah belanjanya dulu.", "Enter a name first."));
+    grab(); const id = "c_" + uid(), arr = inc ? db.ci : db.cc; arr.push({id, n:n.slice(0, 30)});
+    if(save()){ S.f.c = id; S.f.nc = false; toast(inc ? L("Kategori dibuat ✓", "Category created ✓") : L("Jatah belanja dibuat ✓", "Spending limit created ✓")); paint(); } else arr.pop();
+  }
+  else if(a === "addcc"){
+    const n = $("ccn").value.trim(); if(!n) return toast(L("Isi judul jatah belanjanya dulu.", "Enter a title first."));
+    const id = "c_" + uid(), lim = num($("ccl").value); db.cc.push({id, n:n.slice(0, 30)}); if(lim) db.bu[id] = lim;
+    if(save()){ toast(L("Jatah belanja ditambahkan ✓", "Spending limit added ✓")); paint(); } else { db.cc.pop(); delete db.bu[id]; }
+  }
+  else if(a === "delcc") arm(b, () => {
+    if(db.t.some(x => x.c === v)) return toast(L("Jatah ini sudah dipakai di catatan, jadi tidak bisa dihapus.", "This one is used in records, so it can't be deleted."));
+    db.cc = db.cc.filter(x => x.id !== v); delete db.bu[v]; if(S.f.c === v) S.f.c = "food"; save(); paint();
+  });
+  else if(a === "askreset"){
+    $("ovT").textContent = L("Yakin ingin menghapus semua data keuangan kamu?", "Are you sure you want to delete all your financial data?");
+    $("ovP").innerHTML = L("Semua catatan, dompet, jatah belanja, dan tabungan akan dihapus. <b>Setelah dihapus, data keuangan kamu hilang permanen</b> dan tidak bisa dikembalikan. Jika sudah masuk akun, salinan di akun juga ikut terhapus.", "All records, wallets, spending limits, and savings will be deleted. <b>Once deleted, your financial data is gone permanently</b> and can't be restored. If you're signed in, the copy in your account is deleted too.");
+    $("ovNo").textContent = L("Batal", "Cancel"); document.querySelector(".btn.sure").textContent = L("Ya, hapus semua", "Yes, delete all");
+    $("ovl").hidden = false; $("ovNo").focus();
+  }
+  else if(a === "cancelreset") $("ovl").hidden = true;
+  else if(a === "doreset") doReset();
+  else if(a === "delci") arm(b, () => {
+    if(db.t.some(x => x.c === v)) return toast(L("Kategori ini sudah dipakai di catatan, jadi tidak bisa dihapus.", "This category is used in records, so it can't be deleted."));
+    grab(); db.ci = db.ci.filter(x => x.id !== v); S.f.c = "sal"; save(); paint();
+  });
+  else if(a === "csv") csv();
+  else if(a === "bkexp") backupExport();
+  else if(a === "bkimp") backupImport();
+  else if(a === "lkset") lkSet();
+  else if(a === "lkchg") lkChg();
+  else if(a === "lkoff") lkOff();
+  else if(a === "lkbio") lkBio();
+  else if(a === "lkgo") unlockWith($("lkp") ? $("lkp").value : "");
+  else if(a === "lkbioask") askBio(true);
+  else if(a === "lkdev") lkDev();
+  else if(a === "lkdevoff") lkDevOff();
+  else if(a === "lkapp") lkApp();
+  else if(a === "lktodev") lkToDev();
+  else if(a === "lkappoff") lkAppOff();
+  else if(a === "lkforgot") lkForgot(b);
+  else if(a === "lkrecnew") lkRecNew();
+  else if(a === "lkrecuse") lkRecUse();
+  else if(a === "lkrecmode") lkRecGate();
+  else if(a === "lkrecok"){ recShow = ""; paint(); }
+  else if(a === "lkreccopy"){ try{ navigator.clipboard.writeText(recShow).then(() => toast(L("Kode disalin.", "Code copied."))).catch(() => toast(L("Tidak bisa menyalin. Catat manual.", "Couldn't copy. Write it down."))); }catch(e){ toast(L("Tidak bisa menyalin. Catat manual.", "Couldn't copy. Write it down.")); } }
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape") $("ovl").hidden = true; if(e.key === "Enter" && e.target && e.target.id === "lkp") unlockWith(e.target.value); });
+document.addEventListener("input", e => { const t = e.target; if(t.hasAttribute && t.hasAttribute("data-money")){ const n = num(t.value); t.value = n ? fmtN(n) : ""; }
+  if(t.hasAttribute && t.hasAttribute("data-pin")){ t.value = t.value.replace(/\D/g, "").slice(0, 8); if(t.id === "lkp"){ const c = lcfg(); if(c && t.value.length === (+c.l || 0)) unlockWith(t.value); } } });
+document.addEventListener("input", e => { const t = e.target; if(t && t.matches && t.matches("[data-bu],#ccl")) buUpdate(); });
+document.addEventListener("change", e => {
+  const t = e.target; if(!t.dataset) return;
+  if(t.dataset.bu){ const n = num(t.value); if(n) db.bu[t.dataset.bu] = n; else delete db.bu[t.dataset.bu]; save(); paint(); }
+  else if(t.dataset.wb){ const w = db.w.find(x => x.id === t.dataset.wb); if(w){ w.b = num(t.value); save(); paint(); } }
+  else if(t.dataset.lg !== undefined){ const c = lcfg(); if(c){ c.g = +t.value || 0; lsave(c); } }
+});
+window.addEventListener("storage", e => {
+  if(DEMO) return;
+  if((!e.key || e.key === LK) && !lcfg()){ locked = false; paint(); }
+  if(!e.key || e.key === "kg_lang"){ const l = readLang(); if(l !== lang){ grab(); lang = l; paint(); } }
+  if(!e.key || e.key === K){ grab(); db = load(); if(!db.w.some(w => w.id === S.f.w)) S.f = newF(S.f.k); paint(); }
+});
+paint();
+
+/* ===== TUTORIAL PEMULA (offline, gaya Gems Arena) =====
+   Pertama kali membuka menu Keuangan: sorotan langkah demi langkah memakai DATA CONTOH di memori (DEMO), tanpa internet, tanpa login,
+   dan tidak ada yang disimpan atau disinkronkan. Lalu latihan: pengguna mencatat satu pengeluaran sungguhan (di data contoh).
+   Penanda selesai: kunci kg_tut. Tombol "📖 Panduan" membuka aturan tertulis dan tombol "Ulangi tutorial". */
+(function(){
+  const TK = "kg_tut"; let T = null, REAL = null;
+  const tdone = () => { try{ return !!localStorage.getItem(TK); }catch(e){ return false; } };
+  const tmark = () => { try{ localStorage.setItem(TK, "1"); }catch(e){} };
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; };
+  const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight);
+  const demo = () => { const d = today(); return {v:1, w:[{id:"w1", n:"Tunai", t:"cash", b:0}], t:[
+    {id:"d1", d, k:"in", a:3000000, c:"sal", w:"w1", w2:"", n:L("Gaji bulan ini", "This month's salary")},
+    {id:"d2", d, k:"out", a:410000, c:"food", w:"w1", w2:"", n:L("Makan bulan ini", "Food this month")},
+    {id:"d3", d, k:"out", a:20000, c:"trans", w:"w1", w2:"", n:L("Ongkos", "Fare")}],
+    bu:{food:500000, trans:100000}, g:[{id:"g1", n:L("Dana darurat", "Emergency fund"), a:5000000, s:750000, d:""}], cc:[], ci:[]}; };
+
+  const nav = tb => S.tab === tb ? null : tb === "wa" ? (S.tab === "home" ? ['#v [data-v="wa"]', L("Ketuk <b>Dompet saya</b>.", "Tap <b>My wallets</b>.")] : ['.tab[data-v="home"]', L("Kembali ke <b>Beranda</b> dulu.", "Go back to <b>Home</b> first.")]) : ['.tab[data-v="' + tb + '"]', L("Buka tab ini.", "Open this tab.")];
+  const val = id => { const e = $(id); return e ? e.value.trim() : ""; };
+  const savedSum = () => db.g.reduce((s, g) => s + g.s, 0), tfN = () => db.t.filter(x => x.k === "tf").length;
+  /* latihan: i = nilai awal, d = sudah selesai?, g = [elemen yang disorot, petunjuk] */
+  const PR = {
+    out:{i:() => db.t.length, d:n => db.t.length > n, g:() => {
+      if(S.tab === "add") return !num(val("fa")) ? ["#fa", L("Ketik jumlahnya, misalnya 25.000.", "Type an amount, for example 25,000.")] : ['[data-a="addtx"]', L("Pilih kategori kalau perlu, lalu ketuk <b>Simpan</b>.", "Pick a category if you like, then tap <b>Save</b>.")];
+      if(S.tab === "home") return ["#v .btn.out", L("Ketuk <b>－ Uang keluar</b> untuk mencatat pengeluaran.", "Tap <b>－ Money out</b> to record an expense.")];
+      return ['.tab[data-v="home"]', L("Kembali ke <b>Beranda</b> lewat tab ini.", "Go back to <b>Home</b> with this tab.")]; }},
+    limit:{i:() => 0, d:() => +db.bu.fun > 0, g:() => nav("bu") || ['[data-bu="fun"]', L("Isi batas <b>Hiburan</b>, misalnya 100.000, lalu ketuk di luar kolom atau tekan Enter.", "Enter a <b>Fun</b> limit, for example 100,000, then tap outside the field or press Enter.")]},
+    sav:{i:() => db.g.length, d:n => db.g.length > n, g:() => nav("go") || (!val("gn") ? ["#gn", L("Isi tujuannya, misalnya Liburan.", "Enter what it's for, for example Holiday.")] : !num(val("ga")) ? ["#ga", L("Isi targetnya, misalnya 2.000.000.", "Enter the target, for example 2,000,000.")] : ['[data-a="addg"]', L("Ketuk <b>Buat tabungan</b>.", "Tap <b>Create</b>.")])},
+    savadd:{i:savedSum, d:n => savedSum() > n, g:() => { const x = nav("go"); if(x) return x; const g = db.g[db.g.length - 1]; if(!g) return ["#v .panel", ""];
+      return !num(val("gs_" + g.id)) ? ["#gs_" + g.id, L("Isi jumlah yang ditabung, misalnya 100.000.", "Enter the amount saved, for example 100,000.")] : ['[data-a="sav"][data-v="' + g.id + '"]', L("Ketuk <b>Tambah</b>.", "Tap <b>Add</b>.")]; }},
+    wal:{i:() => db.w.length, d:n => db.w.length > n, g:() => nav("wa") || (!val("wn") ? ["#wn", L("Isi nama dompet, misalnya Rekening BCA.", "Enter a wallet name, for example Bank account.")] : ['[data-a="addw"]', L("Ketuk <b>Tambah dompet</b> (saldo awal boleh kosong).", "Tap <b>Add wallet</b> (starting balance is optional).")])},
+    mv:{i:tfN, d:n => db.w.length < 2 || tfN() > n, g:() => nav("wa") || (!num(val("ma")) ? ["#ma", L("Isi jumlah yang dipindahkan, misalnya 50.000.", "Enter the amount to move, for example 50,000.")] : ['[data-a="mv"]', L("Ketuk <b>Pindahkan</b>.", "Tap <b>Move</b>.")])}
+  };
+  const STEPS = () => [
+    {c:1, tab:"home", t:L("👋 Selamat datang di Keuangan!", "👋 Welcome to Finance!"), d:L("Tutorial ini berjalan <b>offline</b> dengan data contoh: tanpa internet, tanpa login, dan <b>tidak ada yang tersimpan</b> di HP-mu. Ada 5 latihan singkat. Tiap latihan bisa dilewati.", "This tutorial runs <b>offline</b> with sample data: no internet, no sign-in, and <b>nothing is saved</b> on your phone. There are 5 short practices, and each can be skipped.")},
+    {tab:"home", q:"#v .panel", t:L("1. Uang kamu sekarang", "1. Your money now"), d:L("Jumlah saldo semua dompet, dihitung otomatis: saldo awal + uang masuk − uang keluar. Di bawahnya ada total masuk dan keluar bulan ini, dan sisa jatah belanja.", "The balance of all your wallets, worked out automatically: starting balance + money in − money out. Below are this month's totals and what's left of your spending limits.")},
+    {tab:"home", q:'#v section.panel[style*="border-color"]', t:L("2. Peringatan jatah belanja", "2. Spending limit alerts"), d:L("Kalau pemakaian satu kategori mencapai 80% jatahnya, muncul <b>hampir habis</b>. Kalau melewati jatah, muncul <b>sudah lewat</b> (kotak merah). Di contoh, Makan sudah 82%.", "When a category reaches 80% of its limit you see <b>almost used up</b>. Past the limit you see <b>over by</b> (red box). In the sample, Food is at 82%.")},
+    {tab:"home", q:"#v .two", t:L("3. Uang masuk dan keluar", "3. Money in and out"), d:L("Dua tombol yang paling sering dipakai. <b>Uang masuk</b> saat menerima uang (Gaji, Usaha, Hadiah), <b>Uang keluar</b> saat memakai uang (Makan, Transport, dan lainnya). Kita coba catat pengeluaran.", "The two buttons you'll use most. <b>Money in</b> when you receive money (Salary, Business, Gift), <b>Money out</b> when you spend (Food, Transport, and more). Let's record an expense.")},
+    {tab:"add", q:"#fa", t:L("4. Isi jumlahnya", "4. Enter the amount"), d:L("Ketik jumlah dalam rupiah. Titik pemisah ribuan muncul otomatis.", "Type the amount in rupiah. Thousand separators appear automatically.")},
+    {tab:"add", q:".cats", t:L("5. Pilih kategori", "5. Pick a category"), d:L("Pilih untuk apa uangnya. Untuk uang keluar ada tombol <b>＋ Tambah</b> untuk membuat jatah belanja sendiri. Untuk uang masuk, tombol <b>Lainnya</b> membuat kategori baru.", "Pick what the money is for. For money out, <b>＋ Add</b> creates your own spending limit. For money in, <b>Other</b> creates a new category.")},
+    {tab:"add", q:"#fn", t:L("6. Catatan (boleh kosong)", "6. Note (optional)"), d:L("Tulis keterangan singkat supaya mudah diingat di Riwayat, misalnya \"makan siang\".", "Add a short note so it's easy to recognise in History, for example \"lunch\".")},
+    {tab:"add", q:"#v details", t:L("7. Tanggal dan dompet", "7. Date and wallet"), d:L("Tanggal otomatis hari ini. Ketuk di sini untuk mengubahnya, misalnya mencatat pengeluaran kemarin. Kalau punya lebih dari satu dompet, pilih dompetnya juga di sini.", "The date defaults to today. Tap here to change it, for example to log yesterday's spending. With more than one wallet, pick the wallet here too.")},
+    {c:1, prac:"out", tab:"add", t:L("Latihan 1: catat pengeluaran 🎮", "Practice 1: record an expense 🎮"), d:L("Sekarang coba sendiri. Aku akan menyorot yang perlu diketuk. Ini data contoh, jadi aman.", "Now try it yourself. I'll highlight what to tap. This is sample data, so it's safe."), nl:L("Mulai latihan ›", "Start practice ›")},
+    {c:1, tab:"home", t:L("🎉 Catatan pertamamu!", "🎉 Your first record!"), d:L("Saldo langsung berkurang dan catatan muncul di <b>Terakhir dicatat</b>. Kalau jatah kategori itu hampir habis, muncul peringatan.", "Your balance dropped right away and the record shows under <b>Latest</b>. If that category's limit is nearly used up, an alert appears.")},
+    {tab:"hist", q:"#v .mnav", t:L("8. Riwayat: pilih bulan", "8. History: pick a month"), d:L("Tab <b>Riwayat</b> menampilkan catatan per bulan. Geser bulan dengan ‹ ›. Di bawahnya ada total uang masuk, keluar, dan sisa bulan itu.", "The <b>History</b> tab shows records by month. Switch months with ‹ ›. Below are that month's money in, out, and what's left.")},
+    {tab:"hist", q:"#v > .panel:nth-child(2)", t:L("9. Uang keluar untuk apa saja", "9. Where the money went"), d:L("Rincian pengeluaran per kategori, dari yang terbesar, lengkap dengan bar. Cocok untuk melihat kebiasaan belanjamu.", "Spending by category, largest first, with bars. Handy for spotting your habits.")},
+    {tab:"hist", q:"#v > .panel:nth-child(3)", t:L("10. Daftar catatan", "10. Record list"), d:L("Semua catatan bulan itu. Salah catat? Ketuk <b>✕</b> dua kali untuk menghapus (ketukan pertama berubah jadi \"Hapus?\").", "Every record of that month. Wrong entry? Tap <b>✕</b> twice to delete it (the first tap turns into \"Delete?\").")},
+    {tab:"hist", q:'#v [data-a="csv"]', t:L("11. Simpan sebagai CSV", "11. Save as CSV"), d:L("Simpan semua catatan sebagai file tabel (CSV) yang bisa dibuka di Excel atau aplikasi spreadsheet.", "Save all records as a table file (CSV) you can open in Excel or any spreadsheet app.")},
+    {tab:"bu", q:"#bsum", t:L("12. Jatah belanja", "12. Spending limits"), d:L("Batas pengeluaran tiap bulan untuk tiap kategori. Panel ini menjumlah semua jatah dan membandingkannya dengan pemasukan bulan ini (<b>Sisa setelah jatah</b>). Kalau jatah melebihi pemasukan, kamu diberi peringatan.", "A monthly spending cap per category. This panel adds up all limits and compares them with this month's income (<b>Left after limits</b>). If limits exceed income, you get a warning.")},
+    {c:1, prac:"limit", tab:"bu", t:L("Latihan 2: atur jatah 🎮", "Practice 2: set a limit 🎮"), d:L("Coba atur jatah belanja untuk kategori Hiburan.", "Try setting a limit for the Fun category."), nl:L("Mulai latihan ›", "Start practice ›")},
+    {tab:"bu", q:"#v > .panel:last-child", t:L("13. Jatah buatanmu sendiri", "13. Your own limits"), d:L("Selain 7 kategori bawaan, tambahkan jatah sendiri (misalnya Kopi). Jatah yang sudah dipakai di catatan tidak bisa dihapus.", "Besides the 7 built-in categories, add your own (like Coffee). A limit already used in records can't be deleted.")},
+    {tab:"go", q:"#v .brow", t:L("14. Tabungan", "14. Savings"), d:L("Satu pos untuk satu tujuan, dengan target jumlah dan bar kemajuan. Saat target tercapai muncul tanda 🎉. Hapus pos dengan ✕ (dua kali).", "One pot per goal, with a target and a progress bar. Reaching the target shows 🎉. Delete a pot with ✕ (twice).")},
+    {c:1, prac:"sav", tab:"go", t:L("Latihan 3: buat tabungan 🎮", "Practice 3: create savings 🎮"), d:L("Buat satu tabungan baru, misalnya Liburan.", "Create a new savings pot, for example Holiday."), nl:L("Mulai latihan ›", "Start practice ›")},
+    {c:1, prac:"savadd", tab:"go", t:L("Latihan 4: menabung 🎮", "Practice 4: save some 🎮"), d:L("Sekarang tambahkan uang ke tabungan yang baru kamu buat.", "Now add money to the pot you just created."), nl:L("Mulai latihan ›", "Start practice ›")},
+    {tab:"home", q:'#v [data-v="wa"]', t:L("15. Dompet saya", "15. My wallets"), d:L("Satu dompet sudah cukup. Tambah dompet kalau uangmu terpisah (tunai, rekening bank, e-wallet). Isi <b>saldo awal</b> untuk uang yang sudah ada sebelum mulai mencatat.", "One wallet is enough. Add more if your money is split (cash, bank, e-wallet). Set a <b>starting balance</b> for money you already had before recording.")},
+    {c:1, prac:"wal", tab:"wa", t:L("Latihan 5: tambah dompet 🎮", "Practice 5: add a wallet 🎮"), d:L("Tambahkan satu dompet baru, lalu kita pindahkan uang ke dalamnya.", "Add a new wallet, then we'll move money into it."), nl:L("Mulai latihan ›", "Start practice ›")},
+    {c:1, prac:"mv", tab:"wa", t:L("Latihan 5b: pindahkan uang 🎮", "Practice 5b: move money 🎮"), d:L("<b>Pindahkan uang</b> hanya memindah antar dompet, total uangmu tidak berubah. Dompet yang sudah punya catatan tidak bisa dihapus.", "<b>Move money</b> only moves it between wallets, so your total doesn't change. A wallet that already has records can't be deleted."), nl:L("Mulai latihan ›", "Start practice ›")},
+    {tab:"home", q:'#v [data-a="bkexp"]', t:L("16. Cadangkan dan pulihkan", "16. Back up and restore"), d:L("<b>Cadangkan data</b> menyimpan semua catatan ke file (simpan di HP atau bagikan). <b>Pulihkan dari file</b> dipakai saat ganti HP: data di HP diganti isi file, dan diminta verifikasi dulu. File tidak dienkripsi dan tidak berisi PIN.", "<b>Back up data</b> saves all records to a file (save on phone or share). <b>Restore from file</b> is for switching phones: it replaces data on the phone with the file, after verification. The file isn't encrypted and has no PIN.")},
+    {tab:"home", q:'#v [data-v="lk"]', t:L("17. Kunci menu", "17. Lock menu"), d:L("Supaya hanya kamu yang bisa membuka menu ini, dengan sidik jari, PIN, atau pola HP. Kunci ini hanya mengunci tampilan, bukan enkripsi.", "So only you can open this menu, using your phone's fingerprint, PIN, or pattern. The lock only hides the view, it is not encryption.")},
+    {tab:"home", q:'#v [data-a="askreset"]', t:L("18. Reset dan sinkronisasi", "18. Reset and sync"), d:L("<b>Reset semua catatan</b> menghapus semuanya, perlu verifikasi, dan tidak bisa dibatalkan. Data disimpan di HP dan tersalin ke akun hanya bila kamu masuk akun dan sinkronisasi aktif.", "<b>Reset all records</b> deletes everything, needs verification, and can't be undone. Data is stored on your phone and copied to your account only if you're signed in with sync on.")},
+    {c:1, tab:"home", t:L("Siap! 🚀", "All set! 🚀"), d:L("Data contoh akan dihapus dan tidak ada yang tersimpan. Mulai catat uangmu sendiri. Aturan lengkap dan tanya jawab ada di tombol <b>📖 Panduan</b>, tempat kamu juga bisa mengulang tutorial ini.", "The sample data will be removed and nothing was saved. Start recording your own money. The full guide and Q&A are under <b>📖 Guide</b>, where you can also replay this tutorial."), nl:L("Mulai mencatat ▶", "Start recording ▶")}];
+
+
+  function end(){
+    if(!T) return;
+    clearInterval(T.iv); clearInterval(T.pi); ["tutB", "tutP", "tutO"].forEach(i => { const x = $(i); if(x) x.remove(); });
+    window.removeEventListener("resize", place); document.removeEventListener("keydown", kh, true);
+    try{ if(T.f && T.f.focus) T.f.focus(); }catch(e){}
+    T = null; DEMO = false; db = REAL; REAL = null; S.f = newF(); S.m = thisM(); S.tab = "home"; paint(); window.scrollTo(0, 0);
+  }
+  function done(){ if(!T) return; tmark(); end(); }
+  function kh(e){ if(T && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } }
+  function place(){
+    if(!T) return; const s = T.s[T.i], o = $("tutO"), h = $("tutH"), c = $("tutC"); if(!o || !h || !c) return;
+    const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = s.q ? document.querySelector(s.q) : null; let y;
+    if(s.q && vis(e)){
+      const r = e.getBoundingClientRect(), p = 6; o.className = ""; h.style.display = "block";
+      h.style.left = (r.left - p) + "px"; h.style.top = (r.top - p) + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = (r.height + p * 2) + "px";
+      if(vh - (r.bottom + p) - 12 >= ch) y = r.bottom + p + 12; else if(r.top - p - 12 >= ch) y = r.top - p - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function render(){
+    const s = T.s[T.i], n = T.s.length, c = $("tutC"), last = T.i === n - 1; c.innerHTML = "";
+    c.appendChild(mk("b", "", s.t));
+    if(s.d){ const p = mk("p"); p.innerHTML = s.d; c.appendChild(p); }
+    const f = mk("div", "tutf"), sm = mk("small", "", (T.i + 1) + " / " + n), sk = mk("button", "sk", L("Lewati", "Skip")), pv = mk("button", "", "‹"), nx = mk("button", "go", s.nl || (last ? L("Selesai ✓", "Done ✓") : L("Lanjut ›", "Next ›")));
+    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back")); pv.hidden = T.i === 0 || !!T.s[T.i - 1].prac; pv.onclick = () => go(T.i - 1); nx.onclick = adv;
+    if(!last) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    const e = s.q ? document.querySelector(s.q) : null; if(s.q && vis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
+    place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function mount(){
+    if($("tutO")) return; const o = mk("div"), h = mk("div"), c = mk("div"); o.id = "tutO"; h.id = "tutH"; c.id = "tutC";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", L("Tutorial Keuangan", "Finance tutorial")); o.append(h, c); document.body.appendChild(o);
+  }
+  function go(i){
+    if(!T) return; T.i = Math.max(0, Math.min(T.s.length - 1, i)); const s = T.s[T.i];
+    if(s.tab && S.tab !== s.tab){ S.tab = s.tab; paint(); window.scrollTo(0, 0); }
+    render();
+  }
+  function adv(){ const s = T.s[T.i]; if(s.prac){ prac(s.prac); return; } if(T.i >= T.s.length - 1) done(); else go(T.i + 1); }
+  /* latihan: layar tutorial dilepas, elemen yang perlu diketuk disorot sampai latihan selesai (di data contoh) */
+  function prac(k){
+    const o = $("tutO"); if(o) o.remove(); T.prac = k; T.n0 = PR[k].i(); T.lq = "";
+    const b = mk("div"), t = mk("span"), sk = mk("button", "", L("Lewati latihan ›", "Skip practice ›")), p = mk("div"); b.id = "tutB"; p.id = "tutP"; sk.type = "button"; sk.onclick = fin;
+    b.append(t, sk); document.body.append(b, p); T.pi = setInterval(tick, 250); tick();
+  }
+  function tick(){
+    if(!T || !T.prac) return;
+    if(PR[T.prac].d(T.n0)){ fin(); return; }
+    const g = PR[T.prac].g(), q = g[0], txt = g[1], e = typeof q === "function" ? q() : document.querySelector(q), p = $("tutP"), b = $("tutB"); if(!p || !b) return;
+    const key = typeof q === "string" ? q + txt : txt;
+    if(T.lq !== key){ T.lq = key; b.firstChild.innerHTML = txt; if(vis(e)){ try{ e.scrollIntoView({block:"center"}); }catch(x){} } }
+    if(vis(e)){
+      const r = e.getBoundingClientRect(); p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+      if(r.top > window.innerHeight / 2){ b.style.top = "8px"; b.style.bottom = "auto"; } else{ b.style.top = "auto"; b.style.bottom = "8px"; }
+    }else{ p.style.display = "none"; b.style.top = "auto"; b.style.bottom = "8px"; }
+  }
+  function fin(){
+    clearInterval(T.pi); ["tutB", "tutP"].forEach(i => { const x = $(i); if(x) x.remove(); });
+    T.prac = 0; mount(); go(T.i + 1);
+  }
+  function start(force){
+    if(T || locked) return; if(!force && tdone()) return;
+    REAL = db; DEMO = true; db = demo(); S.tab = "home"; S.m = thisM(); S.f = newF(); paint(); window.scrollTo(0, 0);
+    T = {s:STEPS(), i:0, f:document.activeElement, iv:0, pi:0}; mount();
+    window.addEventListener("resize", place); document.addEventListener("keydown", kh, true); T.iv = setInterval(place, 400); render();
+  }
+
+  /* ===== PANDUAN TERTULIS (aturan) ===== */
+  const li = a => "<ul>" + a.map(x => "<li>" + x + "</li>").join("") + "</ul>";
+  function rulesHtml(){
+    return "<p>" + L("Panduan lengkap memakai Keuangan. Semua data tersimpan di HP-mu dan tersalin ke akun hanya bila kamu masuk akun dan sinkronisasi aktif.", "The full guide to Finance. All data is stored on your phone and copied to your account only if you sign in with sync on.") + "</p>" +
+    "<h3>" + L("1. Mulai dari mana", "1. Where to start") + "</h3>" + li([
+      L("Ada 4 tab: <b>Beranda</b>, <b>Riwayat</b>, <b>Jatah belanja</b>, dan <b>Tabungan</b>. Dompet ada di tombol <b>Dompet saya</b> di Beranda.", "There are 4 tabs: <b>Home</b>, <b>History</b>, <b>Limits</b>, and <b>Savings</b>. Wallets are under <b>My wallets</b> on Home."),
+      L("Sudah punya uang sebelum mulai mencatat? Isi <b>Saldo awal</b> di Dompet saya.", "Already have money before you start? Enter it as the <b>Starting balance</b> in My wallets."),
+      L("Urutan paling mudah: isi saldo awal, catat uang masuk dan keluar tiap hari, lalu atur jatah belanja.", "The easiest order: set your starting balance, record money in and out daily, then set spending limits.")]) +
+    "<h3>" + L("2. Mencatat uang masuk dan keluar", "2. Recording money in and out") + "</h3>" + li([
+      L("Ketuk <b>＋ Uang masuk</b> atau <b>－ Uang keluar</b>, isi jumlah, pilih kategori, lalu <b>Simpan</b>. Catatan boleh kosong.", "Tap <b>＋ Money in</b> or <b>－ Money out</b>, enter the amount, pick a category, then <b>Save</b>. The note is optional."),
+      L("Kategori uang masuk bawaan: Gaji, Usaha, Hadiah. Uang keluar: Makan, Transport, Belanja, Tagihan, Hiburan, Kesehatan, Sekolah.", "Built-in money-in categories: Salary, Business, Gift. Money out: Food, Transport, Shopping, Bills, Fun, Health, School."),
+      L("Kategori sendiri: ketuk <b>＋ Tambah</b> (uang keluar, sekaligus menjadi jatah belanja) atau <b>Lainnya</b> (uang masuk). Kategori yang sudah dipakai di catatan tidak bisa dihapus.", "Your own category: tap <b>＋ Add</b> (money out, which also becomes a spending limit) or <b>Other</b> (money in). A category already used in records can't be deleted."),
+      L("Tanggal bisa diubah lewat <b>Ubah tanggal</b>. Dengan lebih dari satu dompet, pilih dompetnya di sana juga.", "Change the date under <b>Change date</b>. With more than one wallet, pick the wallet there too."),
+      L("Salah catat? Buka Riwayat lalu ketuk <b>✕</b> dua kali untuk menghapus.", "Wrong entry? Open History and tap <b>✕</b> twice to delete it.")]) +
+    '<p class="rle">' + L("Saldo awal 500.000 + masuk 100.000 − keluar 30.000 = <b>570.000</b>", "Starting 500,000 + in 100,000 − out 30,000 = <b>570,000</b>") + "</p>" +
+    "<h3>" + L("3. Dompet dan pindah uang", "3. Wallets and moving money") + "</h3>" + li([
+      L("Minimal ada satu dompet. Dompet yang sudah punya catatan <b>tidak bisa dihapus</b>.", "You need at least one wallet. A wallet that already has records <b>can't be deleted</b>."),
+      L("<b>Pindahkan uang</b> (butuh dua dompet berbeda) hanya memindah, jadi total uangmu tidak berubah. Contoh: Tunai → Rekening Rp 100.000.", "<b>Move money</b> (needs two different wallets) only moves it, so your total stays the same. Example: Cash → Bank account Rp 100,000."),
+      L("Ubah <b>Saldo awal</b> dompet kapan saja. Saldo dihitung ulang otomatis.", "Edit a wallet's <b>Starting balance</b> any time. The balance is recalculated automatically.")]) +
+    "<h3>" + L("4. Jatah belanja", "4. Spending limits") + "</h3>" + li([
+      L("Atur batas uang keluar per bulan untuk tiap kategori. Kosongkan kalau tidak perlu.", "Set a monthly cap per category. Leave empty if not needed."),
+      L("<b>Hampir habis</b> muncul saat pemakaian mencapai 80% jatah, <b>lewat batas</b> saat melebihi jatah. Peringatan tampil di Beranda dan sebagai pemberitahuan singkat setelah menyimpan.", "<b>Almost used up</b> appears at 80% of a limit, <b>over limit</b> when you go past it. Alerts show on Home and as a short notice after saving."),
+      L("<b>Sisa setelah jatah</b> = pemasukan bulan ini − total semua jatah. Bila jatah melebihi pemasukan, kamu diberi peringatan.", "<b>Left after limits</b> = this month's income − all limits. If limits exceed income, you get a warning."),
+      L("Jatah dihitung per bulan. Geser bulan dengan ‹ › untuk melihat bulan lain.", "Limits work per month. Switch months with ‹ › to see others."),
+      L("Jatah yang sudah dipakai di catatan tidak bisa dihapus.", "A limit already used in records can't be deleted.")]) +
+    "<h3>" + L("5. Tabungan", "5. Savings") + "</h3>" + li([
+      L("Buat pos untuk satu tujuan (misalnya dana darurat) dengan target jumlah, lalu isi <b>Tambah</b> tiap kali menabung.", "Create a pot for one goal (like an emergency fund) with a target, then use <b>Add</b> each time you save."),
+      L("Bar menunjukkan persentase. Saat target tercapai muncul tanda <b>Tabungan tercapai</b>. Hapus pos dengan ✕ (dua kali).", "The bar shows the percentage. When the target is reached you'll see <b>Goal reached</b>. Delete a pot with ✕ (twice)."),
+      L("Tabungan adalah pos catatan terpisah. Ia tidak mengurangi saldo dompet.", "A savings pot is a separate tracker. It doesn't reduce a wallet balance.")]) +
+    "<h3>" + L("6. Riwayat dan CSV", "6. History and CSV") + "</h3>" + li([
+      L("Lihat catatan per bulan dengan ‹ ›, lengkap dengan total masuk, keluar, dan rincian per kategori.", "Browse records by month with ‹ ›, with totals in, out, and a breakdown by category."),
+      L("<b>Simpan semua catatan sebagai file (CSV)</b> untuk dibuka di Excel atau aplikasi spreadsheet.", "<b>Save all records as a file (CSV)</b> to open in Excel or a spreadsheet app.")]) +
+    "<h3>" + L("7. Kunci, cadangan, reset, dan sinkronisasi", "7. Lock, backup, reset, and sync") + "</h3>" + li([
+      L("<b>Kunci menu</b> memakai sidik jari, PIN, atau pola HP, dan hanya mengunci tampilan, bukan enkripsi. Aplikasi tidak menyimpan PIN di mode kunci HP.", "<b>Lock menu</b> uses your phone's fingerprint, PIN, or pattern and only locks the view, it is not encryption. The app stores no PIN in phone-lock mode."),
+      L("<b>Cadangkan data</b> membuat file di perangkatmu. File tidak dienkripsi dan tidak berisi PIN, jadi simpan di tempat aman. <b>Pulihkan dari file</b> mengganti semua data di HP ini setelah verifikasi.", "<b>Back up data</b> creates a file on your device. It isn't encrypted and has no PIN, so keep it safe. <b>Restore from file</b> replaces all data on this phone after verification."),
+      L("<b>Reset semua catatan keuangan</b> menghapus semuanya, perlu verifikasi, dan tidak bisa dibatalkan. Bila sudah masuk akun, salinan di akun ikut terhapus.", "<b>Reset all financial records</b> deletes everything, needs verification, and can't be undone. If you're signed in, the copy in your account is deleted too."),
+      L("Data tersimpan di HP dan tersalin ke akun bila kamu masuk dan sinkronisasi aktif, sehingga bisa dipakai di perangkat lain. PIN tidak ikut tersalin.", "Data is saved on the phone and copied to your account when you're signed in with sync on, so you can use it on other devices. The PIN is not copied.")]) +
+    "<h3>" + L("8. Tanya jawab singkat", "8. Quick Q&A") + "</h3>" + li([
+      L("<b>Saldo tidak cocok dengan uang asli?</b> Periksa saldo awal tiap dompet dan catatan yang terlewat, lalu cocokkan di Riwayat.", "<b>Balance doesn't match your real money?</b> Check each wallet's starting balance and any missed records, then compare in History."),
+      L("<b>Salah kategori?</b> Hapus catatannya (✕ dua kali) lalu catat ulang dengan kategori yang benar.", "<b>Wrong category?</b> Delete the record (✕ twice) and record it again with the right category."),
+      L("<b>Ganti HP?</b> Cadangkan ke file lalu pulihkan di HP baru, atau masuk akun yang sama dengan sinkronisasi aktif.", "<b>Switching phones?</b> Back up to a file and restore on the new phone, or sign in to the same account with sync on."),
+      L("<b>Lupa PIN lama?</b> Bila memakai PIN lama tanpa kode pemulihan, satu-satunya jalan adalah menghapus data Keuangan di perangkat itu. Karena itu buat cadangan file secara rutin.", "<b>Forgot an old PIN?</b> With an old PIN and no recovery code, the only way is deleting the Finance data on that device. That's why regular file backups matter.")]) +
+    "<h3>" + L("9. Tips pemula", "9. Beginner tips") + "</h3>" + li([
+      L("Catat segera setelah menerima atau memakai uang supaya tidak lupa.", "Record right after you receive or spend money so you don't forget."),
+      L("Mulai dengan jatah untuk 2 atau 3 kategori yang paling boros, lalu tambah pelan-pelan.", "Start with limits for the 2 or 3 categories you overspend on, then add more slowly."),
+      L("Buat cadangan file secara rutin, terutama sebelum ganti HP.", "Back up to a file regularly, especially before switching phones.")]);
+  }
+  const rl = $("rlM");
+  function rlOpen(){
+    if(T) return; $("rlT").textContent = "📖 " + L("Panduan Keuangan", "Finance Guide"); $("rlB").innerHTML = rulesHtml();
+    $("rlOk").textContent = L("Mengerti", "Got it"); $("rlTut").textContent = "🎓 " + L("Ulangi tutorial", "Replay tutorial"); $("rlX").setAttribute("aria-label", L("Tutup", "Close"));
+    rl.hidden = false; $("rlB").scrollTop = 0; $("rlOk").focus();
+  }
+  const rlClose = () => { rl.hidden = true; };
+  $("bGd").onclick = rlOpen; $("rlX").onclick = rlClose; $("rlOk").onclick = rlClose;
+  $("rlTut").onclick = () => { rlClose(); setTimeout(() => start(true), 60); };
+  rl.addEventListener("click", e => { if(e.target === rl) rlClose(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !rl.hidden) rlClose(); });
+
+  /* otomatis hanya untuk pengguna baru: belum pernah melihat tutorial dan belum punya data. Pengguna lama ditandai selesai tanpa ditampilkan. */
+  setTimeout(() => {
+    if(T || tdone() || locked) return;
+    if(db.t.length || db.g.length || db.w.length > 1 || db.cc.length || db.ci.length || Object.keys(db.bu).length){ tmark(); return; }
+    start(false);
+  }, 700);
+})();
+</script>
+</body>
+</html>

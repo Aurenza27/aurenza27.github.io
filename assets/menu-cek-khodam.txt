@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CEK KHODAM</title>
+<style>
+:root{--bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ece7da;--muted:#8d93a3;--gold:#d4a94f;--gold2:#f0cf86;--rc:#8d93a3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1d2b35 0%,var(--bg) 60%) fixed,var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.app{width:100%;max-width:420px;padding:16px 18px calc(var(--inH,130px) + 40px);display:flex;flex-direction:column;align-items:center;gap:14px}
+/* beranda: sisakan ruang kosong di atas seperti beranda TH Analytics (128px + --hdr); setelah ada kartu hasil, ruang kembali normal */
+.app{--hdr:232px;padding-top:calc(128px + var(--hdr))}
+body.hascard .app{padding-top:16px}
+/* bagian yang sedang dibacakan AI disorot, dan tombol untuk menghentikan/melanjutkan scroll otomatis */
+.reading{background:rgba(212,169,79,.10);box-shadow:0 0 0 6px rgba(212,169,79,.10);border-radius:8px;transition:background .3s,box-shadow .3s}
+.scrollchip{position:fixed;right:14px;bottom:calc(var(--inH,130px) + 18px + env(safe-area-inset-bottom,0px));z-index:8;padding:9px 14px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold2);box-shadow:0 6px 20px rgba(0,0,0,.5);font:inherit;font-size:13px;cursor:pointer}
+.scrollchip.paused{background:var(--gold);color:#1a1408;font-weight:700}
+body.hasbar .scrollchip{bottom:calc(var(--inH,130px) + 76px + env(safe-area-inset-bottom,0px))}
+.brand{text-align:center;margin-top:8px}
+.brand .icon{font-size:42px;filter:drop-shadow(0 0 18px rgba(212,169,79,.35))}
+.brand h1{margin:4px 0 0;font-size:25px;letter-spacing:.12em;line-height:1.1}
+.brand h2{margin:6px 0 0;font-size:12px;letter-spacing:.42em;color:var(--gold);font-weight:400}
+.sub{color:var(--muted);font-style:italic;margin:2px 0 4px;padding:0 6px;text-align:center;font-size:14px;line-height:1.45}
+.panel{width:100%;background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px}
+.label{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0d1017;color:var(--text);text-align:center;outline:none}
+input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,169,79,.18)}
+input::placeholder{color:#565d6e}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;min-height:48px;border:none;border-radius:13px;font:inherit;font-size:15px;font-weight:700;letter-spacing:.06em;cursor:pointer;color:#1a1408;background:linear-gradient(180deg,var(--gold2),var(--gold));transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.ghost:active{border-color:var(--gold)}
+.btn.sm{min-height:36px;flex:none;padding:0 14px;font-size:13px}
+.msgline{min-height:20px;margin:8px 0 0;text-align:center;font-size:14px;color:#e57b72}
+.hint{margin:6px 0 0;text-align:center;font-size:12px;color:var(--muted);font-style:italic}
+/* kartu hasil */
+.card{position:relative;overflow:hidden;width:100%;border:1px solid var(--rc);border-radius:18px;padding:18px;text-align:center;background:linear-gradient(180deg,var(--bg2),var(--card));box-shadow:0 0 28px color-mix(in srgb,var(--rc) 30%,transparent)}
+.card[data-r="3"]{box-shadow:0 0 44px color-mix(in srgb,var(--rc) 55%,transparent)}
+.card.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.92);opacity:.3}100%{transform:scale(1);opacity:1}}
+.chk{padding:26px 6px;font-size:16px;color:var(--gold2)}
+.chk .orb{font-size:44px;display:block;animation:spin 1.2s linear infinite;margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rar{display:inline-block;position:relative;top:-14px;padding:4px 14px;border-radius:999px;border:1px solid var(--rc);color:var(--rc);font-size:12px;letter-spacing:.2em;font-weight:700}
+.who{margin:32px 0 2px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.kh{margin-top:6px;font-size:26px;font-weight:700;line-height:1.2;color:var(--rc);overflow-wrap:anywhere}
+.ttl{margin-top:6px;font-style:italic;color:var(--gold2);font-size:14px}
+.pbar{height:10px;border-radius:99px;background:#0d1017;border:1px solid var(--line);margin:18px 0 8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rc));transition:width 1s ease}
+.pw{font-size:13px;color:var(--muted);letter-spacing:.08em}
+dl{margin:20px 0 0;text-align:left;font-size:14px;line-height:1.4}
+dt{color:var(--gold);font-size:12px;letter-spacing:.16em;margin-top:14px}
+dt:first-child{margin-top:0}
+dd{margin:3px 0 0}
+.quote{margin-top:20px;padding:12px 14px;border-left:3px solid var(--rc);background:rgba(255,255,255,.03);border-radius:6px;font-style:italic;text-align:left;font-size:14px;line-height:1.4}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.cnt{min-height:18px;margin:8px 0 0;font-size:12px;color:var(--muted);letter-spacing:.06em}
+.sp{position:absolute;left:50%;top:26%;width:6px;height:6px;border-radius:50%;background:var(--rc);pointer-events:none;animation:sp 1.2s ease-out forwards}
+@keyframes sp{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+/* daftar */
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin-bottom:12px}
+.hd .label{margin:0}
+.hd .grp{display:flex;gap:6px}
+ol,ul{list-style:none;margin:0;padding:0}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.li:first-child{border-top:none}
+.li .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.li .s{color:var(--muted);font-size:12px;white-space:nowrap}
+.li .x{flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font:inherit}
+.li.tap .n{cursor:pointer}
+.li.tap .n:hover{color:var(--gold2)}
+.empty{color:var(--muted);font-style:italic;font-size:13px;text-align:center;padding:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}
+.vol{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--muted)}
+.vol input{flex:1;accent-color:var(--gold)}
+.note{width:100%;text-align:center;font-size:14px;line-height:1.5;color:var(--text);font-style:normal;margin:0;padding:12px 14px;border:1px solid var(--gold);border-radius:14px;background:rgba(212,169,79,.1)}
+.toast{position:fixed;left:50%;bottom:calc(var(--inH,130px) + 24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:12px;background:#1d2230;border:1px solid var(--gold);color:var(--gold2);font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20;text-align:center}
+.toast.on{opacity:1}
+/* mode layar: hanya kartu hasil, besar, untuk direkam / dibagikan */
+#stageBar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;gap:8px;z-index:15;opacity:.45;transition:opacity .2s}
+#stageBar:hover,#stageBar:focus-within{opacity:1}
+body.stage #stageBar{display:flex}
+body.stage .app{max-width:680px;justify-content:center;min-height:100vh}
+body.stage .app>*:not(#card):not(.brand){display:none}
+body.stage.hascard .brand{display:none}
+/* bilik interaksi (sama seperti TH Analytics): pesan sambutan yang bisa diedit dan dibacakan */
+.say .label{text-align:center;letter-spacing:.3em}
+.say textarea{display:block;width:100%;min-height:64px;max-height:160px;font:inherit;font-size:16px;line-height:1.4;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0d1017;color:var(--text);outline:none;resize:vertical;text-align:center}
+.say textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,169,79,.18)}
+.say textarea::placeholder{color:#565d6e}
+.say .srow{display:flex;gap:8px;margin-top:10px}
+.say .srow .btn{min-height:46px;font-size:15px;letter-spacing:.04em}
+.say .srow .btn.ghost{flex:none;width:auto;padding:0 16px}
+.say .btn.talking{background:linear-gradient(180deg,#e0665d,#a8372f);color:#fff;border-color:transparent}
+body.stage .card{padding:clamp(18px,4vw,34px)}
+body.stage .kh{font-size:clamp(30px,8vw,52px)}
+body.stage .who{font-size:clamp(15px,3.4vw,22px)}
+body.stage .ttl,body.stage .pw{font-size:clamp(14px,3vw,19px)}
+body.stage dl,body.stage .quote{font-size:clamp(14px,3vw,19px)}
+body.stage .acts{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.chip:disabled{opacity:.45}
+.side{position:fixed;right:6px;top:calc(10px + env(safe-area-inset-top,0px));z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-height:calc(100dvh - 24px)}
+.sidetog{width:40px;min-height:40px;padding:0;font-size:18px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold2);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5);touch-action:none}
+.sidebody{display:flex;flex-direction:column;gap:6px;width:168px;padding:8px;overflow-y:auto;background:rgba(22,26,35,.97);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.sidebody .chip{width:100%;text-align:left;min-height:34px;font-size:12px;padding:6px 10px}
+.grip{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--gold2);padding:4px 0 6px;border-bottom:1px solid var(--line);margin-bottom:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.sidetog{cursor:grab;user-select:none;-webkit-user-select:none}
+.side.moved{align-items:flex-start}
+.side.drag .sidetog,.side.drag .grip{cursor:grabbing}
+.side.drag .sidebody{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 2px var(--gold2)}
+.vol{flex-direction:column;align-items:stretch;gap:2px;margin-top:4px;font-size:12px}
+.vol input[type=range]{flex:none;width:100%;min-height:28px;touch-action:pan-x}
+.autobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--inH,130px) + 14px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:392px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:8px 8px 8px 14px;z-index:8;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.autobar span{flex:1;min-width:0}
+body.hasbar .app{padding-bottom:calc(var(--inH,130px) + 90px)}
+body.hasbar .toast{bottom:calc(var(--inH,130px) + 80px + env(safe-area-inset-bottom,0px))}
+body.stage .side,body.stage .autobar{display:none}
+/* versi serius: papan terkuat di atas, lalu input, kartu hasil, daftar antrean */
+body.serious #inPanel{order:3}body.serious #card{order:4}body.serious .note{order:9}
+#qList{max-height:220px;overflow-y:auto}
+/* foto khodam */
+.kimg{position:relative;width:132px;height:132px;margin:20px auto 10px;display:flex;align-items:center;justify-content:center;--ac:var(--rc)}
+.kimg .disc{position:relative;z-index:2;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--ac);overflow:hidden;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--ac) 70%,#fff) 0%,color-mix(in srgb,var(--ac) 35%,#07040c) 42%,#05030a 82%);box-shadow:0 0 30px color-mix(in srgb,var(--ac) 70%,transparent),inset 0 0 28px rgba(0,0,0,.75)}
+.kimg .disc::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 60%),repeating-radial-gradient(circle at 50% 55%,transparent 0 9px,rgba(255,255,255,.04) 10px 11px);animation:mist 5s ease-in-out infinite}
+.kimg .disc::after{content:"";position:absolute;left:-30%;right:-30%;bottom:-8%;height:45%;background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.28),transparent 70%);filter:blur(6px);animation:fog 6s ease-in-out infinite}
+.kimg span{position:relative;z-index:1;font-size:72px;line-height:1;display:block;animation:flt 3.2s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--ac))}
+.kimg .aura{position:absolute;inset:-26px;border-radius:50%;z-index:0;background:radial-gradient(circle,color-mix(in srgb,var(--ac) 55%,transparent) 38%,transparent 70%);animation:aura 3.4s ease-in-out infinite}
+.kimg .ring{position:absolute;inset:-12px;border-radius:50%;z-index:1;border:2px dashed var(--ac);opacity:.85;animation:spin 18s linear infinite}
+.kimg .ring.r2{inset:-20px;border:1px dotted var(--gold2);opacity:.7;animation:spin 28s linear infinite reverse}
+.kimg .rune{position:absolute;inset:-34px;z-index:1;animation:spin 40s linear infinite}
+.kimg .rune b{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;font-size:13px;line-height:16px;text-align:center;font-weight:400;color:var(--gold2);text-shadow:0 0 8px var(--ac),0 0 14px var(--ac)}
+@keyframes aura{0%,100%{transform:scale(.92);opacity:.55}50%{transform:scale(1.08);opacity:1}}
+@keyframes mist{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes fog{0%,100%{transform:translateX(-8%)}50%{transform:translateX(8%)}}
+body.stage .kimg{width:clamp(130px,30vw,210px);height:clamp(130px,30vw,210px)}
+body.stage .kimg span{font-size:clamp(76px,17vw,122px)}
+body.stage .kimg .rune b{font-size:clamp(13px,2.6vw,18px)}
+body.stage .clr{display:none}
+/* input nama: overlay tetap di bawah layar, bisa diisi kapan saja */
+#inPanel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:396px;z-index:9;padding:10px 12px;box-shadow:0 -6px 24px rgba(0,0,0,.55);border-color:var(--gold)}
+#inPanel .label{margin-bottom:8px}
+#inPanel .row{margin-top:0;align-items:stretch}
+#inPanel .inwrap{flex:1;min-width:0}
+#inPanel #add{flex:none;padding:0 16px}
+#inPanel .msgline{min-height:0;margin:6px 0 0;font-size:13px}
+#inPanel .msgline:empty{display:none}
+body.stage .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+body.stage .app{padding-bottom:40px}
+/* input nama: lapisan warna di belakang input supaya bagian tanggal lahir (setelah _) berwarna */
+.inwrap{position:relative;width:100%}
+.inwrap #nmHl,.inwrap #nm{font:inherit;font-size:17px;padding:13px;border:1px solid transparent;border-radius:12px;text-align:center;letter-spacing:normal;line-height:1.25}
+.inwrap #nmHl{position:absolute;inset:0;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text);display:flex;align-items:center;justify-content:center}
+.inwrap #nm{position:relative;background:transparent;color:transparent;caret-color:var(--text);-webkit-text-fill-color:transparent}
+.inwrap #nm::placeholder{-webkit-text-fill-color:#565d6e;color:#565d6e}
+.inwrap{background:#0d1017;border-radius:12px}
+.inwrap #nm{border-color:var(--line)}
+.inwrap #nm:focus{border-color:var(--gold)}
+.dt{color:#5fd0c5;font-weight:700}
+.bd{color:#5fd0c5}
+/* urutan: papan terkuat, daftar antrean, input, kartu hasil */
+body.serious #boardPanel{order:1}body.serious #qPanel{order:2}
+/* tombol CEK SEKARANG diperkecil */
+#nextBtn,#stageNext{min-height:26px;padding:0 9px;font-size:11px;letter-spacing:.02em;border-radius:9px;white-space:nowrap}
+#qPanel .hd .label{flex:1 0 auto;white-space:nowrap}
+#qPanel .hd .grp{margin-left:auto}
+#qPanel .hd .grp{flex:none;gap:5px}
+/* ilustrasi khodam seram: latar gelap, mata menyala berkedip */
+.kimg .disc{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ac) 38%,#12081c) 0%,color-mix(in srgb,var(--ac) 14%,#07040c) 48%,#020106 85%)}
+.kimg .disc span{font-size:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 6px var(--ac))}
+.kimg .disc span svg{width:100%;height:100%;display:block}
+.kimg .eg,.kimg .ec{transform-box:fill-box;transform-origin:center;animation:eyef 5s ease-in-out infinite}
+@keyframes eyef{0%,90%,100%{transform:scaleY(1);opacity:1}92%{opacity:.55}94%{transform:scaleY(.08);opacity:1}96%{transform:scaleY(1)}}
+/* ukuran disamakan dengan TH Analytics (tampilan diperkecil ±15%) */
+.app{max-width:360px;padding-left:14px;padding-right:14px;gap:12px}
+.brand .icon{font-size:34px}
+.brand h1{font-size:21px}
+.brand h2{font-size:10px}
+.sub{font-size:12px;margin:2px 0 4px}
+.panel{padding:11px;border-radius:14px}
+.label{font-size:10px;margin-bottom:8px}
+.btn{min-height:42px;font-size:14px;border-radius:11px}
+.btn.sm{min-height:32px;font-size:12px;padding:0 11px}
+#nextBtn,#stageNext{min-height:26px;padding:0 9px;font-size:11px}
+.say textarea{font-size:13px;min-height:50px;padding:9px 10px;border-radius:10px}
+.say .srow .btn{min-height:40px;font-size:13px}
+.say .srow .btn.ghost{padding:0 14px}
+.say .label{font-size:10px}
+#inPanel{max-width:336px;padding:8px 10px}
+#inPanel .label{margin-bottom:6px}
+.inwrap #nmHl,.inwrap #nm{font-size:15px;padding:10px;border-radius:10px}
+.inwrap,.inwrap #nm{border-radius:10px}
+#inPanel #add{padding:0 10px;font-size:12px;min-height:42px}
+.msgline{font-size:12px}
+.card{padding:15px;border-radius:15px}
+.chk{font-size:14px}
+.chk .orb{font-size:38px}
+.rar{font-size:10px;padding:3px 12px;top:-12px}
+.kimg{width:112px;height:112px;margin:17px auto 9px}
+.kimg span{font-size:62px}
+.who{margin:27px 0 2px;font-size:12px}
+.kh{font-size:22px}
+.ttl{font-size:12px}
+.pbar{height:8px;margin:15px 0 7px}
+.pw{font-size:11px}
+dl{margin:17px 0 0;font-size:12px}
+dt{font-size:10px;margin-top:12px}
+.quote{margin-top:17px;padding:10px 12px;font-size:12px}
+.acts{margin-top:15px}
+.cnt{font-size:11px}
+.li{font-size:12px;padding:7px 0}
+.li .s{font-size:11px}
+.li .x{width:26px;height:26px}
+.empty{font-size:11px}
+.chip{min-height:32px;font-size:12px;padding:0 12px}
+.note{font-size:12px;padding:10px 12px}
+.toast{font-size:12px}
+.autobar{font-size:12px}
+.scrollchip{font-size:12px}
+
+/* ===== TAMPILAN SEDERHANA: input di atas, tanpa overlay, tanpa ruang kosong ===== */
+:root{--bg:#0f1218;--bg2:#151a23;--card:#151a23;--line:#262d3b}
+body{background:var(--bg)!important;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:0}
+.app{--hdr:0px;padding:14px 14px 28px;gap:10px;max-width:420px}
+body.hascard .app{padding-top:14px}
+body.stage .app{padding-bottom:28px}
+/* judul ringkas satu baris */
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0}
+.brand .icon{font-size:24px;filter:none}
+.brand h1{margin:0;font-size:17px;letter-spacing:.14em;font-weight:700}
+.sub{margin:0;font-size:12px;font-style:normal;color:var(--muted)}
+/* panel & kartu datar */
+.panel,.card{background:var(--card);border-radius:12px;box-shadow:none!important}
+.card[data-r="3"]{box-shadow:none!important}
+.label{font-size:11px;letter-spacing:.14em;font-weight:600}
+.btn{background:var(--gold);box-shadow:none}
+.btn.ghost{background:transparent}
+.quote{font-style:normal;background:rgba(255,255,255,.04)}
+.ttl{font-style:normal}
+.empty,.hint{font-style:normal}
+.note{background:rgba(212,169,79,.08);border-radius:10px}
+/* urutan: input -> hasil -> antrean -> papan terkuat */
+body.serious #inPanel{order:1}body.serious #card{order:2}body.serious #autoBar{order:3}
+body.serious #qPanel{order:4}body.serious #boardPanel{order:5}body.serious .note{order:9}
+/* input nama menyatu di halaman (tidak melayang) */
+#inPanel{position:static!important;transform:none!important;left:auto;bottom:auto;width:100%;z-index:auto;box-shadow:none!important;border-color:var(--line);padding:12px}
+body #inPanel{max-width:none!important}
+#inPanel .label{margin-bottom:8px}
+#inPanel #add{min-height:42px}
+/* bilah auto-next ikut mengalir di halaman */
+.autobar{position:static!important;transform:none!important;width:100%;max-width:none!important;left:auto;bottom:auto;box-shadow:none!important;border-radius:12px;padding:8px 12px}
+body.hasbar .app{padding-bottom:28px}
+body #autoBar{max-width:none!important}
+/* hiasan dikurangi, ilustrasi khodam tetap */
+.kimg{width:96px;height:96px;margin:14px auto 8px}
+.kimg .aura,.kimg .ring,.kimg .rune{display:none}
+.kimg .disc::after{display:none}
+.rar{top:-8px}
+.who{margin:18px 0 2px}
+.kh{font-size:21px}
+.hd{flex-wrap:nowrap}
+#qPanel .hd .label,.hd .label{flex:1 1 auto;white-space:normal;letter-spacing:.06em;font-size:10px;min-width:0}
+.hd .btn.sm,#nextBtn{min-height:36px;padding:0 10px;font-size:11px;white-space:nowrap}
+.toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+body.hasbar .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+.scrollchip,body.hasbar .scrollchip{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+
+/* auto-next dihapus (tidak ada antrean lagi) */
+.autobar,#autoBar,#autoBtn,#gapBtn{display:none!important}
+/* tutorial pemula (tombol global button{width:100%} ditimpa lewat selektor ber-ID/kelas) */
+button.rlb{align-self:center;display:block;width:auto;min-height:0;margin:-2px auto 0;padding:6px 14px;font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0;border-radius:999px;color:var(--gold2);border:1px solid rgba(212,169,79,.45);background:rgba(212,169,79,.12)}
+#tutO{position:fixed;inset:0;z-index:90;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5}
+#tutC p b{font-size:inherit}
+.tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{width:auto;min-height:38px;margin:0;padding:0 14px;font:inherit;font-size:13px;font-weight:700;letter-spacing:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+#tutC .tutf button.tgo{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#1a1405}
+#tutC .tutf button.sk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:0 12px}
+#tutP{position:fixed;display:none;z-index:80;border:3px solid var(--gold);border-radius:12px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+#tutB{position:fixed;z-index:81;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{width:auto;min-height:0;margin:0;pointer-events:auto;flex:none;padding:9px 12px;font:inherit;font-size:12px;font-weight:400;letter-spacing:0;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){#tutP{animation:none}#tutH{transition:none}}
+</style>
+</style>
+</head>
+<body class="serious">
+<div class="app">
+  <div class="brand"><div class="icon">👻</div><h1>CEK KHODAM</h1></div>
+  <p class="sub" data-i18n="sub"></p>
+  <button class="rlb" id="tutBtn" type="button"></button>
+  <div class="panel" id="inPanel">
+    <span class="label" data-i18n="nameLbl"></span>
+    <div class="row">
+      <div class="inwrap"><div id="nmHl" aria-hidden="true"></div><input type="text" id="nm" maxlength="80" autocomplete="off" spellcheck="false" data-i18n-ph="namePh"></div>
+      <button class="btn" id="add" type="button" data-i18n="addBtn"></button>
+    </div>
+    <p class="msgline" id="err" role="alert"></p>
+  </div>
+
+  <div class="autobar" id="autoBar" hidden><span id="autoTxt"></span><button class="btn ghost sm" id="autoStop" type="button" data-i18n="stopBtn"></button></div>
+  <div class="card" id="card" hidden aria-live="polite">
+    <div class="chk" id="chkBox" hidden><span class="orb">🔮</span><span id="chkTxt"></span></div>
+    <div id="res" hidden>
+      <span class="rar" id="cRar"></span>
+      <div class="kimg" id="cImg"><i class="aura"></i><i class="ring"></i><i class="ring r2"></i><div class="rune" id="cRune"></div><div class="disc"><span id="cEmo"></span></div></div>
+      <div class="who" id="cWho"></div>
+      <div class="kh" id="cKh"></div>
+      <div class="ttl" id="cTtl"></div>
+      <div class="pbar"><i id="cBar"></i></div>
+      <div class="pw" id="cPw"></div>
+      <dl>
+        <dt data-i18n="elLbl"></dt><dd id="cEl"></dd>
+        <dt data-i18n="proLbl"></dt><dd id="cPro"></dd>
+        <dt data-i18n="wkLbl"></dt><dd id="cWk"></dd>
+        <dt data-i18n="conLbl"></dt><dd id="cCon"></dd>
+        <dt data-i18n="orgLbl"></dt><dd id="cOrg"></dd>
+        <dt data-i18n="relLbl"></dt><dd id="cRel"></dd>
+        <dt data-i18n="hrLbl"></dt><dd id="cHr"></dd>
+      </dl>
+      <div class="quote" id="cMsg"></div>
+      <div class="ststamp" id="cTime" hidden></div>
+      <div class="cnt" id="cnt"></div>
+      <div class="clr"><button class="btn ghost" id="clrBtn" type="button" data-i18n="clearScr"></button></div>
+    </div>
+  </div>
+
+
+  <div class="panel" id="boardPanel">
+    <div class="hd"><span class="label" data-i18n="boardLbl"></span><button class="btn ghost sm" id="boardClear" type="button" data-i18n="clearBtn"></button></div>
+    <ol id="board"></ol>
+  </div>
+
+</div>
+<div id="stageBar">
+  <button class="btn ghost sm" id="stageClr" type="button" data-i18n="clearScr"></button>
+  <button class="btn ghost sm" id="stageExit" type="button" data-i18n="stageExit"></button>
+</div>
+<aside class="side" id="side">
+  <button class="sidetog" id="sideTog" type="button" aria-controls="sbody" aria-expanded="false">⚙️</button>
+  <div class="sidebody" id="sbody" hidden>
+    <div class="grip" id="grip" data-i18n="grip"></div>
+    <button class="chip" id="fxBtn" type="button"></button>
+    <button class="chip" id="musicBtn" type="button" style="display:none"></button>
+    <button class="chip" id="autoBtn" type="button"></button>
+    <button class="chip" id="gapBtn" type="button"></button>
+    <button class="chip" id="langBtn" type="button"></button>
+    <label class="vol" style="display:none"><span id="mvolLbl"></span><input type="range" id="mvol" min="0" max="100" step="5"></label>
+  </div>
+</aside>
+<button class="scrollchip" id="scrollBtn" type="button" hidden></button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const __nil = {}; const $ = id => document.getElementById(id) || (__nil[id] || (__nil[id] = Object.assign(document.createElement("div"), {value:"", checked:false})));
+
+/* ===== teks antarmuka dua bahasa ===== */
+const I18N = {
+  id:{
+    sub:"Khodam apa yang diam-diam menemanimu?", sayLbl:"💬 BILIK INTERAKSI", sayPh:"Ketik pesan untuk penonton…", sayAria:"Tulisan yang akan dibacakan", sayGo:"🗣️ INTERAKSI", sayStop:"⏹ HENTIKAN", sayTpl:"Welcome, silakan komen nama dan tanggal lahir untuk cek khodam pendampingmu", sayTplAria:"Isi template sambutan", sayTplTitle:"Template sambutan", sayClearAria:"Hapus tulisan", sayNeed:"Ketik tulisan dulu", sayTplToast:"Template sambutan terisi", sayBusy:"Tunggu hasil selesai dibacakan", nameLbl:"✍️ MASUKAN NAMA DAN TANGGAL LAHIR", namePh:"Ketik nama lalu tekan Enter",
+    pasteHint:"Tempel banyak nama sekaligus (pisah baris atau koma) untuk langsung masuk antrean.",
+    checkBtn:"👻 CEK SEKARANG", addBtn:"👻 CEK SEKARANG", nextBtn:"👻 CEK SEKARANG", clearQ:"Kosongkan", queue:"📋 ANTREAN ({n})", queueEmpty:"Antrean kosong",
+    boardLbl:"🏆 KHODAM TERKUAT", boardEmpty:"Belum ada hasil", histLbl:"📜 RIWAYAT", histEmpty:"Belum ada riwayat", clearBtn:"Hapus",
+    setLbl:"⚙️ PENGATURAN", readOn:"🗣️ Bacakan: nyala", readOff:"🗣️ Bacakan: mati", autoOn:"⏭️ Auto-next: nyala", autoOff:"⏭️ Auto-next: mati",
+    fxOn:"🔔 Efek suara: nyala", fxOff:"🔔 Efek suara: mati", stageBtn:"🎬 Mode layar", stageExit:"✕ Keluar",
+    gap:"⏱️ Jeda: {n} dtk", volLbl:"Suara AI {n}%", elLbl:"ELEMEN", proLbl:"KELEBIHAN", conLbl:"KELEMAHAN", orgLbl:"ASAL-USUL", relLbl:"PUSAKA", hrLbl:"JAM AKTIF",
+    power:"Kekuatan {n}%", copyBtn:"📋 SALIN", replayBtn:"🔊 ULANGI", copied:"Hasil disalin", copyFail:"Gagal menyalin", countdown:"Berikutnya dalam {n} dtk…",
+    checking:"Mengecek khodam {name}…", needName:"Ketik nama dulu", added:"{name} masuk antrean", addedMany:"{n} nama masuk antrean", full:"Antrean penuh",
+    busy:"Sedang mengecek, masuk antrean", langSet:"Bahasa: {name}", histCleared:"Riwayat dihapus", boardCleared:"Papan dihapus", qCleared:"Antrean dikosongkan",
+    noQueue:"Antrean kosong", busyNow:"Tunggu pengecekan selesai",
+  },
+  en:{
+    sub:"Which spirit is quietly walking with you?", sayLbl:"💬 INTERACTION ROOM", sayPh:"Type a message for the viewers…", sayAria:"Text to be read aloud", sayGo:"🗣️ INTERACT", sayStop:"⏹ STOP", sayTpl:"Welcome! Comment your name and birth date to check your companion khodam.", sayTplAria:"Fill in the welcome template", sayTplTitle:"Welcome template", sayClearAria:"Clear text", sayNeed:"Type some text first", sayTplToast:"Welcome template filled in", sayBusy:"Wait until the result has been read", nameLbl:"✍️ ENTER NAME AND BIRTH DATE", namePh:"Type a name and press Enter",
+    pasteHint:"Paste many names at once (one per line or comma-separated) to queue them instantly.",
+    checkBtn:"👻 CHECK NOW", addBtn:"👻 CHECK NOW", nextBtn:"👻 CHECK NOW", clearQ:"Clear", queue:"📋 QUEUE ({n})", queueEmpty:"Queue is empty",
+    boardLbl:"🏆 STRONGEST KHODAM", boardEmpty:"No results yet", histLbl:"📜 HISTORY", histEmpty:"No history yet", clearBtn:"Clear",
+    setLbl:"⚙️ SETTINGS", readOn:"🗣️ Read aloud: on", readOff:"🗣️ Read aloud: off", autoOn:"⏭️ Auto-next: on", autoOff:"⏭️ Auto-next: off",
+    fxOn:"🔔 Sound fx: on", fxOff:"🔔 Sound fx: off", stageBtn:"🎬 Stage mode", stageExit:"✕ Exit",
+    gap:"⏱️ Gap: {n} s", volLbl:"AI voice {n}%", elLbl:"ELEMENT", proLbl:"STRENGTH", conLbl:"WEAKNESS", orgLbl:"ORIGIN", relLbl:"HEIRLOOM", hrLbl:"ACTIVE HOURS",
+    power:"Power {n}%", copyBtn:"📋 COPY", replayBtn:"🔊 REPLAY", copied:"Result copied", copyFail:"Could not copy", countdown:"Next in {n} s…",
+    checking:"Checking the khodam of {name}…", needName:"Type a name first", added:"{name} added to queue", addedMany:"{n} names added to queue", full:"Queue is full",
+    busy:"Busy checking, added to queue", langSet:"Language: {name}", histCleared:"History cleared", boardCleared:"Board cleared", qCleared:"Queue cleared",
+    noQueue:"Queue is empty", busyNow:"Wait for the check to finish",
+    copy:"{name} → {kh} ({rar}, {p}%)\nElement: {el}\nStrength: {pro}\nWeakness: {con}\nOrigin: {org}\nHeirloom: {rel}\nActive hours: {hr}\n“{msg}”",
+    speak:"{name}, your khodam is {kh}. Power level {p} percent, rarity {rar}. Your strength: {pro}. Message from your khodam: {msg}",
+    rar:["COMMON","RARE","EPIC","MYTHIC"], ttl:["Pocket-Change Khodam","Rookie Khodam","Reliable Khodam","Mighty Khodam","Legendary Khodam"],
+    el:["Fire","Water","Wind","Earth","Thunder","Shadow","Light","Laziness"],
+    pro:["Always shows up right on time when called","Immune to bad signal","Can make everyone around laugh","Never runs out of ideas","Survives the end of the month","Reads the room very well","Loyally stays up late with you","Can calm a heated moment","Has unexpected luck","Great at finding lost things"],
+    con:["Gets sleepy at three in the afternoon","Scared of flying cockroaches","Often forgets the way home","Gets grumpy when hungry","Loves to procrastinate","Allergic to mornings","Sulks when a chat is left unread","Easily tempted by discounts","Battery drains fast","Often joins the wrong group chat"],
+    msg:["Take care of yourself, I am always beside you.","Fortune flows to you today, stay grateful.","Do not lie around too much, I will get lazy too.","Your smile today gives me energy.","Beware the temptation of the shopping cart.","Believe me, good things are heading your way.","Drink some water first, then keep fighting.","You are stronger than you think.","Relax, everything comes in its time.","Have you eaten yet? Do not skip meals."],
+    org:["Coffee stall at the end of the alley","A pile of old cardboard boxes","The banyan tree outside the office","The family group chat","The boarding-house bathroom queue","A valley with one bar of signal","Bottom shelf of the corner shop","Basement motorbike parking","Under the bed","Grandma's kitchen at 2 a.m.","A heap of laundry that never dries","A night market long after closing"],
+    rel:["Bent spoon","Spare motorbike key","A single odd sock","The charger that always vanishes","Broken comb","Cracked mug","Umbrella with a hole","Expired discount card","Tangled keychain","TV remote with no batteries","Last year's calendar","Lopsided hat"],
+    hr:["Dawn (4–6 a.m.)","Morning (6–10 a.m.)","Midday (10 a.m.–2 p.m.)","Afternoon (2–6 p.m.)","Dusk (6–7 p.m.)","Evening (7–11 p.m.)","Midnight (11 p.m.–1 a.m.)","Small hours (1–4 a.m.)"]
+  }
+};
+Object.assign(I18N.id,{
+  spKh:"Menurut hitungan, khodam pendampingmu adalah {kh}, tingkat {rar}, kekuatan {p} persen.", spEl:"Unsur nama: {v}.", spPro:"Wataknya: {v}.", spCon:"Watak neptu: {v}.", spWk:"Watak weton: {v}.", spOrg:"Pasaran, arah, dan warna: {v}.", spRel:"Sedulur papat dominan: {v}.", spHr:"Waktu terbaik: {v}.", spMsg:"Pesan: {v}.",
+  scrollStop:"⏸ Stop scroll otomatis", scrollGo:"▶ Lanjutkan scroll otomatis", scrollOnToast:"Scroll otomatis dilanjutkan", scrollOffToast:"Scroll otomatis dihentikan",
+  readNA:"🗣️ Bacakan: tidak didukung", noTts:"Perangkat ini tidak mendukung suara AI", voiceOnToast:"Hasil akan dibacakan otomatis", voiceOffToast:"Pembacaan otomatis dimatikan", spWeton:"Weton {wet}, neptu {n}.",
+  noVoice:"Suara Indonesia belum terpasang. Pasang lewat Pengaturan > Teks-ke-suara > Bahasa Indonesia",
+  clearScr:"🧹 BERSIHKAN LAYAR", scrCleared:"Layar dibersihkan", needBoth:"Tulis dengan format nama_tanggal lahir, mis. “Budi_1 Januari 2001”", badDate:"Tanggal lahir tidak terbaca, cek lagi hari, bulan, dan tahunnya (mis. 1 Januari 2001)", grip:"⠿ Geser panel", noVoiceMix:"Suara Inggris belum terpasang, kata bahasa Inggris akan dibaca dengan logat Indonesia. Pasang lewat Pengaturan > Teks-ke-suara > English", sideTitle:"Pengaturan", sidePosReset:"Posisi panel dikembalikan",
+  musicOn:"🎵 Musik: nyala", musicOff:"🎵 Musik: mati", mvolLbl:"🎼 Volume musik: {n}%", autoRun:"⏭️ Auto-next aktif · jeda {n} dtk", stopBtn:"⏹ Hentikan",
+  sub_s:"Menelusuri pendamping lewat weton, sedulur papat, dan hitungan nama.",
+  namePh_s:"Contoh: Budi_1 Januari 2001", queue_s:"📋 DAFTAR ANTREAN ({n})",
+  pasteHint_s:"Format: nama_tanggal lahir, mis. “Budi_1 Januari 2001” atau “budi_1-1-2001”. Tanggal lahir setelah _ tampil berwarna.",
+  checking_s:"Menelusuri hitungan {name}…",
+  elLbl_s:"UNSUR NAMA (ABJAD)", proLbl_s:"WATAK KHODAM", conLbl_s:"WATAK NEPTU", wkLbl_s:"WATAK WETON", orgLbl_s:"PASARAN · ARAH · WARNA", relLbl_s:"SEDULUR PAPAT DOMINAN", hrLbl_s:"WAKTU TERBAIK",
+  disc_s:"Berdasarkan tradisi primbon Jawa: weton (hari + pasaran), watak neptu 7–18 (Lakune…), watak 35 weton, sedulur papat, serta hitungan abjad (hisab jummal). nama Khodam (dari kata Arab khadim, “pelayan/penjaga”) dalam kepercayaan asalnya adalah pendamping gaib.",
+  speak_s:"{name}. {wt}Menurut hitungan, khodam pendampingmu adalah {kh}, tingkat {rar}, kekuatan {p} persen. Wataknya: {pro}. Pesan: {msg}",
+  copy_s:"{name} → {kh} ({rar}, {p}%)\nUnsur: {el}\nWatak: {pro}\nWatak weton: {wk}\nWatak neptu: {con}\nPasaran: {org}\nSedulur papat: {rel}\nWaktu terbaik: {hr}\n“{msg}”",
+  kh_s:["Gajah Putih","Macan Putih","Kuda Sembrani","Ular Tedung Putih","Lembu Suro","Singa Barong","Garuda Pengayom","Naga Basuki","Kijang Kencana","Harimau Loreng","Elang Jawa","Naga Emas","Banteng Wulung","Macan Kumbang","Kuda Gagak Rimang","Naga Taksaka","Kura-kura Bedawang","Jatayu","Rajawali Langit","Naga Anantaboga"],
+  rar_s:["SEDERHANA","KUAT","LUHUR","AGUNG"], ttl_s:["Pendamping Sederhana","Pendamping Setia","Pendamping Teguh","Pendamping Luhur","Pendamping Agung"],
+  el_s:["Tanah — kokoh dan stabil","Api — berani dan membara","Angin — bebas dan lincah","Air — tenang dan mengalir"],
+  pro_s:["Teguh, penyabar, kuat memikul beban","Berwibawa, tenang, disegani tanpa bersuara keras","Gesit, cepat belajar, lincah beradaptasi","Suci hati, cermat, bijak memilih waktu bertindak","Setia, keras kemauan, tak mudah menyerah","Gagah, berwibawa, berani membela kehormatan","Suka mengayomi dan melindungi yang lemah","Tenang dan dalam, menjaga keseimbangan alam sekitar","Lembut tutur kata, mudah dipercaya","Berani mengambil risiko dan pantang mundur","Tajam membaca keadaan dan berpandangan jauh","Sabar, murah rezeki, menenangkan sekitar","Keras hati dan gigih menjaga prinsip","Waspada, mandiri, tangguh di saat sulit","Setia pada tuannya, cepat bertindak, gagah menghadapi rintangan","Tajam naluri, tegas, tak mudah diperdaya, menyimpan kekuatan dalam diam","Sabar, kokoh menopang, tahan menghadapi ujian","Setia membela yang benar sampai akhir, semangatnya tak mudah padam","Bercita-cita tinggi dan tak mudah puas","Misterius, dalam berpikir, pandai menyimpan rahasia"],
+  con_s:["Pendito Kang Lelaku — suka bepergian jauh dengan tujuan tertentu, tetapi cenderung malas dan kurang lancar berkomunikasi", "Lakune Geni — suka memendam perasaan hingga membesar seiring waktu", "Lakune Angin — mudah dipengaruhi orang lain dan kadang kurang berpendirian", "Pendito Mbangun Teki — suka menasihati orang lain, tetapi enggan menerima saran", "Lakune Setan — plin-plan dan kurang layak menjadi pemimpin", "Lakune Kembang — suka mengalah dan membawa kedamaian", "Lakune Lintang — berpesona, tetapi kurang cocok menjadi pemimpin", "Lakune Mbulan — menjadi penerang bagi banyak orang dan sering dimintai solusi", "Lakune Geni — cenderung pendendam dan pemarah", "Lakune Bumi — mudah diatur, mengayomi, cocok menjadi pemimpin", "Lakune Gunung — pandai mengatur suasana hati dan pendiam, mudah diatur bila hatinya berhasil didekati", "Lakune Paripurna — dominan dan menuntut permintaannya dipenuhi"],
+  wk_s:["Tenang, tegas, pandai mengelola keadaan; tertutup dan sulit dibaca", "Kuat, berprinsip, disegani; memendam perasaan dan sulit mengungkapkannya", "Peka dan menjaga perasaan; cenderung menarik diri", "Perencana yang cermat; keras kepala dan cepat marah", "Pendiam namun berkemauan keras, tahu batas diri; sulit ditebak dan gemar berspekulasi", "Berjiwa petualang, sangat dermawan, tak suka mencampuri urusan orang; suka berdebat", "Teguh dan sulit digoyahkan, memeriksa fakta dulu, jujur; boros", "Tangguh, ramah, bertanggung jawab, santun; suka membanggakan diri", "Hati-hati mengambil keputusan, pandai membujuk; cepat marah dan lama memaafkan kekecewaan", "Berprinsip dan setia pada orang tersayang; mudah tersinggung karena terlalu memikirkan", "Pendiam tapi cerdik; sering meremehkan diri sendiri", "Pemalu dan baik hati; menyimpan dendam dan sulit memaafkan", "Tak suka drama, ingin urusan cepat selesai, cerdik; pikiran dan tindakan kadang tak sejalan", "Pandai menabung; keras kepala dan tak suka dinasihati", "Cerdas dan pandai berkomunikasi, berpikir kritis; kurang cekatan dalam hal praktis", "Sopan, berprinsip, jujur, dihormati", "Teliti menimbang, perfeksionis dan gigih; mudah curiga", "Gigih dan pandai bergaul; membanggakan diri hingga orang menjaga jarak", "Baik dan suka menolong, menjunjung kejujuran; ucapan terdengar keras dan agak pelit", "Perasa, tajam, menawan; terlalu banyak bicara hingga orang tak nyaman", "Pekerja keras berpandangan jauh dan bercita-cita tinggi; haus pujian", "Ambisius, cepat melihat peluang (sering demi keluarga); suka menyimpulkan tanpa fakta", "Rasa ingin tahu besar, cerdas, terus belajar; tak peduli urusan orang dan sulit bersosialisasi", "Cerdik, sangat santun; kaku, memaksakan satu jalan, mengabaikan nasihat", "Imajinatif, optimis, gigih, disukai; sering kewalahan oleh rencana yang terlalu besar", "Jujur apa adanya, setia dan dermawan pada orang tersayang; kejujurannya bisa membuat orang tak nyaman", "Enak diajak bicara, gigih mengejar mimpi; keras kepala dan menjengkelkan saat keadaan tak sesuai", "Mengayomi, ramah, tenang, dikagumi; kurang percaya diri dan mudah dipengaruhi", "Cepat menolong karena iba, tulus, rendah hati; menolak nasihat dan keras kepala", "Sabar, dermawan, disukai, berbakat pemimpin; cenderung melebih-lebihkan ucapan", "Menyukai hidup mewah dan menuntut mutu, cerdik, terbuka pada pendapat lain", "Enerjik dan sigap menolong, mengaku salah dengan lapang; cepat marah dan ceroboh", "Ego besar, suka mengendalikan, ambisius mengejar harta dan nama; mudah memaafkan dan tidak pelit", "Teguh pada keyakinan dan sulit dipengaruhi, dermawan dan setia; agak pencemburu", "Pandai bertutur dan menulis, baik kepada sesama; kurang berani dan menyerah sebelum mulai"],
+  msg_s:["Jaga ucapan; khodam sejati adalah akhlak yang baik.","Tenangkan diri dahulu sebelum mengambil keputusan.","Sedulur papat tak pernah jauh; mereka adalah bagian dirimu.","Rendah hati membuat pendamping betah.","Jangan lupa bersyukur dan berbuat baik.","Kekuatan terbesar adalah mengendalikan diri.","Kenali dirimu, maka kamu mengenal pendampingmu.","Laku baik hari ini menjadi penjaga esok hari."],
+  org_s:["Legi · Timur · Putih (kesucian)","Pahing · Selatan · Merah (keberanian)","Pon · Barat · Kuning (kebijaksanaan)","Wage · Utara · Hitam (keteguhan)","Kliwon · Tengah · Mancawarna (keseimbangan)"],
+  rel_s:["Kakang Kawah — kakak penjaga sejak kelahiran (air ketuban)","Getih — darah, penjaga naluri dan keberanian","Adi Ari-ari — adik pelindung dari belakang (plasenta)","Puser — pusar, penjaga rasa dan hati nurani","Pancer — pusat diri yang menyatukan semua saudara"],
+  hr_s:["Subuh (04.00–06.00)","Siang (10.00–15.00)","Maghrib (17.30–19.00)","Malam (19.00–23.00)","Tengah malam (23.00–01.00)"]
+});
+Object.assign(I18N.en,{
+  spKh:"By the count, your companion khodam is {kh}, level {rar}, power {p} percent.", spEl:"Name element: {v}.", spPro:"Its nature: {v}.", spCon:"Neptu trait: {v}.", spWk:"Weton trait: {v}.", spOrg:"Market day, direction and color: {v}.", spRel:"Dominant sedulur papat: {v}.", spHr:"Best time: {v}.", spMsg:"Message: {v}.",
+  scrollStop:"⏸ Stop auto scroll", scrollGo:"▶ Resume auto scroll", scrollOnToast:"Auto scroll resumed", scrollOffToast:"Auto scroll stopped",
+  readNA:"🗣️ Read aloud: not supported", noTts:"This device does not support AI voice", voiceOnToast:"Results will be read aloud automatically", voiceOffToast:"Auto read-aloud turned off", spWeton:"Weton {wet}, neptu {n}.",
+  noVoice:"English voice isn't installed. Install it via Settings > Text-to-speech > English",
+  clearScr:"🧹 CLEAR SCREEN", scrCleared:"Screen cleared", needBoth:"Use the format name_birth date, e.g. “Budi_1 January 2001”", badDate:"Birth date not recognised, please check the day, month and year (e.g. 1 January 2001)", grip:"⠿ Drag panel", noVoiceMix:"English voice isn't installed.", sideTitle:"Settings", sidePosReset:"Panel position restored",
+  musicOn:"🎵 Music: on", musicOff:"🎵 Music: off", mvolLbl:"🎼 Music volume: {n}%", autoRun:"⏭️ Auto-next on · gap {n} s", stopBtn:"⏹ Stop",
+  sub_s:"Tracing your companion through weton, sedulur papat and name numerology.",
+  namePh_s:"Example: Budi_1 January 2001", queue_s:"📋 QUEUE LIST ({n})",
+  pasteHint_s:"Format: name_birth date, e.g. “Budi_1 January 2001” or “budi_1-1-2001”. The birth date after _ is shown in color.",
+  checking_s:"Tracing the numbers of {name}…",
+  disc_s:"Based on Javanese primbon tradition: weton (day + pasaran), neptu 7–18 traits (Lakune…), the 35 weton traits, sedulur papat, and the abjad (hisab jummal) value of the name. In its original belief a khodam (from Arabic khadim, “servant/guardian”) is an unseen companion.",
+  elLbl_s:"NAME ELEMENT (ABJAD)", proLbl_s:"COMPANION'S NATURE", conLbl_s:"NEPTU TRAIT", wkLbl_s:"WETON TRAIT", orgLbl_s:"MARKET DAY · DIRECTION · COLOR", relLbl_s:"DOMINANT SEDULUR PAPAT", hrLbl_s:"BEST TIME",
+  speak_s:"{name}. {wt}By the count, your companion khodam is {kh}, level {rar}, power {p} percent. Its nature: {pro}. Message: {msg}",
+  copy_s:"{name} → {kh} ({rar}, {p}%)\nElement: {el}\nNature: {pro}\nWeton trait: {wk}\nNeptu trait: {con}\nMarket day: {org}\nSedulur papat: {rel}\nBest time: {hr}\n“{msg}”",
+  rar_s:["HUMBLE","STRONG","NOBLE","SUPREME"], ttl_s:["Humble Companion","Loyal Companion","Steadfast Companion","Noble Companion","Supreme Companion"],
+  el_s:["Earth — solid and stable","Fire — bold and blazing","Wind — free and agile","Water — calm and flowing"],
+  pro_s:["Steadfast, patient, strong enough to bear burdens","Dignified, calm, respected without raising a voice","Agile, quick to learn, adapts easily","Pure-hearted, careful, wise about when to act","Loyal, strong-willed, never gives up easily","Majestic, commanding, bold in defending honor","Protective, shelters the weak","Calm and deep, keeps the balance of nature","Gentle in speech, easy to trust","Bold, takes risks and never retreats","Sharp at reading situations and far-sighted","Patient, blessed with fortune, calming to others","Firm-hearted, persistent in holding principles","Watchful, independent, tough in hard times","Loyal to its master, quick to act, brave against obstacles","Sharp instincts, decisive, hard to fool, keeps its power quiet","Patient, a solid bearer of weight, enduring through trials","Loyal to the right to the very end, a spirit not easily put out","Highly ambitious, never easily satisfied","Mysterious, a deep thinker, keeps secrets well"],
+  con_s:["Pendito Kang Lelaku (the traveling sage) — likes long journeys with a purpose, but tends to be lazy and a stiff communicator", "Lakune Geni (path of fire) — bottles up feelings until they grow over time", "Lakune Angin (path of wind) — easily swayed by others and sometimes lacks conviction", "Pendito Mbangun Teki (the sage who builds) — loves advising others but resists advice itself", "Lakune Setan (path of the trickster) — indecisive and less suited to lead", "Lakune Kembang (path of the flower) — yields easily and brings peace", "Lakune Lintang (path of the star) — charming, but less suited to lead", "Lakune Mbulan (path of the moon) — a light to many and often asked for solutions", "Lakune Geni (path of fire) — inclined to grudges and a short temper", "Lakune Bumi (path of the earth) — easy to guide, protective, suited to lead", "Lakune Gunung (path of the mountain) — good at managing moods and quiet, cooperative once their heart is reached", "Lakune Paripurna (the complete path) — dominant and demands their wishes be met"],
+  wk_s:["Calm, decisive, good at managing situations; guarded and hard to read", "Strong, principled, respected; hides feelings and struggles to express them", "Sensitive and protective of feelings; tends to withdraw", "Careful planner; stubborn and quick to anger", "Quiet yet strong-willed, knows own limits; hard to predict and prone to speculation", "Adventurous, very generous, avoids meddling in others' affairs; likes to argue", "Firm and hard to sway, checks facts first, honest; overspends", "Resilient, friendly, responsible, polite; boasts too much", "Careful in decisions, persuasive; quick to anger and slow to forgive disappointment", "Principled and loyal to loved ones; easily hurt from overthinking", "Quiet but clever; often underrates themselves", "Shy and kind; holds grudges and struggles to forgive", "Dislikes drama, wants quick resolutions, clever; thoughts and actions sometimes differ", "Good at saving; stubborn and dislikes being advised", "Intelligent and a good communicator, thinks critically; less handy with practical things", "Well-mannered, principled, honest, respected", "Weighs things carefully, perfectionist and persistent; suspicious", "Persistent and sociable; boasts until people keep their distance", "Kind and helpful, values honesty; words sound harsh and a bit stingy", "Perceptive, sharp, charming; talks so much it makes others uncomfortable", "Hardworking, far-sighted, lofty goals; craves praise", "Ambitious, spots opportunities fast (often for family); jumps to conclusions without facts", "Curious, intelligent, always learning; uninterested in others' affairs and not easy to socialize with", "Clever and very polite; rigid, pushes one path, ignores advice", "Imaginative, optimistic, persistent, well liked; often overwhelmed by oversized plans", "Honest as it is, loyal and generous to loved ones; honesty can make others uncomfortable", "Pleasant to talk to, persistent in chasing dreams; stubborn and annoying when things go wrong", "Protective, friendly, calm, admired; lacks self-confidence and is easily influenced", "Quick to help out of sympathy, sincere, modest; refuses advice and is stubborn", "Patient, generous, likable, leadership talent; tends to exaggerate their words", "Loves a luxurious life and demands quality, clever, open to other views", "Energetic and quick to help, admits mistakes easily; quick-tempered and careless", "Big ego, likes to control, ambitious for wealth and fame; forgiving and not stingy", "Firm in beliefs and hard to influence, generous and loyal; a little jealous", "Eloquent in speech and writing, kind to others; lacks courage and gives up before starting"],
+  msg_s:["Guard your words; a true khodam is good character.","Calm yourself before making a decision.","Your sedulur papat are never far; they are part of you.","Humility makes your companion feel at home.","Do not forget to be grateful and do good.","The greatest strength is self-control.","Know yourself and you will know your companion.","Good deeds today become tomorrow's guardian."],
+  org_s:["Legi · East · White (purity)","Pahing · South · Red (courage)","Pon · West · Yellow (wisdom)","Wage · North · Black (steadfastness)","Kliwon · Center · Five-colored (balance)"],
+  rel_s:["Kakang Kawah — the elder sibling guarding you since birth (amniotic fluid)","Getih — blood, guardian of instinct and courage","Adi Ari-ari — the younger sibling protecting from behind (placenta)","Puser — navel, guardian of feeling and conscience","Pancer — the center of self that unites all siblings"],
+  hr_s:["Dawn (4–6 a.m.)","Midday (10 a.m.–3 p.m.)","Dusk (5:30–7 p.m.)","Evening (7–11 p.m.)","Midnight (11 p.m.–1 a.m.)"]
+});
+const LANGS = [{code:"id", name:"Indonesia", tts:"id-ID"}, {code:"en", name:"English", tts:"en-US"}];
+/* gambar tiap khodam (urutan sama dengan daftar khodam: pasaran×4 + unsur nama; Legi, Pahing, Pon, Wage, Kliwon): emoji + warna latar */
+const KHIMG = [
+  {e:"🐘", a:"#dfe8ff"},   /* Gajah Putih */
+  {e:"🐅", a:"#bfe3ff"},   /* Macan Putih */
+  {e:"🐎", a:"#9d7bff"},   /* Kuda Sembrani */
+  {e:"🐍", a:"#eaf4ff"},   /* Ular Tedung Putih */
+  {e:"🐃", a:"#c0462e"},   /* Lembu Suro */
+  {e:"🦁", a:"#ff9d2e"},   /* Singa Barong */
+  {e:"🦅", a:"#ff3b3b", x:1},   /* Garuda Pengayom */
+  {e:"🐉", a:"#22e0b8"},   /* Naga Basuki */
+  {e:"🦌", a:"#ffb938"},   /* Kijang Kencana */
+  {e:"🐯", a:"#ff8a1f"},   /* Harimau Loreng */
+  {e:"🦅", a:"#6dff9a"},   /* Elang Jawa */
+  {e:"🐉", a:"#ffc933", x:1},   /* Naga Emas */
+  {e:"🐂", a:"#5a6bff"},   /* Banteng Wulung */
+  {e:"🐆", a:"#ff2d2d"},   /* Macan Kumbang */
+  {e:"🐎", a:"#aab3cc"},   /* Kuda Gagak Rimang */
+  {e:"🐲", a:"#8a3dff"},   /* Naga Taksaka */
+  {e:"🐢", a:"#4fe0a0"},   /* Kura-kura Bedawang */
+  {e:"🔥", a:"#ff6a1a"},   /* Jatayu */
+  {e:"🦅", a:"#37c8ff", x:1},   /* Rajawali Langit */
+  {e:"🐉", a:"#2fa8ff"}   /* Naga Anantaboga */
+];
+/* ilustrasi khodam: siluet SVG seram bermata menyala (tanpa file gambar luar) */
+const KHART = (() => {
+  const SIL = "#05030a", FG = "#f4f0ff";
+  const G = (c, t) => '<g' + (t ? ' transform="' + t + '"' : '') + '>' + c + '</g>';
+  const sym = c => G(c) + G(c, "translate(100 0) scale(-1 1)");
+  const E = (A, L, m) => {
+    let g = "", c = "";
+    const add = (x, y, rx, ry, r) => {
+      const t = ' transform="rotate(' + r + ' ' + x + ' ' + y + ')"';
+      g += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + (rx + 1.8) + '" ry="' + (ry + 1.8) + '"' + t + '/>';
+      c += '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"' + t + '/>' +
+           '<ellipse cx="' + x + '" cy="' + y + '" rx=".9" ry="' + (ry * .85).toFixed(2) + '" fill="' + SIL + '"' + t + '/>';
+    };
+    L.forEach(a => { add(a[0], a[1], a[2], a[3], a[4]); if (m) add(100 - a[0], a[1], a[2], a[3], -a[4]); });
+    return '<g class="eg" fill="' + A + '" filter="url(#khgl)">' + g + '</g><g class="ec" fill="#fff3d6">' + c + '</g>';
+  };
+  const ln = (A, d, w, op) => '<path d="' + d + '" fill="none" stroke="' + A + '" stroke-width="' + (w || 1.5) + '" stroke-linecap="round"' + (op ? ' opacity="' + op + '"' : '') + '/>';
+  const fl = (A, d, op) => '<path d="' + d + '" fill="' + A + '" stroke="none" opacity="' + (op || .5) + '"/>';
+  const body = (A, inner) => '<g fill="' + SIL + '" stroke="' + A + '" stroke-width="1.2" stroke-linejoin="round">' + inner + '</g>';
+  const wrap = s => '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="khgl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/></feMerge></filter></defs>' + s + '</svg>';
+
+  const feline = (A, o) => {
+    let s = "";
+    if (o.mane) {
+      const p = []; for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14, r = i % 2 ? 37 : 49; p.push((50 + Math.cos(a) * r).toFixed(1) + "," + (52 + Math.sin(a) * r).toFixed(1)); }
+      s += '<polygon points="' + p.join(" ") + '"/>';
+    }
+    s += sym('<path d="M50 29 Q60 27 64 25 L71 9 L80 31 Q90 44 86 62 Q80 80 66 86 Q58 90 50 90 Z"/>');
+    if (o.stripes) s += sym(ln(A, "M50 33 L50 44 M58 32 L56 42 M66 36 L62 44 M83 50 L74 53 M85 59 L75 60 M81 68 L73 66", 1.7, .9));
+    s += sym('<path d="M57 77 L60.5 77 L58.5 87 Z" fill="' + FG + '" stroke="none"/>');
+    s += sym(ln(A, "M50 69 L50 74 Q58 80 66 74", 1.2)) + '<path d="M45 62 L55 62 L50 69 Z" fill="' + A + '" stroke="none" opacity=".85"/>';
+    return body(A, s) + E(A, [[62, 49, 7.5, 2.8, -18]], 1);
+  };
+
+  const bird = (A, o) => {
+    let s = "";
+    if (o.flame) s += fl(A, "M40 40 C18 36 24 18 10 4 C34 10 38 22 40 30 C42 14 50 8 60 0 C54 16 60 24 64 28 Z", .6) + fl("#ffd36a", "M40 42 C28 38 30 28 24 20 C36 24 38 30 40 34 Z", .55) + fl(A, "M20 98 C8 80 20 70 12 54 C28 64 30 80 38 98 Z", .55);
+    if (o.bolt) s += fl(A, "M16 6 L34 6 L26 26 L40 26 L14 62 L22 34 L10 34 Z", .4);
+    let h = "";
+    if (o.crest) h += '<path d="M38 42 L10 22 L28 44 L4 40 L28 52 L8 58 L32 62 Z"/>';
+    if (o.wing) h += '<path d="M30 70 C6 62 -2 36 6 12 C14 26 20 28 26 26 C24 36 30 40 34 40 C32 48 38 52 40 56 Z"/>';
+    h += '<path d="M20 98 C22 70 26 50 38 38 C46 28 56 22 66 24 C74 26 78 32 80 36 L96 44 C99 48 97 54 94 58 C92 52 86 50 82 51 L78 55 C76 64 70 70 66 76 C62 84 64 92 70 98 Z"/>';
+    if (o.crown) h += '<path d="M52 25 L54 9 L60 18 L65 5 L70 18 L77 9 L74 28 Z" fill="' + A + '" opacity=".9"/>';
+    s += body(A, h) + ln(A, "M57 30 L77 39", 1.6, .9) + ln(A, "M80 47 L92 49", 1.2);
+    return s + E(A, [[67, 37, 5.2, 2.5, 16]], 0);
+  };
+
+  const dragon = (A, o) => {
+    let s = "";
+    if (o.mane) s += fl(A, "M14 78 L0 70 L12 66 L2 54 L16 58 L12 44 L24 52 L28 40 L34 54 Z", .6);
+    let h = '<path d="M42 42 C34 24 20 16 6 16 C20 22 28 32 32 46 Z"/><path d="M52 38 C50 20 40 8 26 4 C42 12 46 24 46 40 Z"/>';
+    h += '<path d="M14 78 C14 60 24 48 38 44 C48 36 64 32 78 38 L94 44 C99 48 96 54 90 55 L80 56 L84 62 L72 61 L74 68 L62 64 C56 74 44 82 30 84 C20 86 14 84 14 78 Z"/>';
+    s += body(A, h);
+    s += '<path d="M76 56 L78.5 64 L81 56 Z M86 55 L88 62 L90 55 Z M68 59 L70 65 L72 59 Z" fill="' + FG + '" stroke="none"/>';
+    s += ln(A, "M84 50 C94 56 98 70 94 84", 1.1, .9) + ln(A, "M82 52 C88 62 88 76 80 88", 1.1, .9) + ln(A, "M30 56 C36 62 46 62 54 58", 1, .7);
+    return s + E(A, [[60, 44, 6, 2.6, 20]], 0);
+  };
+
+  const elephant = A => {
+    let s = sym('<path d="M62 30 C86 14 98 28 98 48 C98 68 84 76 70 70 Z"/>') +
+            sym('<path d="M50 14 C68 14 72 34 70 48 C69 58 62 62 60 70 C58 82 60 90 62 97 L50 97 Z"/>');
+    s += sym('<path d="M64 66 C80 70 88 84 80 94 C82 80 72 74 62 73 Z" fill="' + FG + '" stroke="none"/>');
+    s += sym(ln(A, "M52 77 L58 77 M52 85 L59 85 M52 92 L60 92", 1.1, .8)) + ln(A, "M50 18 L50 40", 1.4, .9);
+    s += sym(ln(A, "M78 34 C90 38 92 50 86 60", 1.1, .6));
+    return body(A, s) + E(A, [[61, 40, 4, 2.6, -12]], 1);
+  };
+
+  const horse = (A, o) => {
+    let h = '<path d="M22 98 L6 84 L16 80 L2 66 L16 64 L6 48 L22 52 L14 36 L30 42 L28 28 L36 30 Z"/>';
+    if (o.wings) h = '<path d="M30 62 C6 52 -2 28 6 4 C14 18 20 20 26 18 C24 28 30 32 34 32 C32 40 38 44 40 48 Z"/><path d="M26 76 C4 74 -2 56 2 40 C8 50 14 54 20 54 C20 62 24 66 28 68 Z"/>' + h;
+    h += '<path d="M22 98 C22 66 28 44 36 28 L34 6 L46 22 C58 18 74 24 84 40 C92 54 96 66 94 76 C90 84 80 84 76 78 C72 70 66 68 62 70 C60 80 62 90 68 98 Z"/>';
+    return body(A, h) + ln(A, "M60 30 L76 38", 1.5, .9) + '<circle cx="87" cy="68" r="2" fill="' + A + '"/>' + E(A, [[67, 41, 5, 2.6, 16]], 0);
+  };
+
+  const deer = (A, o) => {
+    let s = "";
+    if (o.moon) s += '<circle cx="50" cy="34" r="28" fill="' + A + '" stroke="none" opacity=".25"/><circle cx="50" cy="34" r="28" fill="none" stroke="' + A + '" stroke-width=".8" opacity=".6"/>';
+    s += '<g filter="url(#khgl)">' + sym(ln(A, "M58 40 C64 28 60 16 52 4 M61 30 C70 28 76 22 78 10 M59 21 C66 18 68 12 66 3 M62 36 C76 36 84 30 88 20", 2.6)) + '</g>';
+    s += body(A, sym('<path d="M64 46 C75 38 85 40 89 46 C84 54 74 56 65 55 Z"/>') + sym('<path d="M50 34 C64 34 67 46 66 56 C65 70 58 84 50 94 Z"/>'));
+    s += '<circle cx="50" cy="87" r="2.2" fill="' + A + '"/>' + ln(A, "M50 40 L50 52", 1.2, .8);
+    return s + E(A, [[59, 52, 4, 2.5, -10]], 1);
+  };
+
+  const bull = (A, o) => {
+    let s = "";
+    if (o.flame) s += fl(A, "M36 36 C34 22 46 16 50 0 C54 16 66 22 64 36 Z", .65);
+    s += body(A, sym('<path d="M66 40 C88 40 96 26 94 4 C88 22 74 28 60 30 Z"/>') + sym('<path d="M64 46 L92 44 C88 56 76 60 66 58 Z"/>') + sym('<path d="M50 32 C62 32 66 44 66 54 C66 70 60 84 50 94 Z"/>'));
+    s += sym('<ellipse cx="56" cy="84" rx="2.2" ry="1.4" fill="' + A + '" stroke="none"/>');
+    if (!o.flame) s += '<circle cx="50" cy="88" r="5" fill="none" stroke="' + A + '" stroke-width="1.6"/>';
+    s += ln(A, "M50 34 L50 50", 1.3, .8);
+    return s + E(A, [[59, 52, 4.8, 2.4, -14]], 1);
+  };
+
+  const cobra = (A, o = {}) => {
+    let s = body(A, '<path d="M50 12 C74 12 86 32 84 50 C82 66 66 74 60 80 C56 86 58 92 60 98 L40 98 C42 92 44 86 40 80 C34 74 18 66 16 50 C14 32 26 12 50 12 Z"/><ellipse cx="50" cy="28" rx="13" ry="15"/>');
+    s += ln(A, "M32 44 C40 52 60 52 68 44 M29 56 C40 66 60 66 71 56 M36 68 C44 74 56 74 64 68", 1.6, .85);
+    s += sym('<path d="M45 36 L46.5 47 L49 36 Z" fill="' + FG + '" stroke="none"/>') + ln(A, "M50 38 L50 51 L46 57 M50 51 L54 57", 1.2);
+    if (o.crown) s += '<path d="M38 15 L39 3 L45 10 L50 1 L55 10 L61 3 L62 15 Z" fill="' + A + '" stroke="' + SIL + '" stroke-width=".8" opacity=".95"/>';
+    return s + E(A, [[56, 26, 3.4, 2, -20]], 1);
+  };
+
+  const garuda = A => {
+    let s = body(A, sym('<path d="M47 56 C32 60 14 50 1 14 C14 22 22 20 30 10 C32 26 38 32 46 34 Z"/>'));
+    s += sym(ln(A, "M44 48 L12 24 M43 42 L22 20 M45 53 L6 36", 1.1, .8));
+    s += body(A, '<path d="M50 30 C58 30 62 38 60 48 C64 62 60 82 50 96 C40 82 36 62 40 48 C38 38 42 30 50 30 Z"/><circle cx="50" cy="23" r="10.5"/>');
+    s += '<path d="M42 17 L43 5 L47 11 L50 2 L53 11 L57 5 L58 17 Z" fill="' + A + '" opacity=".9"/>';
+    s += '<path d="M44.5 25 C45 33 50 38 50 38 C50 38 55 33 55.5 25 Z" fill="' + A + '" stroke="none" opacity=".9"/>';
+    s += sym(ln(A, "M44 60 L50 72 M44 70 L50 80 M45 80 L50 88", 1, .7));
+    return s + E(A, [[44, 21.5, 3.4, 2.1, -14]], 1);
+  };
+
+  const turtle = A => {
+    let s = body(A, '<ellipse cx="20" cy="38" rx="11" ry="6" transform="rotate(-35 20 38)"/><ellipse cx="80" cy="38" rx="11" ry="6" transform="rotate(35 80 38)"/><ellipse cx="22" cy="78" rx="10" ry="6" transform="rotate(35 22 78)"/><ellipse cx="78" cy="78" rx="10" ry="6" transform="rotate(-35 78 78)"/><path d="M44 86 L50 99 L56 86 Z"/><ellipse cx="50" cy="58" rx="27" ry="30"/><ellipse cx="50" cy="19" rx="9" ry="11"/>');
+    s += ln(A, "M50 44 L62 51 L62 65 L50 72 L38 65 L38 51 Z M50 44 L50 30 M62 51 L76 44 M62 65 L76 72 M50 72 L50 88 M38 65 L24 72 M38 51 L24 44", 1.4, .9);
+    s += ln(A, "M58 22 C70 22 74 14 86 12 M42 22 C30 22 26 14 14 12", 1.2, .85);
+    return s + E(A, [[55, 18, 2.6, 1.7, -20]], 1);
+  };
+
+  const wolf = (A, o) => {
+    let s = "";
+    if (o.moon) s += '<circle cx="50" cy="32" r="33" fill="' + A + '" stroke="none" opacity=".24"/><circle cx="50" cy="32" r="33" fill="none" stroke="' + A + '" stroke-width=".8" opacity=".55"/>';
+    s += body(A, sym('<path d="M62 70 L76 66 L72 76 L86 74 L78 84 L92 86 L74 92 L80 100 L50 100 Z"/>') + sym('<path d="M50 30 C58 30 62 26 64 22 L68 3 L79 28 C87 40 85 54 80 60 L68 64 C62 68 60 78 58 86 L50 94 Z"/>'));
+    s += sym('<path d="M54 88 L56.5 97 L59 88 Z" fill="' + FG + '" stroke="none"/>') + '<path d="M44 76 L56 76 L50 83 Z" fill="' + A + '" stroke="none" opacity=".9"/>';
+    s += sym(ln(A, "M70 16 L72 30 M74 38 L82 42", 1.1, .6));
+    return s + E(A, [[63, 44, 6.5, 2.6, -22]], 1);
+  };
+
+  const F = [
+    A => elephant(A), A => feline(A, { stripes: 1 }), A => horse(A, { wings: 1 }), A => cobra(A),
+    A => bull(A, { flame: 1 }), A => feline(A, { mane: 1 }), A => garuda(A), A => dragon(A, { mane: 1 }),
+    A => deer(A, {}), A => feline(A, { stripes: 1 }), A => bird(A, { crest: 1 }), A => dragon(A, {}),
+    A => bull(A, {}), A => feline(A, {}), A => horse(A, {}), A => dragon(A, { mane: 1 }),
+    A => turtle(A), A => bird(A, { flame: 1 }), A => bird(A, { bolt: 1 }), A => cobra(A, { crown: 1 })
+  ];
+  return (i, A) => wrap((F[i] || F[0])(A));
+})();
+
+const RUNES = ["☽","✦","ᛟ","۞","☸","ᛉ","✧","ᚦ"];
+const RCOL = ["#8d93a3","#4f8fd4","#a96fd9","#f0cf86"];
+const GAPS = [3, 5, 8, 12, 20, 30];
+const QMAX = 200, NAMEMAX = 40;
+
+let lang = "id";
+try{ lang = localStorage.getItem("kh_lang") || "id"; }catch(e){}
+if(!LANGS.some(l => l.code === lang)) lang = "id";
+const tx = (k, v) => {
+  let s; if(mode === "s"){ s = I18N[lang][k + "_s"]; if(s === undefined) s = I18N.id[k + "_s"]; }
+  if(s === undefined) s = I18N[lang][k]; if(s === undefined) s = I18N.id[k]; if(s === undefined) return k;
+  if(v) for(const a in v) s = s.split("{" + a + "}").join(v[a]);
+  return s;
+};
+const load = (k, d) => { try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+const save = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+
+const mode = "s";
+let readOn = load("kh_read", true), autoOn = false, gapI = load("kh_gap", 1), aiVol = load("kh_vol", 1), fxOn = load("kh_fx", true);
+if(!(gapI >= 0 && gapI < GAPS.length)) gapI = 1;
+if(!(aiVol >= 0 && aiVol <= 1)) aiVol = 1;
+let queue = [], board = load("kh_board2", []);
+if(!Array.isArray(board)) board = [];
+let busy = false, checking = false, timer = null, cntIv = null, checkT = 0, current = null;
+
+/* ===== penghitung khodam: nama + tanggal lahir yang sama selalu menghasilkan khodam yang sama ===== */
+const norm = n => n.trim().replace(/\s+/g, " ").toLowerCase();
+const clean = n => n.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NAMEMAX);
+function hash(s){ let h = 2166136261; for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const HN = [5,4,3,7,8,6,9], PN = [5,9,7,4,8], HARI = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"], PAS = ["Legi","Pahing","Pon","Wage","Kliwon"];
+/* hisab jummal (abjad hijaiyah) dengan nilai asli: ا1 ب2 ج3 د4 ه5 و6 ز7 ح8 ط9 ي10 ك20 ل30 م40 ن50 س60 ع70 ف80 ص90 ق100 ر200 ش300 ت400 ث500 خ600 ذ700 ض800 ظ900 غ1000.
+   Unsur tiap huruf (Nar/Api, Hawa/Angin, Ma'/Air, Turab/Tanah) mengikuti urutan abjad yang berulang tiap 4: ا ه ط م ف ش ذ = Api; ب و ي ن ص ت ض = Angin; ج ز ك س ق ث ظ = Air; د ح ل ع ر خ غ = Tanah.
+   Huruf Latin dipetakan ke huruf hijaiyah terdekat; vokal hanya dihitung bila di awal kata (alif) atau ganda (huruf mad: aa,ee=ا  ii=ي  oo,uu=و); p=ب v=ف x=س c=ج ; digraf sy/sh=ش kh=خ dz=ذ ts=ث th=ط gh=غ */
+const JM = {a:[1,1],e:[1,1],i:[10,2],o:[6,2],u:[6,2],b:[2,2],p:[2,2],c:[3,3],j:[3,3],d:[4,0],h:[5,1],w:[6,2],z:[7,3],t:[400,2],y:[10,2],k:[20,3],l:[30,0],m:[40,1],n:[50,2],s:[60,3],x:[60,3],f:[80,1],v:[80,1],q:[100,3],r:[200,0],g:[1000,0]};
+const JM2 = {sy:[300,1],sh:[300,1],kh:[600,0],dz:[700,1],ts:[500,3],th:[9,1],gh:[1000,0]};
+/* hasil: n = jumlah nilai jummal, u = unsur nama dominan (0 Tanah, 1 Api, 2 Angin, 3 Air; seri dimenangkan unsur huruf yang muncul lebih dulu), k = banyak huruf terhitung */
+function jummal(s){
+  /* Tulisan Arab hanya memuat konsonan dan vokal panjang (huruf mad); vokal pendek (harakat) tidak ditulis sehingga tidak bernilai.
+     Maka: vokal di awal kata dihitung sebagai alif, vokal ganda (aa, ii, uu, oo, ee) dihitung satu huruf mad, vokal lain tidak dihitung. */
+  const words = s.toLowerCase().replace(/[^a-z]+/g, " ").trim().split(" ").filter(Boolean);
+  let n = 0, k = 0; const cnt = [0, 0, 0, 0], first = [-1, -1, -1, -1];
+  const add = v => { n += v[0]; cnt[v[1]]++; if(first[v[1]] < 0) first[v[1]] = k; k++; };
+  for(const w of words){
+    for(let i = 0; i < w.length; i++){
+      const ch = w[i];
+      if("aeiou".indexOf(ch) > -1){
+        if(i === 0) add(JM.a);
+        else if(w[i - 1] === ch) add(JM[ch]);
+        continue;
+      }
+      let v = JM2[w.slice(i, i + 2)];
+      if(v) i++; else v = JM[ch];
+      if(v) add(v);
+    }
+  }
+  let u = -1;
+  for(let e = 0; e < 4; e++) if(cnt[e] && (u < 0 || cnt[e] > cnt[u] || (cnt[e] === cnt[u] && first[e] < first[u]))) u = e;
+  return {n, u, k};
+}
+/* pisahkan "nama_tanggal" (juga format lama "nama 01-01-2001") untuk diwarnai */
+function splitEntry(t){
+  t = String(t); const k = t.indexOf("_");
+  if(k > -1) return [t.slice(0, k), t.slice(k)];
+  const m = t.match(/\s\d{1,2}-\d{1,2}-\d{4}$/);
+  return m ? [t.slice(0, m.index), m[0]] : [t, ""];
+}
+function paintEntry(el, t, pre){
+  el.textContent = ""; const [n, d] = splitEntry(t);
+  if(pre) el.appendChild(document.createTextNode(pre));
+  el.appendChild(document.createTextNode(n));
+  if(d){ const s = document.createElement("span"); s.className = "dt"; s.textContent = d; el.appendChild(s); }
+}
+const p2 = n => String(n).padStart(2, "0");
+/* tanggal harus benar-benar ada di kalender (31-02 ditolak) */
+function realDate(d, m, y){ return y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && new Date(Date.UTC(y, m - 1, d)).getUTCDate() === d; }
+/* Alur hitungan (semuanya tradisi, tanpa acak):
+   1. tanggal lahir → weton: hari (Minggu 5, Senin 4, Selasa 3, Rabu 7, Kamis 8, Jumat 6, Sabtu 9) + pasaran (Legi 5, Pahing 9, Pon 7, Wage 4, Kliwon 8) = neptu 7–18
+   2. nama → hisab jummal → unsur nama dominan (Tanah, Api, Angin, Air)
+   3. wujud khodam = pasaran × unsur nama (5 × 4 = 20 khodam); watak = watak khodam itu
+   4. sedulur papat dominan, arah, warna, dan waktu terbaik mengikuti pasaran (Legi Kakang Kawah, Pahing Getih, Pon Adi Ari-ari, Wage Puser, Kliwon Pancer)
+   5. neptu → tingkat (rarity) dan pantangan/pelajaran (satu untuk tiap neptu); kekuatan = neptu + tuah abjad nama */
+function computeS(name){
+  const m = name.match(/(\d{1,2})[-\/. ](\d{1,2})[-\/. ](\d{4})/), d = m ? {d:+m[1], m:+m[2], y:+m[3]} : null;
+  const ok = d && realDate(d.d, d.m, d.y);
+  const J = jummal(ok ? name.replace(m[0], "") : name);
+  const t = J.n || hash(norm(name)) % 1000 + 1, un = J.k ? J.u : t % 4;
+  let nep, org, info, wet = "", wk = -1;
+  if(ok){
+    const dy = Math.floor(Date.UTC(d.y, d.m - 1, d.d) / 864e5), hi = ((dy + 4) % 7 + 7) % 7, pi = ((dy + 3) % 5 + 5) % 5;
+    nep = HN[hi] + PN[pi]; org = pi; wet = HARI[hi] + " " + PAS[pi]; wk = hi * 5 + pi; info = HARI[hi] + " " + PAS[pi] + " · neptu " + nep + " · abjad " + t;
+  } else { nep = 7 + t % 12; org = t % 5; info = "neptu nama " + nep; }
+  const rar = nep <= 9 ? 0 : nep <= 12 ? 1 : nep <= 15 ? 2 : 3, power = Math.min(99, 25 + (nep - 7) * 5 + t % 15), kh = org * 4 + un;
+  return { name:name.trim(), kh:tx("kh")[kh], el:un, pro:kh, con:nep - 7, msg:(t + nep) % 8, rar, power, org, rel:org, hr:org, info, nep, wet, wk };
+}
+const compute = computeS;
+const tier = p => p < 30 ? 0 : p < 55 ? 1 : p < 75 ? 2 : p < 90 ? 3 : 4;
+
+/* ===== tampilan ===== */
+let toastT = 0, sayOn = false;
+function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+function paintStatic(){
+  document.documentElement.lang = lang;
+  $("sayLbl").textContent = tx("sayLbl"); $("sayInput").placeholder = tx("sayPh"); $("sayInput").setAttribute("aria-label", tx("sayAria"));
+  $("sayTpl").setAttribute("aria-label", tx("sayTplAria")); $("sayTpl").title = tx("sayTplTitle"); $("sayClear").setAttribute("aria-label", tx("sayClearAria"));
+  $("sayBtn").textContent = tx(sayOn ? "sayStop" : "sayGo"); $("sayBtn").classList.toggle("talking", sayOn);
+  /* template sambutan ikut berganti bahasa bila kolom masih kosong atau masih berisi template bahasa lain */
+  { const si = $("sayInput"); if(!si.value.trim() || Object.keys(I18N).some(k => I18N[k].sayTpl === si.value)) si.value = tx("sayTpl"); }
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tx(el.dataset.i18nPh); });
+  $("readBtn").textContent = !TTS ? tx("readNA") : tx(readOn ? "readOn" : "readOff"); $("readBtn").setAttribute("aria-pressed", readOn);
+  $("autoBtn").textContent = tx(autoOn ? "autoOn" : "autoOff"); $("autoBtn").setAttribute("aria-pressed", autoOn);
+  $("fxBtn").textContent = tx(fxOn ? "fxOn" : "fxOff"); $("fxBtn").setAttribute("aria-pressed", fxOn);
+  $("gapBtn").textContent = tx("gap", {n:GAPS[gapI]});
+  $("langBtn").textContent = "🌐 " + LANGS.find(l => l.code === lang).name;
+  $("vol").value = Math.round(aiVol * 100); $("volLbl").textContent = tx("volLbl", {n:Math.round(aiVol * 100)});
+  renderQueue(); renderBoard(); paintExtra(); paintScroll();
+  $("tutBtn").textContent = lang === "en" ? "🎓 How to use" : "🎓 Cara pakai";
+  if(current && !checking) fillCard(current, true);
+  else if(checking) $("chkTxt").textContent = tx("checking", {name:checkName});
+}
+function listEmpty(ul, key){ const d = document.createElement("li"); d.className = "empty"; d.textContent = tx(key); ul.appendChild(d); }
+function renderQueue(){}
+/* baris papan/riwayat: ketuk nama untuk menampilkan lagi kartunya (hasil sama karena dihitung dari nama) */
+function entryRow(e, rank){
+  const li = document.createElement("li"); li.className = "li tap";
+  const n = document.createElement("span"); n.className = "n"; paintEntry(n, e.name, rank ? rank + ". " : ""); n.appendChild(document.createTextNode(" · " + e.kh));
+  n.setAttribute("role", "button"); n.tabIndex = 0;
+  const go = () => showAgain(e.name);
+  n.addEventListener("click", go); n.addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); go(); } });
+  const s = document.createElement("span"); s.className = "s"; s.textContent = e.power + "%"; s.style.color = RCOL[e.rar];
+  li.append(n, s); return li;
+}
+function renderBoard(){
+  const ol = $("board"); ol.textContent = "";
+  if(!board.length){ listEmpty(ol, "boardEmpty"); return; }
+  board.forEach((e, i) => ol.appendChild(entryRow(e, i + 1)));
+}
+function burst(rar){
+  if(rar < 2) return;
+  const card = $("card"); card.querySelectorAll(".sp").forEach(n => n.remove());
+  const n = rar === 3 ? 24 : 12;
+  for(let i = 0; i < n; i++){
+    const s = document.createElement("span"), a = Math.PI * 2 * i / n + Math.random() * .4, d = 70 + Math.random() * 110;
+    s.className = "sp"; s.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px"); s.style.setProperty("--dy", Math.round(Math.sin(a) * d) + "px");
+    card.appendChild(s); setTimeout(() => s.remove(), 1400);
+  }
+}
+function fillCard(c, still){
+  const card = $("card"); card.style.setProperty("--rc", RCOL[c.rar]); card.dataset.r = c.rar;
+  $("cRar").textContent = tx("rar")[c.rar];
+  paintEntry($("cWho"), c.name); if(c.info) $("cWho").appendChild(document.createTextNode(" · " + c.info));
+  { const k = KHIMG[c.pro] || KHIMG[0]; $("cEmo").innerHTML = KHART(c.pro in KHIMG ? c.pro : 0, k.a); $("cEmo").style.filter = ""; $("cEmo").style.scale = "1 1";  $("cImg").style.setProperty("--ac", k.a || "var(--rc)"); $("cRune").innerHTML = RUNES.map((r, n) => { const ang = n * 360 / RUNES.length; return "<b style=\"transform:rotate(" + ang + "deg) translateY(-" + 82 + "px) rotate(-" + ang + "deg)\">" + r + "</b>"; }).join(""); $("cImg").setAttribute("aria-label", c.kh); }
+  $("cKh").textContent = c.kh;
+  $("cTtl").textContent = tx("ttl")[tier(c.power)];
+  $("cPw").textContent = tx("power", {n:c.power});
+  $("cEl").textContent = tx("el")[c.el];
+  $("cPro").textContent = tx("pro")[c.pro];
+  $("cWk").textContent = c.wk >= 0 ? tx("wk")[c.wk] : "—";
+  $("cCon").textContent = tx("con")[c.con];
+  $("cOrg").textContent = tx("org")[c.org];
+  $("cRel").textContent = tx("rel")[c.rel];
+  $("cHr").textContent = tx("hr")[c.hr];
+  $("cMsg").textContent = "“" + tx("msg")[c.msg] + "”";
+  STime.paint($("cTime"), c.at);
+  $("chkBox").hidden = true; $("res").hidden = false; card.hidden = false; document.body.classList.add("hascard");
+  if(still){ $("cBar").style.width = c.power + "%"; return; }
+  $("cBar").style.width = "0";
+  card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+  setTimeout(() => { $("cBar").style.width = c.power + "%"; }, 60);
+  burst(c.rar); chime(c.rar);
+}
+function clearScreen(){
+  clearSched(); clearTimeout(checkT); const d = stopSpeak(); void d;
+  busy = false; checking = false; current = null;
+  $("card").hidden = true; $("res").hidden = true; $("chkBox").hidden = true;
+  document.body.classList.remove("hascard");
+  $("card").querySelectorAll(".sp").forEach(n => n.remove());
+  toast(tx("scrCleared"));
+  try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){}
+}
+function showAgain(name){
+  if(checking){ toast(tx("busyNow")); return; }
+  current = compute(name); { const be = board.find(e => norm(e.name) === norm(name)); if(be && be.at) current.at = be.at; } fillCard(current, false);
+  try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){}
+}
+
+/* ===== efek suara kecil (tanpa berkas audio) ===== */
+let actx = null;
+function chime(rar){
+  if(!fxOn) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    const base = [392, 440, 494, 587][rar], steps = [[0], [0, 4], [0, 4, 7], [0, 4, 7, 12]][rar], t0 = actx.currentTime;
+    steps.forEach((st, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = t0 + i * .11;
+      o.type = "sine"; o.frequency.value = base * Math.pow(2, st / 12);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .6);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .65);
+    });
+  }catch(e){}
+}
+
+/* ===== suara AI (sistem sama seperti TH Analytics: Web Speech bawaan perangkat, tanpa server) ===== */
+const TTS = false;
+let speakTok = 0, speakGuard = 0, speakWarn = 0, speakDone = null, warnedVoice = {};
+/* Pilih suara sesuai bahasa. Android sering memakai kode lama "in-ID" untuk Indonesia, jadi dicek juga.
+   Prioritas: locale persis (id-ID / en-US), lalu suara lokal di perangkat (lebih stabil, tidak terpotong). */
+const _pvCache = {};
+function pickVoice(code){
+  try{
+    const n = speechSynthesis.getVoices().length, key = (code || lang) + ":" + n;
+    if(!n) return null;
+    if(!(key in _pvCache)) _pvCache[key] = pickVoiceRaw(code);
+    return _pvCache[key];
+  }catch(e){ return null; }
+}
+function pickVoiceRaw(code){
+  try{
+    const vs = speechSynthesis.getVoices(), L = (code && LANGS.find(l => l.code === code)) || LANGS.find(l => l.code === lang);
+    const isMine = v => {
+      const l = (v.lang || "").replace("_", "-").toLowerCase();
+      if(L.code === "id") return /^(id|in|ind)(-|$)/.test(l) || /indonesia|bahasa/i.test(v.name || "");
+      return l.split("-")[0] === L.code;
+    };
+    const exact = v => {
+      const l = (v.lang || "").replace("_", "-").toLowerCase();
+      return L.code === "id" ? /^(id|in)-id$/.test(l) : l === L.tts.toLowerCase();
+    };
+    const c = vs.filter(isMine);
+    if(!c.length) return null;
+    const score = v => (exact(v) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+    return c.slice().sort((a, b) => score(b) - score(a))[0];
+  }catch(e){ return null; }
+}
+/* sorot dan gulir otomatis mengikuti bagian yang sedang dibacakan (seperti TH Analytics) */
+let readEl = null, scrollFollow = true, typingAt = 0;
+scrollFollow = load("kh_follow", true) !== false;
+/* selama nama diketik (kolom aktif + diketik < 8 dtk), halaman tidak digulir otomatis; suara tetap jalan */
+const isTyping = () => document.activeElement === $("nm") && Date.now() - typingAt < 8000;
+function scrollToRead(el){
+  try{
+    if(isTyping()) return;
+    const b = el.getBoundingClientRect(), h = window.innerHeight || 700, inH = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--inH")) || 130;
+    /* sama seperti TH Analytics: bila bagian yang dibacakan belum nyaman terlihat (di atas panel input), layar digulir agar bagian itu di tengah */
+    if(b.top < h * .15 || b.bottom > Math.min(h * .78, h - inH - 24)){
+      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({behavior: calm ? "auto" : "smooth", block:"center"});
+    }
+  }catch(e){}
+}
+/* setelah hasil selesai dibacakan semuanya, layar otomatis turun ke bagian bawah kartu (tombol BERSIHKAN LAYAR) */
+function scrollToEnd(c){
+  setTimeout(() => {
+    try{
+      if(!scrollFollow || current !== c || isTyping()) return;
+      const el = $("clrBtn"); if(!el || !el.offsetParent) return;
+      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({behavior: calm ? "auto" : "smooth", block:"center"});
+    }catch(e){}
+  }, 500);
+}
+function readAt(el){
+  if(readEl){ try{ readEl.classList.remove("reading"); }catch(e){} }
+  readEl = el || null;
+  $("scrollBtn").hidden = !el;   /* tombol stop/lanjutkan scroll hanya muncul saat hasil dibacakan */
+  if(!el) return;
+  try{ el.classList.add("reading"); }catch(e){}
+  if(scrollFollow) scrollToRead(el);
+}
+function paintScroll(){ $("scrollBtn").textContent = tx(scrollFollow ? "scrollStop" : "scrollGo"); $("scrollBtn").classList.toggle("paused", !scrollFollow); }
+/* dipanggil dari panel ⚙️ Beranda */
+window.__setFollow = v => { scrollFollow = !!v; save("kh_follow", scrollFollow); paintScroll(); };
+/* menghentikan suara; mengembalikan callback yang belum sempat dipanggil (atau null) */
+function stopSpeak(){
+  const d = speakDone; speakDone = null; speakTok++; clearTimeout(speakGuard); clearTimeout(speakWarn); readAt(null);
+  if(TTS){ try{ speechSynthesis.cancel(); }catch(e){} }
+  return d;
+}
+/* iOS/Safari hanya mengizinkan suara setelah sentuhan pengguna, jadi diaktifkan saat tombol ditekan */
+function primeSpeak(){
+  if(!TTS) return;
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+}
+/* ===== kata bahasa Inggris di dalam kalimat Indonesia (sama seperti TH Analytics) =====
+   Di mode Indonesia, kata di daftar EN_WORDS dibacakan dengan suara Inggris (jadi "Welcome" dibaca "welkam", bukan "welkom").
+   Cara cepat: apit kata/frasa dengan tanda bintang, misalnya *good morning*, supaya pasti dibaca Inggris. */
+const EN_WORDS = new Set(("welcome hello hi hey thanks thank you please sorry good morning night bye " +
+  "skill skills generate support screenshot live like share comment follow subscribe gift chat game " +
+  "viewer viewers streamer host vip card profiling digital online offline giveaway challenge detective next").split(/\s+/));
+function mixSegments(text){
+  if(lang !== "id") return [{t:text, code:lang}];
+  const out = []; let cur = null;
+  const push = (t, code) => { if(cur && cur.code === code) cur.t += t; else out.push(cur = {t, code}); };
+  text.split(/(\*[^*]+\*)/).forEach(piece => {
+    if(!piece) return;
+    if(/^\*[^*]+\*$/.test(piece)){ push(piece.slice(1, -1), "en"); return; }
+    piece.split(/(\s+)/).forEach(chunk => {
+      if(!chunk) return;
+      if(/^\s+$/.test(chunk)){ push(chunk, cur ? cur.code : "id"); return; }
+      const core = chunk.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+      push(chunk, (EN_WORDS.has(core.toLowerCase()) || core === "ID") ? "en" : "id");
+    });
+  });
+  return out;
+}
+/* ubah satu kalimat menjadi beberapa ucapan: tiap bagian memakai suara sesuai bahasanya */
+function mkUtts(text){
+  return mixSegments(text).filter(g => g.t.trim()).map(g => {
+    const L = LANGS.find(l => l.code === g.code) || LANGS.find(l => l.code === lang);
+    const u = new SpeechSynthesisUtterance(g.t.trim());
+    const v = pickVoice(L.code);
+    u.lang = L.tts; u.rate = .95; u.pitch = .9; u.volume = aiVol;
+    if(v){ u.voice = v; u.lang = v.lang; }
+    else if(L.code !== lang && !warnedVoice[L.code]){ warnedVoice[L.code] = true; toast(tx("noVoiceMix")); }
+    return u;
+  });
+}
+function speak(text, done, force){
+  if((!readOn && !force) || !TTS){ done(); return; }
+  stopSpeak();
+  const my = ++speakTok;
+  let fin = false, started = false;
+  const fire = () => { if(fin) return; fin = true; clearTimeout(speakGuard); clearTimeout(speakWarn); readAt(null); done(); };
+  const f = () => { if(my !== speakTok) return; speakTok++; speakDone = null; fire(); };
+  speakDone = fire;   /* stopSpeak() mengembalikan ini supaya alur tidak macet saat suara dimatikan */
+  const go = tries => {
+    if(my !== speakTok) return;
+    try{
+      /* daftar suara kadang baru terisi sesaat setelah halaman dibuka */
+      if(!speechSynthesis.getVoices().length && tries < 4){ setTimeout(() => go(tries + 1), 300); return; }
+      speechSynthesis.cancel();
+      const v = pickVoice(), L = LANGS.find(l => l.code === lang);
+      if(!v && !warnedVoice[lang]){ warnedVoice[lang] = true; toast(tx("noVoice")); }
+      /* kalimat pendek berurutan mencegah suara terpotong di Android */
+      const parts = text.filter(x => /[A-Za-z0-9]/.test(x[0]));
+      if(!parts.length){ f(); return; }
+      parts.forEach((t, i) => {
+        const us = mkUtts(t[0]);
+        us.forEach((u, k) => {
+          if(k === 0) u.onstart = () => { if(my !== speakTok) return; if(i === 0) started = true; readAt(t[1]); };
+          if(i === parts.length - 1 && k === us.length - 1){ u.onend = f; u.onerror = e => { if(!e || (e.error !== "canceled" && e.error !== "interrupted")) f(); }; }
+          speechSynthesis.speak(u);
+        });
+      });
+    }catch(e){ f(); }
+  };
+  /* cadangan: kalau suara tidak pernah mulai (diblokir browser) atau macet, alur tetap lanjut */
+  speakWarn = setTimeout(() => { if(!started) f(); }, 6000);
+  speakGuard = setTimeout(f, 90000);
+  go(0);
+}
+if(TTS){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }catch(e){} }
+/* jam di teks "Waktu terbaik" dibacakan sebagai kata: "10.15–11.00" -> "pukul sepuluh lima belas sampai pukul sebelas nol nol" (hanya suara; tampilan kartu tidak berubah) */
+const _SAT = ["nol","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"];
+function idNum(n){
+  n = Math.max(0, Math.min(59, n | 0));
+  if(n < 12) return _SAT[n];
+  if(n < 20) return _SAT[n - 10] + " belas";
+  const t = Math.floor(n / 10), u = n % 10;
+  return _SAT[t] + " puluh" + (u ? " " + _SAT[u] : "");
+}
+function idClock(h, m){
+  const mm = m === 0 ? "nol nol" : (m < 10 ? "nol " + _SAT[m] : idNum(m));
+  return "pukul " + idNum(+h) + " " + mm;
+}
+function spokenTimes(str){
+  str = String(str);
+  if(lang !== "id") return str;
+  const T = "(\\d{1,2})[.:](\\d{2})";
+  return str
+    .replace(new RegExp("\\s*\\(([^()]*\\d[.:]\\d{2}[^()]*)\\)", "g"), ", $1")           /* "Siang (10.00–15.00)" -> "Siang, 10.00–15.00" */
+    .replace(new RegExp(T + "\\s*[–—-]\\s*" + T, "g"), (a, h1, m1, h2, m2) => idClock(h1, +m1) + " sampai " + idClock(h2, +m2))
+    .replace(new RegExp(T, "g"), (a, h, m) => idClock(h, +m));
+}
+/* yang dibacakan = semua isi kartu, urutan sama dengan kartu dari atas ke bawah: [kalimat, elemen yang disorot] */
+function speakText(c){
+  const v = t => String(t).replace(/ [—·] /g, ", ").replace(/[.\s]+$/, ""), P = [];
+  P.push([splitEntry(c.name)[0] + ".", $("cWho")]);
+  if(c.wet) P.push([tx("spWeton", {wet:c.wet, n:c.nep}), $("cWho")]);
+  P.push([tx("spKh", {kh:c.kh, rar:tx("rar")[c.rar].toLowerCase(), p:c.power}), $("cKh")]);
+  [["spEl", "el", c.el, "cEl"], ...(c.wk >= 0 ? [["spWk", "wk", c.wk, "cWk"]] : []), ["spPro", "pro", c.pro, "cPro"], ["spCon", "con", c.con, "cCon"], ["spOrg", "org", c.org, "cOrg"], ["spRel", "rel", c.rel, "cRel"], ["spHr", "hr", c.hr, "cHr"], ["spMsg", "msg", c.msg, "cMsg"]]
+    .forEach(([k, arr, i, id]) => P.push([tx(k, {v:v(arr === "hr" ? spokenTimes(tx(arr)[i]) : tx(arr)[i])}), $(id)]));
+  return P;
+}
+
+/* ===== layar tetap menyala selama siaran ===== */
+let wl = null;
+async function keepAwake(){
+  try{ if(navigator.wakeLock && !wl){ wl = await navigator.wakeLock.request("screen"); wl.addEventListener("release", () => { wl = null; }); } }catch(e){ wl = null; }
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden && wl === null && (busy || autoOn || document.body.classList.contains("stage"))) keepAwake(); });
+
+/* ===== alur cek: antrean tetap bisa diisi kapan saja, termasuk saat AI membacakan ===== */
+function clearSched(){ clearTimeout(timer); clearInterval(cntIv); $("cnt").textContent = ""; }
+function schedule(ms){
+  clearSched();
+  let left = Math.round(ms / 1000);
+  const upd = () => { $("cnt").textContent = tx("countdown", {n:left}); };
+  upd(); cntIv = setInterval(() => { left--; if(left > 0) upd(); }, 1000);
+  timer = setTimeout(runNext, ms);
+}
+function record(c){
+  if(window.__khDemo) return;   /* hasil latihan tutorial tidak masuk papan */
+  const key = norm(c.name), row = {name:c.name, kh:c.kh, power:c.power, rar:c.rar, at:c.at};
+  board = board.filter(e => norm(e.name) !== key); board.push({...row});
+  board.sort((a, b) => b.power - a.power); board = board.slice(0, 5); save("kh_board2", board);
+  renderBoard();
+}
+function finish(){
+  busy = false;
+  if(autoOn && queue.length) schedule(GAPS[gapI] * 1000);
+}
+let checkName = "";
+function runCheck(name){
+  clearSched(); stopSpeak(); if(readOn) primeSpeak(); clearTimeout(checkT); keepAwake();
+  busy = true; checking = true;
+  const c = compute(name); checkName = c.name;
+  $("card").hidden = false; $("res").hidden = true; $("chkBox").hidden = false; document.body.classList.add("hascard");
+  $("chkTxt").textContent = tx("checking", {name:c.name});
+  checkT = setTimeout(() => {
+    checking = false; c.at = STime.now(); current = c; fillCard(c, false); record(c);
+    if(window.__khRan) window.__khRan();
+    if(readOn) setTimeout(() => { if(current === c) speak(speakText(c), () => { scrollToEnd(c); finish(); }); else if(busy) finish(); }, 700);
+    else finish();
+  }, 2200);
+}
+function runNext(){
+  clearSched();
+  if(!queue.length){ if(!checking) busy = false; toast(tx("noQueue")); return; }
+  const n = queue.shift(); renderQueue(); runCheck(n);
+}
+const MONTHS = {jan:1,januari:1,january:1, feb:2,februari:2,february:2,pebruari:2, mar:3,maret:3,march:3, apr:4,april:4, mei:5,may:5,
+  jun:6,juni:6,june:6, jul:7,juli:7,july:7, agu:8,agt:8,agus:8,agustus:8,aug:8,august:8, sep:9,sept:9,september:9,
+  okt:10,oktober:10,oct:10,october:10, nov:11,nop:11,november:11,nopember:11, des:12,desember:12,dec:12,december:12};
+/* toleransi salah ketik: nama bulan yang typo ("Januarii", "Agutus"), tahun dengan huruf o/O sebagai nol, bulan-hari tertukar */
+function lev(a, b){
+  const d = []; for(let i = 0; i <= a.length; i++){ d[i] = [i]; } for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++) for(let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function fuzzyMon(w){
+  w = String(w).toLowerCase(); if(MONTHS[w]) return MONTHS[w];
+  let best = 9, res = null;
+  for(const k in MONTHS){
+    if(k.length < 3 || k[0] !== w[0]) continue;
+    const d = lev(w, k), lim = Math.min(k.length, w.length) <= 4 ? 1 : 2;
+    if(d <= lim){ if(d < best){ best = d; res = MONTHS[k]; } else if(d === best && res !== MONTHS[k]) res = null; }
+  }
+  return res;
+}
+const fixYear = y => +String(y).replace(/[oO]/g, "0");
+const noDigit = (t, i) => !/\d/.test(t.charAt(i));
+/* mencari tanggal lahir di dalam teks: 1 januari 2001 · 1-1-2001 · 1/1/2001 · 1.1.2001 · 1 1 2001 · 1012001 · 01012001 · 2001-01-01 · January 1, 2001 */
+function findBirth(text){
+  const hit = (re, fn) => {
+    let r; re.lastIndex = 0;
+    while((r = re.exec(text))){
+      const s = r.index, e = s + r[0].length, x = fn(r[0], r);
+      if(x && noDigit(text, s - 1) && noDigit(text, e)) return {d:x[0], m:x[1], y:x[2], s, e};
+    }
+    return null;
+  };
+  const ok = (d, m, y) => realDate(d, m, y) ? [d, m, y] : null;
+  const mon = w => MONTHS[w.toLowerCase()];
+  return hit(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/g, (t, r) => ok(+r[3], +r[2], +r[1]))
+    || hit(/(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]*([A-Za-z]{3,9})\.?[\s.\-\/,]*(\d{4})/g, (t, r) => mon(r[2]) ? ok(+r[1], mon(r[2]), +r[3]) : null)
+    || hit(/(\d{1,2})[\s.\-\/](\d{1,2})[\s.\-\/](\d{4})/g, (t, r) => ok(+r[1], +r[2], +r[3]))
+    || hit(/([A-Za-z]{3,9})\.?[\s.\-\/,]*(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]+(\d{4})/g, (t, r) => mon(r[1]) ? ok(+r[2], mon(r[1]), +r[3]) : null)
+    || hit(/\d{6,8}/g, t => {
+      const y = +t.slice(-4), h = t.slice(0, -4);
+      if(h.length === 2) return ok(+h[0], +h[1], y);
+      if(h.length === 3) return ok(+h[0], +h.slice(1), y) || ok(+h.slice(0, 2), +h[2], y);
+      return ok(+h.slice(0, 2), +h.slice(2), y);
+    })
+    /* cadangan (hanya dipakai bila semua format di atas gagal): bulan typo, pemisah berlebih/koma, tahun ber-huruf o, bulan-hari tertukar */
+    || hit(/(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]*([A-Za-z]{3,10})\.?[\s.\-\/,]*([12][\dOo]{3})/g, (t, r) => { const m = fuzzyMon(r[2]); return m ? ok(+r[1], m, fixYear(r[3])) : null; })
+    || hit(/([A-Za-z]{3,10})\.?[\s.\-\/,]*(\d{1,2})(?:st|nd|rd|th)?[\s.\-\/,]+([12][\dOo]{3})/g, (t, r) => { const m = fuzzyMon(r[1]); return m ? ok(+r[2], m, fixYear(r[3])) : null; })
+    || hit(/(\d{1,2})[\s.\-\/,]+(\d{1,2})[\s.\-\/,]+([12][\dOo]{3})/g, (t, r) => { const y = fixYear(r[3]); return ok(+r[1], +r[2], y) || ok(+r[2], +r[1], y); });
+}
+/* "Budi 1 Januari 2001" → "Budi 01-01-2001" (null bila nama atau tanggal tidak ada) */
+function parseEntry(text){
+  text = String(text).replace(/\s+/g, " ").trim();
+  const k = text.indexOf("_");
+  if(k > -1){   /* format utama: nama_tanggal lahir */
+    const nm = clean(text.slice(0, k).replace(/^[\s,;:\-]+|[\s,;:\-]+$/g, "")), b = findBirth(text.slice(k + 1).trim());
+    if(!nm || !b) return null;
+    return nm + "_" + p2(b.d) + "-" + p2(b.m) + "-" + b.y;
+  }
+  const b = findBirth(text); if(!b) return null;
+  let nm = (text.slice(0, b.s) + " " + text.slice(b.e)).replace(/\s+/g, " ");
+  nm = nm.replace(/(?:[\s,;:.\-]*\b(?:tanggal|tgl|lahir|lhr|born|dob)\b)+[\s,;:.\-]*$/i, "").replace(/^[\s,;:\-]+|[\s,;:\-]+$/g, "");
+  nm = clean(nm); if(!nm) return null;
+  return nm + "_" + p2(b.d) + "-" + p2(b.m) + "-" + b.y;
+}
+/* lapisan warna di belakang input: nama putih, mulai dari _ berwarna */
+function paintInput(){
+  const v = $("nm").value, h = $("nmHl"); h.textContent = "";
+  const k = v.indexOf("_");
+  h.appendChild(document.createTextNode(k > -1 ? v.slice(0, k) : v));
+  if(k > -1){ const s = document.createElement("span"); s.className = "dt"; s.textContent = v.slice(k); h.appendChild(s); }
+}
+function readName(){
+  const v = parseEntry($("nm").value);
+  if(!v){ const raw = $("nm").value, k = raw.indexOf("_"); $("err").textContent = tx(k > 0 && raw.slice(k + 1).trim() ? "badDate" : "needBoth"); return null; }
+  $("err").textContent = ""; return v;
+}
+function pasteMany(lines){
+  const out = lines.map(parseEntry).filter(Boolean);
+  if(!out.length){ $("err").textContent = tx("needBoth"); return; }
+  addMany(out);
+}
+function addQueue(){
+  const v = readName(); if(!v) return;
+  stopSpeak(); runCheck(v);
+}
+function addMany(names){
+  /* tanpa antrean: bila ada banyak baris, nama pertama langsung dicek */
+  const v = names[0]; if(!v) return;
+  $("nm").value = v; paintInput(); $("err").textContent = "";
+  stopSpeak(); runCheck(v);
+}
+function checkNow(){
+  const v = readName(); if(!v) return;
+  $("nm").value = ""; paintInput();
+  if(busy){ if(queue.length < QMAX){ queue.push(v); renderQueue(); } toast(tx("busy")); return; }
+  runCheck(v);
+}
+function copyResult(){
+  if(!current) return;
+  const c = current;
+  const t = tx("copy", {name:c.name, kh:c.kh, rar:tx("rar")[c.rar], p:c.power, el:tx("el")[c.el], pro:tx("pro")[c.pro], wk:c.wk >= 0 ? tx("wk")[c.wk] : "—", con:tx("con")[c.con], org:tx("org")[c.org], rel:tx("rel")[c.rel], hr:tx("hr")[c.hr], msg:tx("msg")[c.msg]}) + (c.at ? "\n🕒 " + STime.text(c.at) : "");
+  const fallback = () => {
+    try{ const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove(); toast(tx(ok ? "copied" : "copyFail")); }
+    catch(e){ toast(tx("copyFail")); }
+  };
+  try{ navigator.clipboard.writeText(t).then(() => toast(tx("copied")), fallback); }catch(e){ fallback(); }
+}
+function setStage(on){
+  document.body.classList.toggle("stage", on);
+  if(on){ keepAwake(); try{ window.scrollTo(0, 0); }catch(e){} }
+  paintStatic();
+}
+
+$("add").addEventListener("click", addQueue);
+$("nm").addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  /* kalau tidak ada yang berjalan dan antrean kosong, Enter langsung mengecek */
+  addQueue();
+});
+$("nm").addEventListener("input", () => { typingAt = Date.now(); $("err").textContent = ""; paintInput(); });
+$("scrollBtn").addEventListener("click", () => {
+  scrollFollow = !scrollFollow; save("kh_follow", scrollFollow); paintScroll();
+  toast(tx(scrollFollow ? "scrollOnToast" : "scrollOffToast"));
+  if(scrollFollow && readEl) scrollToRead(readEl);
+});
+$("nm").addEventListener("paste", e => {
+  const t = (e.clipboardData || window.clipboardData).getData("text") || "";
+  const lines = t.split(/[\r\n;]+/).map(s => s.trim()).filter(Boolean);
+  if(lines.length > 1){ e.preventDefault(); pasteMany(lines); }
+});
+$("stageExit").addEventListener("click", () => setStage(false));
+$("boardClear").addEventListener("click", () => { board = []; save("kh_board2", board); renderBoard(); toast(tx("boardCleared")); });
+$("clrBtn").addEventListener("click", clearScreen);
+/* ===== bilik interaksi: bacakan pesan bebas untuk penonton ===== */
+function paintSay(){ $("sayBtn").textContent = tx(sayOn ? "sayStop" : "sayGo"); $("sayBtn").classList.toggle("talking", sayOn); }
+function sayGo(){
+  const text = $("sayInput").value.replace(/\s+/g, " ").trim();
+  if(!text){ toast(tx("sayNeed")); $("sayInput").focus(); return; }
+  if(!TTS){ toast(tx("noTts")); return; }
+  if(busy || checking){ toast(tx("sayBusy")); return; }
+  primeSpeak();
+  /* dipecah per kalimat (maks ±160 huruf) supaya suara tidak terpotong di Android */
+  const parts = [];
+  (text.match(/[^.!?\n]+[.!?]*/g) || []).forEach(x => {
+    x = x.trim();
+    while(x.length > 160){ let k = x.lastIndexOf(" ", 160); if(k < 40) k = 160; parts.push([x.slice(0, k).trim(), null]); x = x.slice(k).trim(); }
+    if(x) parts.push([x, null]);
+  });
+  sayOn = true; paintSay();
+  speak(parts, () => { sayOn = false; paintSay(); }, true);
+}
+function sayStopNow(){ stopSpeak(); sayOn = false; paintSay(); }
+$("sayBtn").addEventListener("click", () => { if(sayOn){ sayStopNow(); return; } sayGo(); });
+$("sayTpl").addEventListener("click", () => { sayStopNow(); $("sayInput").value = tx("sayTpl"); toast(tx("sayTplToast")); });
+$("sayClear").addEventListener("click", () => { sayStopNow(); $("sayInput").value = ""; $("sayInput").focus(); });
+$("sayInput").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("sayBtn").click(); } });
+$("stageClr").addEventListener("click", clearScreen);
+$("replayBtn").addEventListener("click", () => { if(current && !busy){ const c = current; speak(speakText(c), () => scrollToEnd(c), true); } });
+$("readBtn").addEventListener("click", () => {
+  if(!TTS){ toast(tx("noTts")); return; }
+  readOn = !readOn; save("kh_read", readOn);
+  if(readOn){ primeSpeak(); toast(tx("voiceOnToast")); }
+  else { const d = stopSpeak(); if(d) d(); toast(tx("voiceOffToast")); }
+  paintStatic();
+});
+$("autoBtn").addEventListener("click", () => { autoOn = !autoOn; save("kh_auto", autoOn); if(!autoOn) clearSched(); else if(!busy && queue.length) runNext(); paintStatic(); });
+$("gapBtn").addEventListener("click", () => { gapI = (gapI + 1) % GAPS.length; save("kh_gap", gapI); paintStatic(); });
+$("fxBtn").addEventListener("click", () => { fxOn = !fxOn; save("kh_fx", fxOn); if(fxOn) chime(1); paintStatic(); });
+$("vol").addEventListener("input", e => { aiVol = e.target.value / 100; save("kh_vol", aiVol); $("volLbl").textContent = tx("volLbl", {n:Math.round(aiVol * 100)}); });
+$("langBtn").addEventListener("click", () => {
+  const i = LANGS.findIndex(l => l.code === lang); lang = LANGS[(i + 1) % LANGS.length].code;
+  try{ localStorage.setItem("kh_lang", lang); }catch(e){}
+  paintStatic(); toast(tx("langSet", {name:LANGS.find(l => l.code === lang).name}));
+});
+/* ===== panel melayang, tab, musik (gaya TH Analytics) ===== */
+let music = load("kh_music", true), mVol = load("kh_mvol", .7), mStep = 0, mT = 0, mg = null;
+if(!(mVol >= 0 && mVol <= 1)) mVol = .5;
+function paintExtra(){
+  $("musicBtn").textContent = tx(music ? "musicOn" : "musicOff"); $("musicBtn").setAttribute("aria-pressed", music);
+  $("mvol").value = Math.round(mVol * 100); $("mvolLbl").textContent = tx("mvolLbl", {n:Math.round(mVol * 100)});
+  $("autoBar").hidden = !autoOn; $("autoTxt").textContent = tx("autoRun", {n:GAPS[gapI]});
+  document.body.classList.toggle("hasbar", autoOn);
+}
+$("autoStop").addEventListener("click", () => { autoOn = false; save("kh_auto", false); clearSched(); paintStatic(); });
+/* musik latar dibuat langsung oleh browser (tanpa berkas): drone gamelan pelan */
+const SC = [0,3,5,7,10,7,3,0];
+/* volume musik: satu gain induk; slider langsung mengubahnya, suara AI menurunkannya sementara */
+function musicLevel(){
+  if(!music) return 0;   /* musik mati = senyap seketika, termasuk gema nada yang sudah terjadwal */
+  let duck = 1; try{ if(readOn && speechSynthesis.speaking) duck = .2; }catch(e){}
+  return Math.min(1.5, mVol * 1.5 * duck);
+}
+let curLvl = -1;
+function applyMusicVol(fast){
+  if(!mg) return;
+  try{
+    const target = musicLevel(), t = actx.currentTime;
+    curLvl = (fast === true || curLvl < 0) ? target : curLvl + (target - curLvl) * .35;
+    if(Math.abs(target - curLvl) < .002) curLvl = target;
+    mg.gain.cancelScheduledValues(t); mg.gain.setValueAtTime(curLvl, t);
+  }catch(e){}
+}
+let mfx = null;
+function musicBus(){
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if(actx.state === "suspended") actx.resume();
+  if(!mg){
+    mg = actx.createGain(); curLvl = musicLevel(); mg.gain.value = curLvl;
+    const comp = actx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 3.5; comp.attack.value = .01; comp.release.value = .3;
+    mg.connect(comp); comp.connect(actx.destination);
+    /* gema ruangan (reverb buatan) supaya terasa lapang & mistis */
+    const len = Math.floor(actx.sampleRate * 3.4), buf = actx.createBuffer(2, len, actx.sampleRate);
+    for(let c = 0; c < 2; c++){ const d = buf.getChannelData(c); for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7); }
+    const cv = actx.createConvolver(); cv.buffer = buf; const wet = actx.createGain(); wet.gain.value = .55;
+    mfx = actx.createGain(); mfx.connect(cv); cv.connect(wet); wet.connect(mg);
+    setInterval(() => applyMusicVol(), 100);
+  }
+  return mg;
+}
+/* satu suara: gelombang + envelope, dikirim ke jalur kering & gema */
+function mVoice(type, f, t, dur, vol, att, send, detune, lp){
+  const o = actx.createOscillator(), g = actx.createGain(); let tail = g;
+  o.type = type; o.frequency.value = f; if(detune) o.detune.value = detune;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  if(lp){ const fl = actx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; fl.Q.value = .6; o.connect(fl); fl.connect(g); } else o.connect(g);
+  g.connect(mg); if(send){ const sg = actx.createGain(); sg.gain.value = send; g.connect(sg); sg.connect(mfx); }
+  o.start(t); o.stop(t + dur + .1);
+}
+/* tangga nada pelog (nuansa gamelan) dan progresi akor pelan; satu bar = 16 langkah */
+const PEL = [0,1,3,7,8,12,13,15,19,20], PROG = [0,1,-2,-4], BASEF = 146.83;
+function mTick(){
+  if(!music) return;
+  try{
+    musicBus();
+    const t = actx.currentTime + .05, n = mStep++, pos = n % 16, root = PROG[Math.floor(n / 16) % PROG.length];
+    const fr = st => BASEF * Math.pow(2, (root + st) / 12);
+    if(pos === 0){
+      /* gong dalam + drone + pad hangat */
+      [1, 2.76, 5.4].forEach((m, i) => mVoice("sine", fr(-24) * m, t, 7 - i * 1.5, .34 / (i + 1), .01, .5));
+      mVoice("sine", fr(-24), t, 12.5, .22, 2.5, .2);
+      [0, 3, 7, 12, 15].forEach((st, i) => { mVoice("sawtooth", fr(st), t, 12.5, .05, 3.2, .6, -7, 900); mVoice("sawtooth", fr(st), t, 12.5, .05, 3.2, .6, 7, 900); });
+    }
+    /* kenong rendah di tiap 4 langkah */
+    if(pos % 4 === 0) mVoice("triangle", fr(-12 + (pos % 8 ? 7 : 0)), t, 1.9, .3, .01, .35);
+    /* bonang/saron: bunyi lonceng jernih, melodi acak di tangga nada pelog */
+    if(pos % 2 === 0 || Math.random() < .3){
+      const st = PEL[Math.floor(Math.random() * PEL.length)] + (Math.random() < .35 ? 12 : 0), f = fr(st);
+      mVoice("sine", f, t, 2.8, .2, .004, .6);
+      mVoice("sine", f * 2.01, t, 1.6, .09, .004, .6);
+      mVoice("sine", f * 3.97, t, .7, .035, .003, .5);
+    }
+    /* kilau tinggi sesekali, seperti suara gaib */
+    if(Math.random() < .12) mVoice("sine", fr(PEL[Math.floor(Math.random() * 5)] + 24), t + .1, 3.2, .06, .02, .9);
+  }catch(e){}
+}
+function musicStart(){ return; clearInterval(mT); if(music){ mTick(); mT = setInterval(mTick, 750); } }
+function musicStop(){ clearInterval(mT); mT = 0; try{ applyMusicVol(true); }catch(e){} }
+$("musicBtn").addEventListener("click", () => { music = !music; save("kh_music", music); music ? musicStart() : musicStop(); paintStatic(); });
+const onMvol = e => {
+  mVol = Math.max(0, Math.min(1, e.target.value / 100)); save("kh_mvol", mVol);
+  $("mvolLbl").textContent = tx("mvolLbl", {n:Math.round(mVol * 100)});
+  if(music && !mT) musicStart();   /* geser slider = sentuhan pengguna, boleh memulai suara */
+  applyMusicVol(true);
+};
+$("mvol").addEventListener("input", onMvol); $("mvol").addEventListener("change", onMvol);
+/* musik langsung diputar begitu menu dibuka (tanpa menunggu ketukan); bila browser masih menahan audio, lanjutkan di sentuhan pertama */
+try{ if(music && !mT) musicStart(); }catch(e){}
+(function(){
+  const kick = () => { try{ if(!music) return; if(!mT) musicStart(); if(actx && actx.state === "suspended") actx.resume(); }catch(e){} };
+  ["pointerdown", "touchend", "click", "keydown"].forEach(ev => addEventListener(ev, kick, true));
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") kick(); });
+  setTimeout(kick, 400);
+})();
+/* panel pengaturan (sama seperti TH Analytics): ketuk ⚙️ untuk buka/tutup (pilihan diingat), tarik ⚙️ atau "Geser panel" untuk memindah (posisi diingat), klik dua kali area kosong/pegangan panel = kembali ke posisi awal */
+(function(){
+  const el = $("side"), tog = $("sideTog"), body = $("sbody"), KEY = "kh_side", OKEY = "kh_sideopen";
+  let min = load(OKEY, "closed") !== "open";
+  const paintMin = () => {
+    body.hidden = min; tog.textContent = min ? "⚙️" : "✕";
+    tog.setAttribute("aria-expanded", String(!min)); tog.setAttribute("aria-label", tx("sideTitle"));
+  };
+  const place = (x, y) => {
+    x = Math.min(Math.max(0, x), Math.max(0, innerWidth - el.offsetWidth));
+    y = Math.min(Math.max(0, y), Math.max(0, innerHeight - el.offsetHeight));
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto"; el.classList.add("moved");
+  };
+  const fit = () => { if(el.style.left){ const r = el.getBoundingClientRect(); place(r.left, r.top); } };
+  paintMin();
+  const p = load(KEY, null); if(p && isFinite(p.x) && isFinite(p.y)) place(p.x, p.y);
+  let sx = 0, sy = 0, ox = 0, oy = 0, id = null, moved = false, justMoved = false;
+  el.addEventListener("pointerdown", e => {
+    if(e.button || !e.target.closest(".sidetog, .grip")) return;
+    const r = el.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; id = e.pointerId; moved = false;
+  });
+  el.addEventListener("pointermove", e => {
+    if(e.pointerId !== id) return;
+    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+    if(!moved){ try{ el.setPointerCapture(id); }catch(_){} }
+    moved = true; el.classList.add("drag");
+    place(ox + e.clientX - sx, oy + e.clientY - sy);
+  });
+  const end = e => {
+    if(e.pointerId !== id) return;
+    id = null; el.classList.remove("drag");
+    if(moved){
+      justMoved = true; setTimeout(() => { justMoved = false; }, 350);
+      const r = el.getBoundingClientRect(); save(KEY, {x:Math.round(r.left), y:Math.round(r.top)});
+    }
+  };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  tog.addEventListener("click", () => {
+    if(justMoved){ justMoved = false; return; }
+    min = !min; paintMin(); fit(); save(OKEY, min ? "closed" : "open");
+  });
+  body.addEventListener("dblclick", e => {
+    if(e.target !== body && !e.target.closest(".grip")) return;
+    el.style.left = el.style.top = el.style.right = ""; el.classList.remove("moved");
+    try{ localStorage.removeItem(KEY); }catch(_){}
+    toast(tx("sidePosReset"));
+  });
+  addEventListener("resize", fit);
+})();
+paintInput(); paintStatic();
+(function(){
+  document.documentElement.style.setProperty("--inH", "0px");  /* input tidak melayang lagi */
+})();
+</script>
+<script>
+/* Aksesibilitas: kolom isian yang hanya punya placeholder diberi aria-label yang sama (ikut berubah bila placeholder diganti bahasa) */
+(function(){
+  function sync(e){ if(e.getAttribute("data-phl") === "1") e.setAttribute("aria-label", e.getAttribute("placeholder") || ""); }
+  function init(){
+    var mo = window.MutationObserver ? new MutationObserver(function(l){ l.forEach(function(m){ sync(m.target); }); }) : null;
+    document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(function(e){
+      if(e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || e.title || (e.labels && e.labels.length)) return;
+      e.setAttribute("data-phl", "1"); sync(e); if(mo) mo.observe(e, {attributes:true, attributeFilter:["placeholder"]});
+    });
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+/* ===== TUTORIAL PEMULA (gaya Versus dan Arisan): penjelasan -> latihan CEK SEKARANG sungguhan -> penjelasan hasil =====
+   Selama tutorial, hasil tidak masuk papan Khodam Terkuat (window.__khDemo) dan layar dikembalikan seperti semula saat selesai.
+   Otomatis hanya untuk pengguna baru (papan masih kosong dan tutorial belum pernah selesai). Penanda selesai: kunci kh_tut.
+   Tombol "Cara pakai" di bawah subjudul mengulang tutorial. */
+(function(){
+  const g = id => document.getElementById(id), mk = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x !== undefined) e.textContent = x; return e; };
+  const L = (i, e) => lang === "en" ? e : i;
+  let TU = null, F0 = null;
+  const tdone = () => load("kh_tut", null) !== null, tmark = () => save("kh_tut", 1);
+  const vis = e => !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;"}[c]));
+  function tgt(q){
+    if(!q) return null;
+    if(typeof q === "function") return q();
+    if(typeof q === "string") return document.querySelector(q);
+    const es = q.map(x => document.querySelector(x)).filter(vis);
+    if(!es.length) return null;
+    return {hidden:false, offsetWidth:1, offsetHeight:1, scrollIntoView:o => es[0].scrollIntoView(o),
+      getBoundingClientRect:() => { let l = 1e9, t = 1e9, r = -1e9, b = -1e9; es.forEach(e => { const k = e.getBoundingClientRect(); l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.right); b = Math.max(b, k.bottom); }); return {left:l, top:t, right:r, bottom:b, width:r - l, height:b - t}; }};
+  }
+  const demoData = () => "Budi_1 Januari 2001";
+  const setV = v => { g("nm").value = v; paintInput(); };
+  function fillDemo(){
+    if(TU.filled || g("nm").value.trim()) return;
+    setV(TU.dm); g("err").textContent = ""; TU.filled = true;
+  }
+  /* kembalikan layar: pengecekan latihan dibatalkan, kartu latihan dibuang (kartu asli dipulihkan bila ada), kolom contoh dikosongkan */
+  function demoOff(){
+    if(!window.__khDemo) return;
+    window.__khDemo = false; window.__khRan = null;
+    const base = TU ? TU.base : null;
+    if(checking || (current && current !== base)){
+      clearSched(); clearTimeout(checkT); busy = false; checking = false;
+      if(base){ current = base; fillCard(base, true); }
+      else{
+        current = null; $("card").hidden = true; $("res").hidden = true; $("chkBox").hidden = true;
+        document.body.classList.remove("hascard"); $("card").querySelectorAll(".sp").forEach(n => n.remove());
+      }
+    }
+    if(TU && TU.filled && g("nm").value === TU.dm) setV("");
+    g("err").textContent = "";
+  }
+  const stepsA = () => [
+    {t:L("👻 Selamat datang!", "👻 Welcome!"),
+     d:L("Menu ini mencari tahu <b>khodam</b> yang menemanimu, lengkap dengan kekuatan, watak, dan petunjuk waktu terbaiknya, berdasarkan primbon Jawa. Kita latihan dulu dengan data contoh, dan hasil latihan <b>tidak masuk papan</b>. Sekitar satu menit.",
+         "This menu reveals the <b>khodam</b> walking with you, with its power, nature and best times, based on Javanese primbon. Let's practise with sample data first, and the practice result does <b>not go on the board</b>. About a minute.")},
+    {q:"#inPanel .inwrap", t:L("1. Nama dan tanggal lahir", "1. Name and birth date"),
+     d:L("Tulis <b>nama</b>, lalu tanda <b>_</b> (garis bawah), lalu <b>tanggal lahir</b>. Contoh: <b>Budi_1 Januari 2001</b>. Bagian setelah garis bawah akan berwarna, dan format tanggalnya bebas (1-1-2001 juga bisa). Ketuk Lanjut, aku isikan data contoh.",
+         "Type the <b>name</b>, then <b>_</b> (underscore), then the <b>birth date</b>. Example: <b>Budi_1 January 2001</b>. The part after the underscore turns coloured, and any date format works (1-1-2001 too). Tap Next and I'll fill in sample data."),
+     act:fillDemo},
+    {q:"#add", t:L("2. 👻 CEK SEKARANG", "2. 👻 CHECK NOW"),
+     d:L("Ketuk untuk mengecek. Khodam dihitung dari nama dan tanggal lahir, jadi data yang sama selalu memberi khodam yang sama. Tunggu sebentar sampai animasi pengecekan selesai. Sekarang giliranmu mencoba.",
+         "Tap to check. The khodam is worked out from the name and birth date, so the same data always gives the same khodam. Wait a moment for the checking animation to finish. Now it's your turn to try.")},
+    {prac:1, t:L("Giliranmu! 👻", "Your turn! 👻"),
+     d:L("Kolom sudah terisi. Ketuk <b>👻 CEK SEKARANG</b> dan lihat khodammu. Boleh juga ganti dengan nama dan tanggal lahir lain. Hasilnya tidak masuk papan.",
+         "The field is filled in. Tap <b>👻 CHECK NOW</b> and meet the khodam. You can also swap in another name and birth date. It won't go on the board."),
+     nl:L("Mulai latihan ›", "Start practice ›")}
+  ];
+  const stepsF = () => [
+    {q:["#cRar", "#cImg", "#cWho", "#cKh"], t:L("🎉 Hasil: khodammu", "🎉 Result: your khodam"),
+     d:L("Di atas ada <b>tingkat</b> khodam: SEDERHANA, KUAT, LUHUR, atau AGUNG (tertinggi). Di bawahnya gambar khodam, namamu beserta <b>weton dan neptu</b> dari tanggal lahir, lalu <b>nama khodam</b>-nya. Warnanya mengikuti tingkat.",
+         "At the top is the khodam's <b>level</b>: HUMBLE, STRONG, NOBLE or SUPREME (highest). Below it are the khodam's picture, your name with the <b>weton and neptu</b> from your birth date, then the <b>khodam's name</b>. The colour follows the level.")},
+    {q:["#cTtl", ".pbar", "#cPw"], t:L("⚡ Gelar dan kekuatan", "⚡ Title and power"),
+     d:L("Gelar pendamping (dari Pendamping Sederhana sampai Pendamping Agung) dan <b>persentase kekuatan</b>. Makin penuh batangnya, makin kuat khodammu.",
+         "The companion's title (from Humble Companion to Supreme Companion) and its <b>power percentage</b>. The fuller the bar, the stronger your khodam.")},
+    {q:"#res dl", t:L("📜 Rincian", "📜 Details"),
+     d:L("Rincian khodammu: <b>unsur nama</b> (abjad), <b>watak khodam</b>, <b>watak weton</b>, <b>watak neptu</b>, <b>pasaran, arah, dan warna</b>, <b>sedulur papat dominan</b>, dan <b>waktu terbaik</b>. Semuanya dihitung dari nama dan tanggal lahir menurut tradisi primbon, jadi tidak berubah kalau dicek lagi.",
+         "Your khodam's details: <b>name element</b> (abjad), <b>companion's nature</b>, <b>weton trait</b>, <b>neptu trait</b>, <b>market day, direction and colour</b>, <b>dominant sedulur papat</b> and <b>best time</b>. All worked out from the name and birth date by primbon tradition, so they don't change if you check again.")},
+    {q:"#cMsg", t:L("💬 Pesan khodam", "💬 Khodam's message"),
+     d:L("Pesan singkat berisi nasihat dari khodammu. Hasil ini untuk hiburan dan renungan, bukan ramalan pasti.",
+         "A short piece of advice from your khodam. The result is for fun and reflection, not a certain prediction.")},
+    {q:"#boardPanel", t:L("🏆 Khodam terkuat", "🏆 Strongest khodams"),
+     d:L("Papan ini menyimpan <b>5 khodam dengan kekuatan tertinggi</b> dari pengecekan asli. Ketuk sebuah nama untuk menampilkan kartunya lagi, dan tombol Hapus mengosongkan papan. Latihan tadi tidak masuk ke sini.",
+         "This board keeps the <b>5 khodams with the highest power</b> from real checks. Tap a name to show its card again, and the Clear button empties the board. The practice check did not go in here.")},
+    {q:"#clrBtn", t:L("🧹 Bersihkan layar", "🧹 Clear screen"),
+     d:L("Ketuk untuk menutup kartu hasil dan kembali ke beranda sebelum mengecek orang berikutnya.",
+         "Tap to close the result card and go back to the start before checking the next person.")},
+    {pre:demoOff, q:"#inPanel", t:L("Sekarang datamu sendiri", "Now your own data"),
+     d:L("Hasil contoh sudah dibersihkan dan tidak tersimpan. Isi nama dan tanggal lahirmu lalu ketuk CEK SEKARANG. Tutorial bisa diulang dari tombol <b>🎓 Cara pakai</b>.",
+         "The sample result is cleared and was never saved. Enter your name and birth date and tap CHECK NOW. Replay this tutorial any time from <b>🎓 How to use</b>."),
+     nl:L("Mulai ▶", "Start ▶")}
+  ];
+  function clr(){
+    if(TU){ clearInterval(TU.pi); clearInterval(TU.iv); }
+    ["tutO", "tutB", "tutP"].forEach(i => { const x = g(i); if(x) x.remove(); });
+  }
+  function end(){
+    if(!TU) return;
+    clr(); window.removeEventListener("resize", place); document.removeEventListener("keydown", kh, true);
+    demoOff();
+    try{ if(F0 && F0.focus) F0.focus({preventScroll:true}); }catch(e){}
+    TU = null; F0 = null; window.scrollTo(0, 0);
+  }
+  function done(){ if(!TU) return; tmark(); end(); }
+  function kh(e){ if(TU && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } }
+  function place(){
+    if(!TU) return; const s = TU.s[TU.i], o = g("tutO"), h = g("tutH"), c = g("tutC"); if(!o || !h || !c) return;
+    const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = s.q ? tgt(s.q) : null; let y;
+    if(s.q && vis(e)){
+      const r = e.getBoundingClientRect(), p = 6; o.className = "";
+      const top = Math.max(6, r.top - p); let hh = Math.min(r.bottom + p, vh - 6) - top, cap = vh - ch - 36;
+      if(hh > cap) hh = Math.max(60, cap);
+      h.style.display = "block"; h.style.left = (r.left - p) + "px"; h.style.top = top + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = hh + "px";
+      if(vh - (top + hh) - 12 >= ch) y = top + hh + 12; else if(top - 12 >= ch) y = top - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function mount(){
+    if(g("tutO")) return; const o = mk("div"), h = mk("div"), c = mk("div"); o.id = "tutO"; h.id = "tutH"; c.id = "tutC";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", L("Tutorial Cek Khodam", "Khodam check tutorial")); o.append(h, c); document.body.appendChild(o);
+  }
+  function render(){
+    const s = TU.s[TU.i], n = TU.s.length, c = g("tutC"), isLast = TU.i === n - 1; c.textContent = "";
+    c.appendChild(mk("b", "", s.t));
+    if(s.d){ const p = mk("p"); p.innerHTML = s.d; c.appendChild(p); }
+    const f = mk("div", "tutf"), sm = mk("small", "", (TU.i + 1) + " / " + n), sk = mk("button", "sk", L("Lewati", "Skip")), pv = mk("button", "", "‹"), nx = mk("button", "tgo", s.nl || (isLast ? L("Selesai ✓", "Done ✓") : L("Lanjut ›", "Next ›")));
+    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back"));
+    pv.hidden = TU.i === 0 || !!s.pre || !!s.prac || !!TU.s[TU.i - 1].prac; pv.onclick = () => go(TU.i - 1); nx.onclick = adv;
+    if(!isLast || s.prac) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    const e = s.q ? tgt(s.q) : null; if(s.q && vis(e)){ try{ e.scrollIntoView({block:e.getBoundingClientRect().height > window.innerHeight * 0.5 ? "start" : "center", inline:"nearest"}); }catch(x){} }
+    place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function go(i){
+    if(!TU) return; TU.i = Math.max(0, Math.min(TU.s.length - 1, i)); const s = TU.s[TU.i];
+    if(s.pre){ try{ s.pre(); }catch(e){} }
+    if(!s.q) window.scrollTo(0, 0);
+    render();
+  }
+  function adv(){
+    const s = TU.s[TU.i]; if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ prac(); return; }
+    if(TU.i >= TU.s.length - 1) done(); else go(TU.i + 1);
+  }
+  /* latihan: layar tutorial dilepas, kolom atau tombol CEK SEKARANG disorot sampai hasil muncul */
+  function prac(){
+    const o = g("tutO"); if(o) o.remove();
+    TU.prac = 1; TU.ran = false; TU.lq = ""; window.__khRan = () => { if(TU) TU.ran = true; }; fillDemo();
+    const b = mk("div"), t = mk("span"), sk = mk("button", "", L("Lewati latihan ›", "Skip practice ›")), p = mk("div"); b.id = "tutB"; p.id = "tutP"; sk.type = "button"; sk.onclick = fin;
+    b.appendChild(t); b.appendChild(sk); document.body.appendChild(b); document.body.appendChild(p); TU.pi = setInterval(tick, 250); tick();
+  }
+  function tick(){
+    if(!TU || !TU.prac) return;
+    if(TU.ran){ fin(); return; }
+    const p = g("tutP"), b = g("tutB"); if(!p || !b) return;
+    const er = g("err").textContent.trim(); let e = null, txt = "";
+    if(checking){ e = g("card"); txt = L("Khodammu sedang dicek, tunggu sebentar…", "Checking your khodam, one moment…"); }
+    else if(!g("nm").value.trim()){ e = g("nm").parentNode; txt = L("Isi nama dan tanggal lahir dulu, mis. Budi_1 Januari 2001.", "Enter a name and birth date first, e.g. Budi_1 January 2001."); }
+    else if(er){ e = g("add"); txt = esc(er); }
+    else{ e = g("add"); txt = L("Ketuk <b>👻 CEK SEKARANG</b> dan lihat khodammu.", "Tap <b>👻 CHECK NOW</b> and meet the khodam."); }
+    if(TU.lq !== txt){ TU.lq = txt; b.firstChild.innerHTML = txt; if(vis(e)){ try{ e.scrollIntoView({block:"center"}); }catch(x){} } }
+    if(vis(e)){
+      const r = e.getBoundingClientRect(); p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+      if(r.top > window.innerHeight / 2){ b.style.top = "calc(8px + env(safe-area-inset-top,0px))"; b.style.bottom = "auto"; } else{ b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+    }else{ p.style.display = "none"; b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+  }
+  function fin(){
+    clearInterval(TU.pi); ["tutB", "tutP"].forEach(i => { const x = g(i); if(x) x.remove(); });
+    TU.prac = 0; TU.s = TU.ran ? stepsF().filter(s => !s.q || tgt(s.q)) : stepsF().slice(-1); TU.i = 0;
+    mount(); go(0);
+  }
+  function start(force){
+    if(TU) return; if(!force && tdone()) return;
+    F0 = document.activeElement;
+    TU = {s:stepsA(), i:0, iv:0, pi:0, base:current, dm:demoData(), filled:false, prac:0, ran:false, lq:""};
+    window.__khDemo = true; mount();
+    window.addEventListener("resize", place); document.addEventListener("keydown", kh, true); TU.iv = setInterval(place, 400);
+    go(0);
+  }
+  g("tutBtn").addEventListener("click", () => start(true));
+  /* otomatis hanya untuk pengguna baru: belum pernah melihat tutorial dan papan masih kosong */
+  setTimeout(() => {
+    if(tdone()) return;
+    if(board.length){ tmark(); return; }
+    start(false);
+  }, 700);
+})();
+</script>
+</body>
+</html>

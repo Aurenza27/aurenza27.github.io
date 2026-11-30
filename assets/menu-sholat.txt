@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JADWAL SHOLAT</title>
+<style>
+:root{--bg:#0d1017;--card:#171c27;--field:#0f131b;--line:#262d3b;--text:#eef0f4;--muted:#8b93a5;--gold:#d4a94f;--gold2:#f0cf86;--ok:#4cc38a;--bad:#e5534b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+.app{width:100%;max-width:420px;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+main{display:flex;flex-direction:column;gap:12px}
+/* header */
+.brand{display:flex;align-items:center;gap:12px;padding:2px 2px 4px}
+.brand .icon{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:20px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.1em}
+/* tab */
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tab{flex:1;min-height:38px;padding:0 4px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--gold);color:#1a1405}
+/* kartu */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.label{display:block;margin:0 0 12px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hint,small{font-size:13px;line-height:1.5;color:var(--muted)}
+.hint{margin:10px 0 0}
+.warnb{margin:12px 0 0;padding:10px 12px;border:1px solid rgba(212,169,79,.35);border-radius:10px;background:rgba(212,169,79,.08);font-size:13px;line-height:1.5;color:var(--gold2)}
+.err{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--bad)}.err:empty{display:none}
+.row{display:flex;gap:8px}
+.btn{flex:1;min-height:44px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.btn.pri{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.nav:focus-visible,.city:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible,.today:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+/* lokasi */
+.loc{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.loc b{display:block;margin-top:2px;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.loc small{display:block;margin-top:2px}
+/* sholat berikutnya */
+.hero{text-align:center;padding:22px 16px 18px}
+.hero small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.hero .nx{margin:8px 0 0;font-size:28px;font-weight:700;color:var(--gold2);line-height:1.2}
+.hero .tm{margin-top:2px;font-size:15px;color:var(--muted)}
+.hero .cd{margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:34px;font-weight:600;letter-spacing:.03em;line-height:1.1}
+.hero .cd2{margin-top:4px;font-size:12.5px;color:var(--muted)}
+/* tanggal */
+.dt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dt .mid{text-align:center;min-width:0}.dt .mid b{display:block;font-size:15px;font-weight:600}.dt .mid small{display:block;margin-top:2px}
+.nav{flex:none;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font-size:20px;line-height:1;cursor:pointer}
+.today{display:block;margin:12px auto 0;min-height:34px;padding:0 14px;font:inherit;font-size:12.5px;font-weight:600;color:var(--gold2);background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+/* daftar waktu */
+.panel:has(ul.times){padding:6px 16px}
+ul.times{list-style:none;margin:0;padding:0}
+ul.times li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 2px;border-top:1px solid var(--line);font-size:15.5px}
+ul.times li:first-child{border-top:0}
+ul.times li .nm{display:flex;align-items:center;gap:12px}
+ul.times li .ti{font-weight:700;font-size:16.5px}
+ul.times li.minor{font-size:14px;color:var(--muted)}ul.times li.minor .ti{font-size:14.5px;font-weight:600}
+ul.times li.past:not(.nx){opacity:.5}
+ul.times li.nx{margin:4px -8px;padding:12px 10px;border:1px solid rgba(212,169,79,.55);border-radius:10px;background:rgba(212,169,79,.09);color:var(--gold2)}
+ul.times li.nx + li{border-top-color:transparent}
+ul.times li .dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+ul.times li.nx .dot{background:var(--gold2)}
+ul.times + .hint{margin:4px 0 10px}
+/* pengaturan */
+.mrow{display:flex;gap:8px;align-items:center;margin-top:12px}
+select,input[type=search]{width:100%;min-height:44px;padding:0 12px;font:inherit;font-size:15px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px}
+.cities{max-height:46vh;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.city{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
+.city:first-child{border-top:0}.city small{flex:none}
+.city.on{color:var(--gold2);font-weight:600;background:rgba(212,169,79,.08)}
+/* kompas */
+.qw{display:flex;justify-content:center}
+.qw svg{width:min(76vw,290px);height:auto;display:block}
+.dial{transition:transform .12s linear;transform-origin:150px 150px}
+.qdeg{margin:10px 0 0;text-align:center;font-size:28px;font-weight:700;color:var(--gold2)}
+.qinfo{margin:2px 0 0;text-align:center}
+.qok{text-align:center;margin:8px 0 0;min-height:22px;font-weight:700;color:var(--ok);font-size:15px}
+.ph{display:flex;gap:8px;margin:0 0 4px}.ph .tile{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);min-width:0}.ph .tile small{display:block}.ph .tile b{display:block;margin-top:3px;font-size:15px}
+/* adzan */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{min-height:38px;padding:0 14px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{color:#1a1405;background:var(--gold);border-color:var(--gold)}
+.chip:disabled{opacity:.45}
+.stopbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:rgba(212,169,79,.55)}
+.stopbar span{font-weight:600;color:var(--gold2)}
+.stopbar .btn{flex:none}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88%;padding:10px 16px;border-radius:10px;background:rgba(20,20,24,.96);border:1px solid var(--line);color:#fff;font-size:14px;text-align:center;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.dial{transition:none}}
+/* tutorial pemula */
+#tutO{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:#131822;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .25s ease-out}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tutC .tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+#tutC .tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+#tutC .tutf .tnx{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+#tutC .tutf .tsk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:8px 12px}
+#tutP{position:fixed;display:none;z-index:60;border:3px solid var(--gold);border-radius:16px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+#tutB{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:#131822;border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;font:inherit;font-size:12px;padding:9px 12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2);cursor:pointer}
+/* selama latihan hanya kolom cari dan daftar kota yang bisa dipakai (GPS, alarm, dan metode tidak tersentuh) */
+body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){pointer-events:none}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#tutP,#tutC{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><div class="icon">🕌</div><h1 id="t">JADWAL SHOLAT</h1></div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" id="tabT" type="button" role="tab" aria-selected="true"></button>
+    <button class="tab" id="tabQ" type="button" role="tab" aria-selected="false"></button>
+    <button class="tab" id="tabS" type="button" role="tab" aria-selected="false"></button>
+  </div>
+
+  <div class="panel stopbar" id="stopBar" hidden><span id="stopTxt"></span><button class="btn pri" id="stopBtn" type="button"></button></div>
+  <main id="vT">
+    <div class="panel hero" aria-live="polite">
+      <small id="hLbl"></small>
+      <p class="nx" id="hName">–</p>
+      <div class="tm" id="hTime"></div>
+      <div class="cd" id="hCd">--:--:--</div>
+      <div class="cd2" id="hCd2"></div>
+    </div>
+    <div class="panel">
+      <div class="dt">
+        <button class="nav" id="prev" type="button" aria-label="−1">‹</button>
+        <div class="mid"><b id="dG"></b><small id="dH"></small></div>
+        <button class="nav" id="next" type="button" aria-label="+1">›</button>
+      </div>
+      <button class="today" id="toToday" type="button" hidden></button>
+    </div>
+    <div class="panel">
+      <ul class="times" id="list"></ul>
+      <p class="hint" id="note"></p>
+    </div>
+    <div class="panel">
+      <div class="loc"><div style="min-width:0"><small id="lLbl"></small><b id="lName"></b><small id="lSub"></small></div></div>
+      <div class="warnb" id="lWarn" hidden></div>
+    </div>
+  </main>
+
+  <main id="vQ" hidden>
+    <div class="panel">
+      <div class="qw">
+        <svg viewBox="0 0 300 300" id="cmp" role="img">
+          <circle cx="150" cy="150" r="140" fill="#0f131b" stroke="#262d3b" stroke-width="2"/>
+          <g class="dial" id="dial">
+            <circle cx="150" cy="150" r="124" fill="none" stroke="#262d3b" stroke-width="1"/>
+            <g id="ticks"></g>
+            <text x="150" y="72" text-anchor="middle" fill="#e5534b" font-size="18" font-weight="700">N</text>
+            <text x="150" y="236" text-anchor="middle" fill="#8b93a5" font-size="15">S</text>
+            <text x="236" y="156" text-anchor="middle" fill="#8b93a5" font-size="15">E</text>
+            <text x="64" y="156" text-anchor="middle" fill="#8b93a5" font-size="15">W</text>
+            <g id="kb"><line x1="150" y1="150" x2="150" y2="82" stroke="#d4a94f" stroke-width="2" stroke-dasharray="4 4"/><rect x="136" y="26" width="28" height="28" rx="4" fill="#111" stroke="#d4a94f" stroke-width="2"/><path d="M136 36h28" stroke="#d4a94f" stroke-width="3"/></g>
+          </g>
+          <path d="M150 4 l9 16 h-18z" fill="#f0cf86"/>
+          <circle cx="150" cy="150" r="5" fill="#d4a94f"/>
+        </svg>
+      </div>
+      <div class="qdeg" id="qDeg"></div>
+      <div class="qinfo hint" id="qInfo"></div>
+      <div class="qok" id="qOk" aria-live="polite"></div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="cmpBtn" type="button"></button></div>
+      <p class="err" id="qErr" role="alert"></p>
+      <p class="hint" id="qHint"></p>
+    </div>
+  </main>
+
+  <main id="vS" hidden>
+    <div class="panel">
+      <span class="label" id="sLoc"></span>
+      <div class="row"><button class="btn pri" id="gps" type="button"></button></div>
+      <p class="err" id="gErr" role="alert"></p>
+      <input type="search" id="q" autocomplete="off" spellcheck="false" style="margin-top:10px">
+      <div class="cities" id="cities"></div>
+    </div>
+    <div class="panel">
+      <span class="label" id="sMeth"></span>
+      <select id="meth"></select>
+      <p class="hint" id="mHint"></p>
+    </div>
+    <div class="panel">
+      <span class="label" id="sSnd"></span>
+      <div class="row"><button class="btn" id="snd" type="button" aria-pressed="false"></button></div>
+      <div class="chips" id="adzChips" role="group"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="adzTest" type="button"></button><button class="btn" id="adzStop" type="button"></button></div>
+      <p class="err" id="adzErr" role="alert"></p>
+      <p class="hint" id="sndHint"></p>
+    </div>
+    <div class="panel" id="adzTipPanel" hidden>
+      <span class="label" id="sTip"></span>
+      <p class="hint" id="tipTxt" style="margin-top:0"></p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="tipBat" type="button"></button><button class="btn" id="tipAuto" type="button"></button></div>
+      <p class="hint" id="tipHint"></p>
+    </div>
+    <div class="panel" id="tutRow"><button class="btn" id="bTut" type="button" style="width:100%"></button></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var TT = {
+    id:{ tT:"Jadwal", tQ:"Kiblat", tS:"Atur",
+      nextLbl:"Sholat berikutnya", cdPre:"dalam", now:"Waktu sholat telah tiba",
+      names:{imsak:"Imsak", fajr:"Subuh", sunrise:"Terbit", dhuha:"Dhuha", dhuhr:"Dzuhur", asr:"Ashar", maghrib:"Maghrib", isha:"Isya"},
+      today:"Kembali ke hari ini", loc:"Lokasi", locDefault:"Lokasi belum diatur, sementara memakai Jakarta. Buka tab Atur untuk memilih kota atau memakai GPS.",
+      note:"Waktu dihitung langsung di perangkat, jadi tetap jalan tanpa internet. Selisih 1–2 menit dari jadwal masjid setempat itu wajar; ikuti adzan di tempatmu.",
+      tzNote:"Zona waktu: ", near:"dekat ", gpsLoc:"Lokasi saya", gpsBtn:"📍 Pakai lokasi saya (GPS)", gpsBusy:"Mencari lokasi…", gpsFail:"Lokasi tidak bisa dibaca. Izinkan akses lokasi di pengaturan HP, atau pilih kota dari daftar.", gpsNone:"Perangkat ini tidak mendukung GPS. Pilih kota dari daftar.", gpsOk:"Lokasi diperbarui.",
+      search:"Cari kota…", noCity:"Kota tidak ditemukan.", method:"Metode perhitungan", mHint:"Kemenag RI dipakai di Indonesia. Metode lain untuk perbandingan.",
+      sound:"Alarm adzan", sndOn:"🔔 Alarm adzan: AKTIF", sndOff:"🔕 Alarm adzan: MATI", adzTest:"▶ Coba adzan", adzStop:"■ Hentikan adzan", adzPlaying:"🔊 Adzan sedang berbunyi", adzStopB:"Hentikan",
+      sndHintApp:"Di aplikasi Android, adzan tetap berbunyi walau aplikasi ditutup. Buka menu ini minimal dua minggu sekali agar jadwal diperbarui.",
+      sndHintWeb:"Di browser, adzan hanya berbunyi selama menu ini terbuka. Untuk bunyi saat aplikasi ditutup, pakai aplikasi Android.",
+      adzDenied:"Izin notifikasi/alarm ditolak, jadi adzan belum bisa dijadwalkan. Izinkan di pengaturan HP lalu aktifkan lagi.", adzPlayFail:"File adzan tidak bisa diputar.", adzSched:"Adzan dijadwalkan.", adzTitle:"🕌 Waktu {n}", adzBody:"Saatnya sholat {n} untuk {c}",
+      adzRemTitle:"Jadwal alarm adzan hampir habis", adzRemBody:"Jadwal adzan hanya terpasang beberapa hari lagi. Buka Satu Titik sekali agar jadwal diperbarui dan adzan tetap berbunyi.",
+      tipT:"Agar adzan tidak terlewat", tipTxt:"Beberapa HP (Xiaomi, Oppo, Vivo, Realme, dll.) menghentikan alarm aplikasi yang ditutup atau dihemat baterainya. Set baterai aplikasi ke Tanpa batasan dan izinkan Mulai otomatis, lalu coba sekali.", tipBat:"🔋 Pengaturan baterai", tipAuto:"🚀 Mulai otomatis",
+      tipFail:"Pengaturan itu tidak bisa dibuka dari aplikasi (atau APK belum versi terbaru). Buka manual: Pengaturan HP > Aplikasi > Satu Titik.",
+      tipHint:"Nama menu berbeda tiap merek. Cari Baterai, Hemat daya, atau Mulai otomatis / Autostart untuk Satu Titik. Bila adzan tetap tidak berbunyi setelah aplikasi dibuang dari Recent apps, bisa jadi HP memaksa berhenti aplikasi; buka Satu Titik sekali agar jadwal terpasang lagi.",
+      qDeg:"{d}° dari Utara", qInfo:"Jarak ke Ka'bah ± {k} km dari {n}", cmp:"🧭 Aktifkan kompas", cmpOff:"Matikan kompas",
+      qHint:"Putar badan sampai ikon Ka'bah tepat di atas, searah segitiga emas. Jauhkan HP dari logam dan magnet. Bila jarum tidak stabil, gerakkan HP membentuk angka 8.",
+      qNoSensor:"Sensor kompas tidak tersedia di perangkat ini. Pakai sudut {d}° dari Utara (searah jarum jam) dengan kompas lain.", qDenied:"Izin sensor ditolak. Izinkan lalu coba lagi.", qWait:"Menunggu sensor…", qOk:"✔ Menghadap kiblat",
+      days:["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"], hijri:"id-u-ca-islamic-umalqura",
+      mK:"Kemenag RI (Subuh 20°, Isya 18°)", mM:"MWL / Rabithah (Subuh 18°, Isya 17°)", mU:"Umm al-Qura (Subuh 18,5°, Isya 90 mnt)",
+      imsakInfo:"Imsak = Subuh − 10 menit", polar:"Tidak dapat dihitung untuk lokasi ini."},
+    en:{ tT:"Times", tQ:"Qibla", tS:"Settings",
+      nextLbl:"Next prayer", cdPre:"in", now:"It is prayer time",
+      names:{imsak:"Imsak", fajr:"Fajr", sunrise:"Sunrise", dhuha:"Duha", dhuhr:"Dhuhr", asr:"Asr", maghrib:"Maghrib", isha:"Isha"},
+      today:"Back to today", loc:"Location", locDefault:"Location is not set yet, using Jakarta for now. Open Settings to pick a city or use GPS.",
+      note:"Times are calculated on your device, so they work offline. A difference of 1–2 minutes from your local mosque is normal; follow the call to prayer where you are.",
+      tzNote:"Time zone: ", near:"near ", gpsLoc:"My location", gpsBtn:"📍 Use my location (GPS)", gpsBusy:"Finding location…", gpsFail:"Could not read your location. Allow location access in your phone settings, or pick a city from the list.", gpsNone:"This device does not support GPS. Pick a city from the list.", gpsOk:"Location updated.",
+      search:"Search city…", noCity:"City not found.", method:"Calculation method", mHint:"Kemenag RI is used in Indonesia. Other methods are for comparison.",
+      sound:"Adhan alarm", sndOn:"🔔 Adhan alarm: ON", sndOff:"🔕 Adhan alarm: OFF", adzTest:"▶ Test adhan", adzStop:"■ Stop adhan", adzPlaying:"🔊 Adhan is playing", adzStopB:"Stop",
+      sndHintApp:"On the Android app, the adhan still sounds when the app is closed. Open this menu at least once every two weeks to refresh the schedule.",
+      sndHintWeb:"In a browser the adhan only plays while this menu is open. Use the Android app for sound while the app is closed.",
+      adzDenied:"Notification/alarm permission was denied, so the adhan could not be scheduled. Allow it in your phone settings and turn it on again.", adzPlayFail:"The adhan file could not be played.", adzSched:"Adhan scheduled.", adzTitle:"🕌 {n} time", adzBody:"It is time for {n} prayer in {c}",
+      adzRemTitle:"Adhan alarm schedule is running out", adzRemBody:"The adhan schedule is only set for a few more days. Open Satu Titik once to refresh it so the adhan keeps sounding.",
+      tipT:"So you do not miss the adhan", tipTxt:"Some phones (Xiaomi, Oppo, Vivo, Realme, etc.) stop alarms of apps that were closed or are battery-restricted. Set the app battery to Unrestricted and allow Autostart, then test once.", tipBat:"🔋 Battery settings", tipAuto:"🚀 Autostart",
+      tipFail:"That setting could not be opened from the app (or the APK is not the latest). Open it manually: phone Settings > Apps > Satu Titik.",
+      tipHint:"Menu names differ by brand. Look for Battery, Power saving, or Autostart / Auto-launch for Satu Titik. If the adhan still does not sound after the app is swiped from Recent apps, the phone may be force-stopping it; open Satu Titik once to set the schedule again.",
+      qDeg:"{d}° from North", qInfo:"About {k} km to the Kaaba from {n}", cmp:"🧭 Turn on compass", cmpOff:"Turn off compass",
+      qHint:"Turn until the Kaaba icon is at the top, in line with the gold triangle. Keep your phone away from metal and magnets. If the needle is unstable, move the phone in a figure 8.",
+      qNoSensor:"No compass sensor on this device. Use {d}° from North (clockwise) with another compass.", qDenied:"Sensor permission denied. Allow it and try again.", qWait:"Waiting for sensor…", qOk:"✔ Facing the Qibla",
+      days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], hijri:"en-u-ca-islamic-umalqura",
+      mK:"Kemenag RI (Fajr 20°, Isha 18°)", mM:"MWL / Rabita (Fajr 18°, Isha 17°)", mU:"Umm al-Qura (Fajr 18.5°, Isha 90 min)",
+      imsakInfo:"Imsak = Fajr − 10 min", polar:"Cannot be calculated for this location."}
+  };
+  /* kota: [nama, lintang, bujur, zona waktu (jam dari UTC)] */
+  var CITIES = [
+    ["Banda Aceh",5.5483,95.3238,7],["Medan",3.5952,98.6722,7],["Padang",-0.9471,100.4172,7],["Pekanbaru",0.5071,101.4478,7],["Batam",1.0456,104.0305,7],["Jambi",-1.6101,103.6131,7],["Palembang",-2.9761,104.7754,7],["Bengkulu",-3.8004,102.2655,7],["Bandar Lampung",-5.4295,105.2610,7],["Pangkal Pinang",-2.1316,106.1169,7],
+    ["Jakarta",-6.2088,106.8456,7],["Bogor",-6.5950,106.8166,7],["Depok",-6.4025,106.7942,7],["Tangerang",-6.1783,106.6319,7],["Bekasi",-6.2383,106.9756,7],["Serang",-6.1201,106.1503,7],["Bandung",-6.9175,107.6191,7],["Cirebon",-6.7320,108.5523,7],["Semarang",-6.9667,110.4167,7],["Surakarta (Solo)",-7.5755,110.8243,7],["Yogyakarta",-7.7956,110.3695,7],["Surabaya",-7.2575,112.7521,7],["Malang",-7.9666,112.6326,7],["Kediri",-7.8480,112.0178,7],["Jember",-8.1845,113.6681,7],["Banyuwangi",-8.2192,114.3691,7],
+    ["Pontianak",-0.0263,109.3425,7],["Palangka Raya",-2.2161,113.9135,7],["Banjarmasin",-3.3194,114.5908,8],["Balikpapan",-1.2379,116.8529,8],["Samarinda",-0.5022,117.1537,8],["Tarakan",3.3000,117.6333,8],
+    ["Denpasar",-8.6705,115.2126,8],["Mataram",-8.5833,116.1167,8],["Kupang",-10.1772,123.6070,8],["Makassar",-5.1477,119.4327,8],["Manado",1.4748,124.8421,8],["Palu",-0.8917,119.8707,8],["Kendari",-3.9985,122.5120,8],["Gorontalo",0.5435,123.0568,8],["Mamuju",-2.6748,118.8884,8],
+    ["Ambon",-3.6954,128.1814,9],["Ternate",0.7833,127.3667,9],["Jayapura",-2.5337,140.7181,9],["Sorong",-0.8762,131.2558,9],["Manokwari",-0.8615,134.0620,9],["Merauke",-8.4932,140.4018,9],
+    ["Kuala Lumpur",3.1390,101.6869,8],["Singapura",1.3521,103.8198,8],["Bandar Seri Begawan",4.9031,114.9398,8],["Makkah",21.4225,39.8262,3],["Madinah",24.4686,39.6142,3]
+  ];
+  var DEFAULT = {name:"Jakarta", lat:-6.2088, lng:106.8456, tz:7, set:false};
+  var METHODS = {kemenag:{fajr:20, isha:18, ishaMin:0, ihti:2}, mwl:{fajr:18, isha:17, ishaMin:0, ihti:0}, uqura:{fajr:18.5, isha:0, ishaMin:90, ihti:0}};
+  var MECCA = {lat:21.4225, lng:39.8262};
+
+  function ls(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+  function sv(k, v){ try{ localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); }catch(e){} }
+  function lsj(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
+  var DEMO = false, tu = null, TU_UI = null, lang = "id", fxOn = true, loc = DEFAULT, method = "kemenag", chime = false, adz = {fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true}, dayOff = 0, tab = "T";
+  function T(){ return TT[lang]; }
+  function fill(s, o){ return s.replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function nowMs(){ try{ return window.STime ? STime.now() : Date.now(); }catch(e){ return Date.now(); } }
+
+  function readSettings(){
+    lang = ls("sh_lang", "id") === "en" ? "en" : "id";
+    fxOn = lsj("sh_fx", true) !== false;
+    var l = lsj("sh_loc", null);
+    loc = (l && typeof l.lat === "number" && typeof l.lng === "number" && isFinite(l.lat) && isFinite(l.lng) && typeof l.tz === "number") ? {name:String(l.name || "").slice(0, 60), lat:l.lat, lng:l.lng, tz:l.tz, set:true, gps:!!l.gps} : DEFAULT;
+    var m = ls("sh_method", "kemenag"); method = METHODS[m] ? m : "kemenag";
+    chime = lsj("sh_chime", false) === true;
+    var a = lsj("sh_adz", null); adz = {fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true};
+    if(a && typeof a === "object") MAIN.forEach(function(k){ if(a[k] === false) adz[k] = false; });
+    document.documentElement.lang = lang;
+  }
+
+  /* ===== perhitungan astronomi (Julian date, deklinasi matahari, persamaan waktu) ===== */
+  var R = Math.PI / 180;
+  function dsin(d){ return Math.sin(d * R); } function dcos(d){ return Math.cos(d * R); } function dtan(d){ return Math.tan(d * R); }
+  function dacos(x){ return Math.acos(x) / R; } function dasin(x){ return Math.asin(x) / R; } function datan2(y, x){ return Math.atan2(y, x) / R; }
+  function dacot(x){ return Math.atan(1 / x) / R; }
+  function fix(a, m){ a = a - m * Math.floor(a / m); return a < 0 ? a + m : a; }
+  function julian(y, m, d){ if(m <= 2){ y -= 1; m += 12; } var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+  function sunPos(jd){
+    var D = jd - 2451545.0, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360),
+        L = fix(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g), 360), e = 23.439 - 0.00000036 * D,
+        RA = fix(datan2(dcos(e) * dsin(L), dcos(L)) / 15, 24);
+    return {decl:dasin(dsin(e) * dsin(L)), eq:q / 15 - RA};
+  }
+  /* kembalikan jam desimal (waktu setempat) untuk satu tanggal; NaN bila matahari tak mencapai sudut itu */
+  function compute(y, mo, d, lat, lng, tz, mk){
+    var jd = julian(y, mo, d) - lng / (15 * 24), M = METHODS[mk];
+    function mid(t){ return fix(12 - sunPos(jd + t).eq, 24); }
+    function angT(angle, t, ccw){
+      var dc = sunPos(jd + t).decl, c = (-dsin(angle) - dsin(dc) * dsin(lat)) / (dcos(dc) * dcos(lat));
+      if(c > 1 || c < -1) return NaN;
+      var v = dacos(c) / 15; return mid(t) + (ccw ? -v : v);
+    }
+    function asrT(t){
+      var dc = sunPos(jd + t).decl, ang = -dacot(1 + dtan(Math.abs(lat - dc)));
+      return angT(ang, t, false);
+    }
+    var o = {}, rs = 0.833;
+    o.fajr = angT(M.fajr, 5 / 24, true);
+    o.sunrise = angT(rs, 6 / 24, true);
+    o.dhuhr = mid(12 / 24);
+    o.asr = asrT(13 / 24);
+    o.maghrib = angT(rs, 18 / 24, false);
+    o.isha = M.ishaMin ? o.maghrib + M.ishaMin / 60 : angT(M.isha, 18 / 24, false);
+    var adj = tz - lng / 15;
+    for(var k in o) o[k] += adj;
+    /* ihtiyat (pengaman) ala Kemenag: +2 menit, terbit −2 menit; menit dibulatkan ke atas */
+    var ih = M.ihti / 60;
+    o.fajr += ih; o.dhuhr += ih; o.asr += ih; o.maghrib += ih; if(!M.ishaMin) o.isha += ih;
+    o.sunrise -= ih;
+    o.imsak = o.fajr - 10 / 60;
+    /* dhuha: matahari setinggi 4,5° */
+    var dcz = sunPos(jd + 8 / 24).decl, cz = (-dsin(-4.5) - dsin(dcz) * dsin(lat)) / (dcos(dcz) * dcos(lat));
+    o.dhuha = (cz > 1 || cz < -1) ? NaN : mid(8 / 24) - dacos(cz) / 15 + adj + ih;
+    return o;
+  }
+  function hm(h, sunrise){
+    if(!isFinite(h)) return "--:--";
+    var mins = sunrise ? Math.floor(h * 60 + 1e-6) : Math.ceil(h * 60 - 1e-6);
+    mins = ((mins % 1440) + 1440) % 1440;
+    return pad(Math.floor(mins / 60)) + ":" + pad(mins % 60);
+  }
+  /* tanggal "hari ini" di zona waktu lokasi */
+  function locNow(){ var n = new Date(nowMs() + loc.tz * 3600000); return {y:n.getUTCFullYear(), m:n.getUTCMonth() + 1, d:n.getUTCDate(), h:n.getUTCHours() + n.getUTCMinutes() / 60 + n.getUTCSeconds() / 3600}; }
+  function addDays(y, m, d, n){ var t = new Date(Date.UTC(y, m - 1, d + n)); return {y:t.getUTCFullYear(), m:t.getUTCMonth() + 1, d:t.getUTCDate(), dow:t.getUTCDay()}; }
+  function timesFor(dt){ return compute(dt.y, dt.m, dt.d, loc.lat, loc.lng, loc.tz, method); }
+  function minutesOf(h, up){ return up ? Math.ceil(h * 60 - 1e-6) : Math.floor(h * 60 + 1e-6); }
+
+  /* ===== kiblat ===== */
+  function qibla(lat, lng){
+    var dl = (MECCA.lng - lng) * R, p1 = lat * R, p2 = MECCA.lat * R;
+    return fix(Math.atan2(Math.sin(dl), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl)) / R, 360);
+  }
+  function dist(lat, lng, lat2, lng2){
+    var dp = (lat2 - lat) * R, dl = (lng2 - lng) * R, a = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(lat * R) * Math.cos(lat2 * R) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  /* ===== tampilan: Jadwal ===== */
+  var KEYS = ["imsak", "fajr", "sunrise", "dhuha", "dhuhr", "asr", "maghrib", "isha"], MAIN = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+  function hijriText(y, m, d){
+    /* nama bulan Hijriah ditulis sendiri: data locale "id" di beberapa WebView tidak punya nama bulan dan era Hijriah (muncul "Juni" dan "SM") */
+    try{
+      var idn = String(T().hijri).indexOf("id") === 0, g = {};
+      new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {day:"numeric", month:"numeric", year:"numeric", timeZone:"UTC"}).formatToParts(new Date(Date.UTC(y, m - 1, d, 12))).forEach(function(x){ g[x.type] = x.value; });
+      var mi = parseInt(g.month, 10) - 1, hd = parseInt(g.day, 10), hy = parseInt(g.year, 10);
+      if(!(mi >= 0 && mi < 12) || !hd || !hy) return "";
+      var N = idn ? ["Muharram","Safar","Rabiulawal","Rabiulakhir","Jumadilawal","Jumadilakhir","Rajab","Syakban","Ramadan","Syawal","Zulkaidah","Zulhijah"]
+                  : ["Muharram","Safar","Rabi\u2019 al-awwal","Rabi\u2019 al-thani","Jumada al-awwal","Jumada al-thani","Rajab","Sha\u2019ban","Ramadan","Shawwal","Dhu al-Qi\u2019dah","Dhu al-Hijjah"];
+      return hd + " " + N[mi] + " " + hy + (idn ? " H" : " AH");
+    }catch(e){ return ""; }
+  }
+  function gregText(dt){
+    var mo = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"], moEn = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    return T().days[dt.dow] + ", " + dt.d + " " + (lang === "en" ? moEn : mo)[dt.m - 1] + " " + dt.y;
+  }
+  function paintList(){
+    var t = T(), n = locNow(), dt = addDays(n.y, n.m, n.d, dayOff), tm = timesFor(dt), ul = $("list");
+    $("dG").textContent = gregText(dt); $("dH").textContent = hijriText(dt.y, dt.m, dt.d);
+    $("toToday").hidden = dayOff === 0;
+    var nxKey = null;
+    if(dayOff === 0){ for(var i = 0; i < MAIN.length; i++){ var v = tm[MAIN[i]]; if(isFinite(v) && minutesOf(v, true) * 60 > n.h * 3600){ nxKey = MAIN[i]; break; } } }
+    ul.textContent = "";
+    KEYS.forEach(function(k){
+      var li = document.createElement("li"), nm = document.createElement("span"), dot = document.createElement("i"), ti = document.createElement("span"), minor = (k === "imsak" || k === "sunrise" || k === "dhuha");
+      li.className = (minor ? "minor " : "") + (k === nxKey ? "nx " : "") + (dayOff === 0 && isFinite(tm[k]) && minutesOf(tm[k], k !== "sunrise") * 60 <= n.h * 3600 ? "past" : "");
+      nm.className = "nm"; dot.className = "dot"; nm.append(dot, document.createTextNode(t.names[k]));
+      ti.className = "ti"; ti.textContent = hm(tm[k], k === "sunrise");
+      li.append(nm, ti); ul.appendChild(li);
+    });
+    $("note").textContent = t.note;
+  }
+  var lastNext = "", lastKey = "";
+  function tickHero(){
+    var t = T(), n = locNow(), tm = timesFor({y:n.y, m:n.m, d:n.d}), key = null, when = 0, tomorrow = false;
+    for(var i = 0; i < MAIN.length; i++){ var v = tm[MAIN[i]]; if(isFinite(v) && minutesOf(v, true) * 60 > n.h * 3600){ key = MAIN[i]; when = v; break; } }
+    if(!key){ var a = addDays(n.y, n.m, n.d, 1), tm2 = timesFor(a); key = "fajr"; when = tm2.fajr + 24; tomorrow = true; }
+    $("hLbl").textContent = t.nextLbl;
+    if(!isFinite(when)){ $("hName").textContent = "–"; $("hTime").textContent = t.polar; $("hCd").textContent = "--:--:--"; $("hCd2").textContent = ""; return; }
+    var m = minutesOf(when, key !== "sunrise"), secs = Math.max(0, m * 60 - Math.round(n.h * 3600));
+    $("hName").textContent = t.names[key]; $("hTime").textContent = pad(Math.floor((m % 1440) / 60)) + ":" + pad(m % 60);
+    $("hCd").textContent = pad(Math.floor(secs / 3600)) + ":" + pad(Math.floor(secs % 3600 / 60)) + ":" + pad(secs % 60);
+    $("hCd2").textContent = t.cdPre;
+    var tg = tomorrow ? addDays(n.y, n.m, n.d, 1) : n, id = tg.y + "-" + tg.m + "-" + tg.d + key, changed = lastNext !== id;
+    if(changed && lastNext) onArrive(lastKey);
+    lastNext = id; lastKey = key;
+    if(changed && dayOff === 0) paintList();
+  }
+  /* ===== ADZAN =====
+     Android (APK): dijadwalkan ke alarm sistem lewat window.parent.stNativeAlarm (suara "adzan" = res/raw/alarm_adzan.mp3), tetap bunyi saat aplikasi ditutup.
+     Web/PWA: diputar di halaman (assets/adzan.mp3) hanya selama menu terbuka. */
+  var AZ_BASE = 800000, AZ_DAYS = 14, AZ_SLOTS = 20, AZ_REM = AZ_BASE + 900, au = null, auKey = "", lastSched = 0;
+  function nat(){ try{ var n = window.parent && window.parent.stNativeAlarm; return n && n.available() ? n : null; }catch(e){ return null; } }
+  function adzVol(){ try{ return Math.max(0.1, Math.min(1, window.parent.stAlarmCfg().vol / 100)); }catch(e){ return 1; } }
+  function showStop(on, txt){ $("stopBar").hidden = !on; if(on){ $("stopTxt").textContent = txt || T().adzPlaying; $("stopBtn").textContent = T().adzStopB; } }
+  function stopWeb(){ try{ if(au){ au.pause(); au.currentTime = 0; } }catch(e){} showStop(false); }
+  function getAu(){
+    if(!au){ au = new Audio("assets/adzan.mp3"); au.preload = "auto"; au.addEventListener("ended", function(){ showStop(false); }); au.addEventListener("error", function(){ showStop(false); }); }
+    return au;
+  }
+  /* browser memblokir suara otomatis; saat pengguna menyalakan alarm (ketukan nyata) elemen audio "dibuka kuncinya" supaya adzan bisa bunyi sendiri nanti */
+  function unlockWeb(){
+    if(nat()) return;
+    try{ var a = getAu(), pr; a.muted = true; pr = a.play();
+      if(pr && pr.then) pr.then(function(){ a.pause(); a.currentTime = 0; a.muted = false; }).catch(function(){ a.muted = false; }); else { a.pause(); a.muted = false; }
+    }catch(e){}
+  }
+  function playWeb(report){
+    try{
+      getAu(); au.muted = false; au.volume = adzVol(); au.currentTime = 0;
+      var pr = au.play(); showStop(true);
+      if(pr && pr.catch) pr.catch(function(){ showStop(false); if(report) $("adzErr").textContent = T().adzPlayFail; });
+    }catch(e){ showStop(false); if(report) $("adzErr").textContent = T().adzPlayFail; }
+  }
+  var schedBusy = false, schedAgain = false;
+  /* Nomor alarm per TANGGAL (bukan urutan hari dari hari ini): AZ_BASE + (nomor hari mod 20) * 10 + sholat.
+     Dengan begitu menjadwal ulang hanya menimpa alarm yang sama persis (aman diulang atau terpotong di tengah jalan).
+     Alarm lama TIDAK dibatalkan di awal; yang tidak dipakai lagi dibatalkan setelah semua jadwal baru terpasang. */
+  function azId(dt, j){ return AZ_BASE + (Math.floor(Date.UTC(dt.y, dt.m - 1, dt.d) / 86400000) % AZ_SLOTS) * 10 + j; }
+  async function schedAdzan(report){
+    var N = nat(); if(!N) return;
+    if(schedBusy){ schedAgain = true; return; }
+    schedBusy = true;
+    var P = null, my = 0;
+    try{ P = window.parent; my = P.stAdzGen = (P.stAdzGen || 0) + 1; }catch(e){}
+    function gone(){ try{ return P.stAdzGen !== my; }catch(e){ return false; } }   /* digantikan penjadwalan yang lebih baru (mis. frame tersembunyi vs menu terbuka) */
+    try{
+      $("adzErr").textContent = "";
+      sv("sh_schedpend", Date.now());
+      var keep = {}, i, d2, j, id;
+      if(!chime){
+        for(i = 0; i < AZ_SLOTS * 10; i++){ if(gone()) return; try{ await N.cancel(AZ_BASE + i); }catch(e){} }
+        try{ await N.cancel(AZ_REM); }catch(e){}
+        sv("sh_schedpend", 0); return;
+      }
+      var n = locNow(), ok = true, cnt = 0, t = T(), city = locLabel();
+      for(d2 = 0; d2 < AZ_DAYS; d2++){
+        var dt = addDays(n.y, n.m, n.d, d2), tm = timesFor(dt);
+        for(j = 0; j < MAIN.length; j++){
+          var k = MAIN[j], h = tm[k]; if(!adz[k] || !isFinite(h)) continue;
+          var at = Date.UTC(dt.y, dt.m - 1, dt.d) + minutesOf(h, true) * 60000 - loc.tz * 3600000;
+          if(at <= nowMs() + 3000) continue;
+          if(gone()) return;
+          id = azId(dt, j);
+          var r = await N.schedule(id, at, fill(t.adzTitle, {n:t.names[k]}), fill(t.adzBody, {n:t.names[k], c:city}), {snd:"adzan"});
+          if(r === false){ ok = false; break; }
+          keep[id] = 1; cnt++;
+        }
+        if(!ok) break;
+      }
+      if(ok){
+        /* pengingat: 2-3 hari sebelum jadwal 14 hari habis (jam 09.00 setempat). Tiap penjadwalan ulang menggesernya ke depan,
+           jadi hanya muncul bila menu/aplikasi tidak dibuka sekitar 11 hari. Notifikasi biasa, tanpa suara adzan. */
+        if(cnt > 0){
+          var rd = addDays(n.y, n.m, n.d, AZ_DAYS - 3), remAt = Date.UTC(rd.y, rd.m - 1, rd.d) + 9 * 3600000 - loc.tz * 3600000;
+          if(gone()) return;
+          if(remAt > nowMs() + 3000) await N.schedule(AZ_REM, remAt, t.adzRemTitle, t.adzRemBody, {snd:"notify"});
+        }else{ try{ await N.cancel(AZ_REM); }catch(e){} }
+        /* bersihkan alarm yang tidak dipakai lagi (hari lewat, sholat dimatikan, versi lama aplikasi) */
+        for(i = 0; i < AZ_SLOTS * 10; i++){ if(keep[AZ_BASE + i]) continue; if(gone()) return; try{ await N.cancel(AZ_BASE + i); }catch(e){} }
+        lastSched = Date.now(); sv("sh_lastsched", lastSched); sv("sh_schedpend", 0);
+      }else{
+        sv("sh_schedpend", 0);
+        $("adzErr").textContent = t.adzDenied; chime = false; sv("sh_chime", false); paintSettings();
+      }
+      if(ok && report && cnt) toast(t.adzSched);
+    }catch(e){}
+    finally{ schedBusy = false; if(schedAgain){ schedAgain = false; schedAdzan(false); } }
+  }
+  function onArrive(key){
+    toast(T().now);
+    try{ if(parent && typeof parent.haptic === "function") parent.haptic(true); }catch(e){}
+    if(chime && key && adz[key] && !nat()) playWeb(false);
+  }
+
+  /* ===== lokasi ===== */
+  function nearest(lat, lng){
+    var best = null, bd = 1e9;
+    CITIES.forEach(function(c){ var d = dist(lat, lng, c[1], c[2]); if(d < bd){ bd = d; best = c; } });
+    return {c:best, d:bd};
+  }
+  function locLabel(){
+    if(loc.gps){ var nr = nearest(loc.lat, loc.lng); return T().gpsLoc + (nr.c && nr.d < 120 ? " · " + T().near + nr.c[0] : ""); }
+    return loc.name;
+  }
+  function tzLabel(tz){ return tz === 7 ? "WIB" : tz === 8 ? "WITA" : tz === 9 ? "WIT" : "UTC" + (tz >= 0 ? "+" : "") + tz; }
+  function paintLoc(){
+    var t = T();
+    $("lLbl").textContent = t.loc; $("lName").textContent = locLabel();
+    $("lSub").textContent = loc.lat.toFixed(3) + ", " + loc.lng.toFixed(3) + " · " + t.tzNote + tzLabel(loc.tz);
+    $("lWarn").hidden = loc.set; $("lWarn").textContent = t.locDefault;
+  }
+  function setLoc(o){ if(DEMO){ loc = {name:o.name, lat:o.lat, lng:o.lng, tz:o.tz, set:true, gps:!!o.gps}; lastNext = ""; dayOff = 0; if(tu && tu.prac) tu.did = 1; paintAll(); return; } loc = {name:o.name, lat:o.lat, lng:o.lng, tz:o.tz, set:true, gps:!!o.gps}; sv("sh_loc", {name:loc.name, lat:loc.lat, lng:loc.lng, tz:loc.tz, gps:loc.gps}); lastNext = ""; dayOff = 0; paintAll(); schedAdzan(false); }
+  function paintCities(){
+    var q = $("q").value.trim().toLowerCase(), box = $("cities"); box.textContent = ""; var n = 0;
+    CITIES.forEach(function(c){
+      if(q && c[0].toLowerCase().indexOf(q) < 0) return; n++;
+      var b = document.createElement("button"), s = document.createElement("small");
+      b.type = "button"; b.className = "city" + (!loc.gps && loc.set && loc.name === c[0] ? " on" : ""); b.textContent = c[0]; s.textContent = tzLabel(c[3]); b.appendChild(s);
+      b.addEventListener("click", function(){ setLoc({name:c[0], lat:c[1], lng:c[2], tz:c[3], gps:false}); toast(T().gpsOk); paintCities(); });
+      box.appendChild(b);
+    });
+    if(!n){ var p = document.createElement("p"); p.className = "hint"; p.style.padding = "0 12px"; p.textContent = T().noCity; box.appendChild(p); }
+  }
+  function useGps(){
+    var t = T(), b = $("gps"), er = $("gErr"); er.textContent = "";
+    if(!navigator.geolocation){ er.textContent = t.gpsNone; return; }
+    b.disabled = true; b.textContent = t.gpsBusy;
+    navigator.geolocation.getCurrentPosition(function(p){
+      b.disabled = false; b.textContent = T().gpsBtn;
+      var tz = -new Date(nowMs()).getTimezoneOffset() / 60;
+      setLoc({name:"", lat:p.coords.latitude, lng:p.coords.longitude, tz:tz, gps:true}); toast(T().gpsOk); paintCities();
+    }, function(){ b.disabled = false; b.textContent = T().gpsBtn; er.textContent = T().gpsFail; }, {enableHighAccuracy:false, timeout:20000, maximumAge:600000});
+  }
+
+  /* ===== kompas ===== */
+  var heading = null, cmpOn = false, qb = 0, okState = false;
+  function paintQibla(){
+    var t = T(); qb = qibla(loc.lat, loc.lng);
+    $("qDeg").textContent = fill(t.qDeg, {d:qb.toFixed(1).replace(".", lang === "en" ? "." : ",")});
+    $("qInfo").textContent = fill(t.qInfo, {k:Math.round(dist(loc.lat, loc.lng, MECCA.lat, MECCA.lng)).toLocaleString(lang === "en" ? "en-US" : "id-ID"), n:locLabel()});
+    $("kb").setAttribute("transform", "rotate(" + qb + " 150 150)");
+    $("cmpBtn").textContent = cmpOn ? t.cmpOff : t.cmp; $("qHint").textContent = t.qHint;
+    applyHeading();
+  }
+  function applyHeading(){
+    var h = heading === null ? 0 : heading;
+    $("dial").style.transform = "rotate(" + (-h) + "deg)";
+    var ok = false;
+    if(heading !== null){ var diff = Math.abs(fix(qb - heading + 180, 360) - 180); ok = diff <= 3; }
+    $("qOk").textContent = ok ? T().qOk : "";
+    if(ok && !okState){ try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){} }
+    okState = ok;
+  }
+  function onOri(e){
+    var h = null;
+    if(typeof e.webkitCompassHeading === "number" && isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+    else if(e.alpha !== null && e.alpha !== undefined && (e.absolute === true || e.type === "deviceorientationabsolute")) h = fix(360 - e.alpha, 360);
+    if(h === null) return;
+    var so = (screen.orientation && screen.orientation.angle) || 0; h = fix(h + so, 360);
+    /* haluskan sedikit agar jarum tidak bergetar */
+    heading = heading === null ? h : fix(heading + ((fix(h - heading + 180, 360) - 180) * 0.35), 360);
+    $("qErr").textContent = ""; applyHeading();
+  }
+  var noSensorT = null;
+  function startCompass(){
+    var er = $("qErr"); er.textContent = "";
+    function go(){
+      cmpOn = true; heading = null; $("cmpBtn").textContent = T().cmpOff; er.textContent = T().qWait;
+      window.addEventListener("deviceorientationabsolute", onOri, true);
+      window.addEventListener("deviceorientation", onOri, true);
+      clearTimeout(noSensorT); noSensorT = setTimeout(function(){ if(heading === null) er.textContent = fill(T().qNoSensor, {d:qb.toFixed(1).replace(".", lang === "en" ? "." : ",")}); }, 2500);
+    }
+    try{
+      if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+        DeviceOrientationEvent.requestPermission().then(function(r){ if(r === "granted") go(); else er.textContent = T().qDenied; }).catch(function(){ er.textContent = T().qDenied; });
+      } else go();
+    }catch(e){ er.textContent = fill(T().qNoSensor, {d:qb.toFixed(1)}); }
+  }
+  function stopCompass(){
+    cmpOn = false; heading = null; clearTimeout(noSensorT);
+    window.removeEventListener("deviceorientationabsolute", onOri, true); window.removeEventListener("deviceorientation", onOri, true);
+    $("qErr").textContent = ""; applyHeading(); $("cmpBtn").textContent = T().cmp;
+  }
+  /* ===== pengaturan, tab, util ===== */
+  function paintSettings(){
+    var t = T();
+    $("sLoc").textContent = t.loc; $("gps").textContent = $("gps").disabled ? t.gpsBusy : t.gpsBtn; $("q").placeholder = t.search;
+    $("sMeth").textContent = t.method; $("mHint").textContent = t.mHint;
+    var s = $("meth"); s.textContent = "";
+    [["kemenag", t.mK], ["mwl", t.mM], ["uqura", t.mU]].forEach(function(m){ var o = document.createElement("option"); o.value = m[0]; o.textContent = m[1]; if(m[0] === method) o.selected = true; s.appendChild(o); });
+    $("sSnd").textContent = t.sound; $("snd").textContent = chime ? t.sndOn : t.sndOff; $("snd").setAttribute("aria-pressed", String(chime)); $("sndHint").textContent = nat() ? t.sndHintApp : t.sndHintWeb;
+    $("adzTest").textContent = t.adzTest; $("adzStop").textContent = t.adzStop;
+    $("adzTipPanel").hidden = !nat();
+    $("sTip").textContent = t.tipT; $("tipTxt").textContent = t.tipTxt; $("tipBat").textContent = t.tipBat; $("tipAuto").textContent = t.tipAuto; $("tipHint").textContent = t.tipHint;
+    var cb = $("adzChips"); cb.textContent = "";
+    MAIN.forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t.names[k]; b.setAttribute("aria-pressed", String(!!adz[k])); b.disabled = !chime;
+      b.addEventListener("click", function(){ adz[k] = !adz[k]; sv("sh_adz", adz); paintSettings(); schedAdzan(false); });
+      cb.appendChild(b);
+    });
+    paintCities(); if(TU_UI) tuLabel();
+  }
+  var tt = null;
+  function toast(m){ var e = $("toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(function(){ e.classList.remove("on"); }, 2200); }
+  function paintTabs(){
+    var t = T(); $("tabT").textContent = t.tT; $("tabQ").textContent = t.tQ; $("tabS").textContent = t.tS;
+    ["T", "Q", "S"].forEach(function(k){ var on = tab === k; $("tab" + k).classList.toggle("on", on); $("tab" + k).setAttribute("aria-selected", String(on)); $("v" + k).hidden = !on; });
+    $("toToday").textContent = t.today;
+  }
+  function paintAll(){ paintTabs(); paintLoc(); paintList(); tickHero(); paintQibla(); paintSettings(); }
+  function setTab(k){ tab = k; if(k !== "Q" && cmpOn) stopCompass(); paintTabs(); window.scrollTo(0, 0); }
+
+  function drawTicks(){
+    var g = $("ticks"), s = "";
+    for(var i = 0; i < 72; i++){ var a = i * 5, major = a % 30 === 0, l = major ? 12 : 6; s += '<line x1="150" y1="' + (26) + '" x2="150" y2="' + (26 + l) + '" stroke="' + (major ? "#8b93a5" : "#3a4256") + '" stroke-width="' + (major ? 2 : 1) + '" transform="rotate(' + a + ' 150 150)"/>'; }
+    g.innerHTML = s;
+  }
+
+  $("tabT").addEventListener("click", function(){ setTab("T"); });
+  $("tabQ").addEventListener("click", function(){ setTab("Q"); paintQibla(); });
+  $("tabS").addEventListener("click", function(){ setTab("S"); });
+  $("prev").addEventListener("click", function(){ dayOff--; paintList(); });
+  $("next").addEventListener("click", function(){ dayOff++; paintList(); });
+  $("toToday").addEventListener("click", function(){ dayOff = 0; paintList(); });
+  $("gps").addEventListener("click", useGps);
+  $("q").addEventListener("input", paintCities);
+  $("meth").addEventListener("change", function(){ method = $("meth").value; sv("sh_method", method); lastNext = ""; paintList(); tickHero(); schedAdzan(false); });
+  $("snd").addEventListener("click", function(){ chime = !chime; sv("sh_chime", chime); if(chime) unlockWeb(); paintSettings(); schedAdzan(true); });
+  $("adzTest").addEventListener("click", function(){ $("adzErr").textContent = ""; var N = nat(); if(N && N.preview){ Promise.resolve(N.preview("adzan")).then(function(ok){ if(!ok) playWeb(true); }); } else playWeb(true); });
+  $("adzStop").addEventListener("click", function(){ stopWeb(); var N = nat(); if(N){ try{ if(N.stopPreview) N.stopPreview(); if(N.stopAlarm) N.stopAlarm(); }catch(e){} } });
+  $("stopBtn").addEventListener("click", stopWeb);
+  function tipOpen(which){ var N = nat(); if(!N || !N[which]) return; Promise.resolve(N[which]()).then(function(ok){ if(!ok) toast(T().tipFail); }, function(){ toast(T().tipFail); }); }
+  $("tipBat").addEventListener("click", function(){ tipOpen("openBattery"); });
+  $("tipAuto").addEventListener("click", function(){ tipOpen("openAutoStart"); });
+  $("cmpBtn").addEventListener("click", function(){ if(cmpOn) stopCompass(); else startCompass(); });
+  window.addEventListener("storage", function(e){ if(DEMO) return; if(!e.key || e.key === "sh_lang" || e.key === "sh_fx" || e.key === "sh_loc" || e.key === "sh_method" || e.key === "sh_chime" || e.key === "sh_adz"){ readSettings(); paintAll(); } });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tickHero(); paintList(); if(!DEMO && chime && Date.now() - lastSched > 3 * 3600000) schedAdzan(false); } });
+
+
+  /* ===== TUTORIAL PEMULA: tur tab Jadwal, Kiblat, Atur -> latihan memilih kota (di memori, tidak disimpan) =====
+     Selama DEMO aktif: setLoc hanya mengubah lokasi di memori (tanpa sh_loc dan tanpa penjadwalan adzan), sinkron antar-tab dimatikan,
+     dan hanya kolom cari serta daftar kota yang bisa disentuh. GPS, kompas, alarm adzan, dan metode tidak pernah dijalankan oleh tutorial.
+     Lokasi asli dikembalikan saat tutorial selesai. Penanda selesai: localStorage "sh_tut" ({o:1}). Otomatis hanya untuk pengguna baru (lokasi belum diatur). */
+  var TU_KEY = "sh_tut", realLoc = null;
+  TU_UI = {
+    id:{ skip:"Lewati", back:"Kembali", next:"Lanjut ›", fin:"Selesai ✓", replay:"🎓 Ulangi tutorial", coach:"Ketik nama atau pilih satu kota dari daftar. Ini hanya latihan, tidak disimpan." },
+    en:{ skip:"Skip", back:"Back", next:"Next ›", fin:"Done ✓", replay:"🎓 Replay tutorial", coach:"Type a name or pick a city from the list. This is only practice and is not saved." }
+  };
+  function tuU(){ return TU_UI[lang] || TU_UI.id; }
+  function tuX(o){ return o[lang] || o.id; }
+  function tuRd(){ try{ var v = JSON.parse(localStorage.getItem(TU_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }catch(e){ return {}; } }
+  function tuSave(){ var v = tuRd(); v.o = 1; try{ localStorage.setItem(TU_KEY, JSON.stringify(v)); }catch(e){} }
+  function tuEl(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; }
+  function tuVis(e){ return !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight || (e.getClientRects && e.getClientRects().length)); }
+  function tuLabel(){ var b = $("bTut"); if(b) b.textContent = tuU().replay; }
+  function demoOn(){ if(DEMO) return; DEMO = true; realLoc = loc; }
+  function demoOff(){
+    if(!DEMO) return;
+    DEMO = false; loc = realLoc || loc; realLoc = null; lastNext = ""; dayOff = 0; document.body.classList.remove("tutprac");
+    if(cmpOn) stopCompass(); tab = "T"; paintAll(); window.scrollTo(0, 0);
+  }
+  var TU_STEPS = [
+    {tab:"T", c:1, t:{id:"👋 Selamat datang di Jadwal Sholat!", en:"👋 Welcome to Prayer Times!"},
+     d:{id:"Waktu sholat dan arah kiblat dihitung langsung di HP, jadi tetap jalan <b>tanpa internet</b>. Tutorial ini tidak mengubah pengaturanmu. Sekitar satu menit.",
+        en:"Prayer times and the Qibla direction are calculated on your phone, so they work <b>offline</b>. This tutorial does not change your settings. About a minute."}, act:demoOn},
+    {tab:"T", q:"#vT .hero", t:{id:"1. Sholat berikutnya", en:"1. Next prayer"},
+     d:{id:"Kartu ini menunjukkan sholat yang akan datang, jamnya, dan hitung mundurnya. Saat waktunya tiba, muncul pemberitahuan di layar.",
+        en:"This card shows the upcoming prayer, its time, and a countdown. When the time arrives, a notice appears on screen."}},
+    {tab:"T", q:"#vT > .panel:nth-child(2)", t:{id:"2. Pilih tanggal", en:"2. Pick a date"},
+     d:{id:"Ketuk ‹ atau › untuk melihat hari sebelum atau sesudahnya. Tanggal Hijriah tampil di bawah tanggal biasa. Tombol <b>Kembali ke hari ini</b> muncul kalau kamu pindah hari.",
+        en:"Tap ‹ or › to see the day before or after. The Hijri date shows under the regular date. A <b>Back to today</b> button appears when you move away from today."}},
+    {tab:"T", q:"#list", t:{id:"3. Daftar waktu", en:"3. Time list"},
+     d:{id:"Imsak, Subuh, Terbit, Dhuha, Dzuhur, Ashar, Maghrib, dan Isya. Sholat berikutnya diberi bingkai emas, yang sudah lewat tampak redup.",
+        en:"Imsak, Fajr, Sunrise, Duha, Dhuhr, Asr, Maghrib, and Isha. The next prayer has a gold frame and the ones already passed are dimmed."}},
+    {tab:"T", q:"#vT > .panel:last-child", t:{id:"4. Lokasi yang dipakai", en:"4. Location in use"},
+     d:{id:"Semua waktu dihitung dari lokasi ini. Kalau tertulis Jakarta bawaan, atur lokasimu di tab <b>Atur</b>. Ketuk Lanjut untuk melihat tab Kiblat.",
+        en:"All times are calculated from this location. If it says Jakarta by default, set yours in the <b>Settings</b> tab. Tap Next to see the Qibla tab."}},
+    {tab:"Q", q:"#vQ .qw", t:{id:"5. Arah kiblat", en:"5. Qibla direction"},
+     d:{id:"Sudut kiblat dihitung dari lokasi aktif, dalam derajat dari Utara searah jarum jam, beserta jarak ke Ka'bah. Ikon Ka'bah menunjuk arahnya di kompas.",
+        en:"The Qibla angle is calculated from your active location, in degrees clockwise from North, along with the distance to the Kaaba. The Kaaba icon points the way on the compass."}},
+    {tab:"Q", q:"#cmpBtn", t:{id:"6. Kompas", en:"6. Compass"},
+     d:{id:"Ketuk untuk mengaktifkan kompas (perlu izin sensor). Putar badan sampai ikon Ka'bah ada di atas, searah segitiga emas, lalu muncul tanda ✔. Kalau HP tidak punya sensor, pakai sudutnya dengan kompas lain. Ketuk Lanjut untuk ke tab Atur.",
+        en:"Tap to turn the compass on (needs sensor permission). Turn until the Kaaba icon is at the top, in line with the gold triangle, and a ✔ appears. If your phone has no sensor, use the angle with another compass. Tap Next to go to the Settings tab."}},
+    {tab:"S", q:"#vS > .panel:nth-child(1)", t:{id:"7. Lokasi: GPS atau pilih kota", en:"7. Location: GPS or pick a city"},
+     d:{id:"Ketuk <b>📍 Pakai lokasi saya</b> untuk memakai GPS, atau cari dan pilih kota dari daftar. Hasil pilihanmu disimpan dan jadwal langsung ikut berubah.",
+        en:"Tap <b>📍 Use my location</b> for GPS, or search and pick a city from the list. Your choice is saved and the times update right away."}},
+    {tab:"S", q:"#vS > .panel:nth-child(2)", t:{id:"8. Metode perhitungan", en:"8. Calculation method"},
+     d:{id:"<b>Kemenag RI</b> dipakai di Indonesia. Metode lain (MWL, Umm al-Qura) hanya untuk perbandingan.",
+        en:"<b>Kemenag RI</b> is used in Indonesia. The other methods (MWL, Umm al-Qura) are for comparison only."}},
+    {tab:"S", q:"#vS > .panel:nth-child(3)", t:{id:"9. Alarm adzan", en:"9. Adhan alarm"},
+     d:{id:"Nyalakan alarm adzan, lalu pilih sholat mana saja yang berbunyi. <b>Coba adzan</b> memutar contoh suaranya. Di aplikasi Android adzan tetap berbunyi walau aplikasi ditutup (perlu izin notifikasi/alarm, dan buka menu ini dua minggu sekali). Di browser hanya berbunyi selama menu terbuka. Pakai atau tidak, terserah kamu.",
+        en:"Turn the adhan alarm on, then choose which prayers sound. <b>Test adhan</b> plays a sample. On the Android app the adhan still sounds when the app is closed (needs notification/alarm permission, and open this menu once every two weeks). In a browser it only sounds while the menu is open. Use it or not, your choice."}},
+    {tab:"S", c:1, t:{id:"Giliranmu! 📍", en:"Your turn! 📍"},
+     d:{id:"Coba pilih satu kota dari daftar dan lihat jadwalnya berubah. Ini hanya latihan: lokasimu yang asli tidak akan diganti.",
+        en:"Pick a city from the list and watch the times change. This is only practice: your real location will not be changed."}, nl:{id:"Mulai latihan ›", en:"Start practice ›"}, prac:1}
+  ];
+  var TU_FIN = [
+    {tab:"T", q:"#vT > .panel:nth-child(2)", t:{id:"🎉 Jadwal ikut berubah!", en:"🎉 The times changed!"},
+     d:{id:"Tanggal, waktu sholat, dan hitung mundur kini mengikuti kota yang kamu pilih. Ketuk Lanjut, aku kembalikan lokasimu seperti semula.",
+        en:"The date, prayer times, and countdown now follow the city you picked. Tap Next and I'll restore your original location."}, act:demoOff},
+    {tab:"T", q:"#vT > .panel:last-child", t:{id:"Sekarang lokasimu sendiri", en:"Now your own location"},
+     d:{id:"Lokasimu sudah kembali seperti semula, tidak ada yang berubah. Atur kota atau GPS di tab <b>Atur</b>. Tutorial ini bisa diulang dari tombol 🎓 di bagian bawah tab Atur.",
+        en:"Your location is back as it was, nothing changed. Set a city or GPS in the <b>Settings</b> tab. You can replay this tutorial from the 🎓 button at the bottom of the Settings tab."},
+     nl:{id:"Mulai ▶", en:"Start ▶"}}
+  ];
+  function tuMount(){
+    if($("tutO")) return;
+    var o = tuEl("div"), h = tuEl("div"), c = tuEl("div");
+    o.id = "tutO"; h.id = "tutH"; c.id = "tutC"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", tuX(TU_STEPS[0].t));
+    o.appendChild(h); o.appendChild(c); document.body.appendChild(o);
+  }
+  function tuPlace(){
+    if(!tu) return;
+    var s = tu.s[tu.i], o = $("tutO"), h = $("tutH"), c = $("tutC"); if(!o || !h || !c) return;
+    var vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, y, e = s.q ? document.querySelector(s.q) : null;
+    if(s.q && tuVis(e)){
+      var r = e.getBoundingClientRect(), p = 6; o.className = ""; h.style.display = "block";
+      h.style.left = (r.left - p) + "px"; h.style.top = (r.top - p) + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = (r.height + p * 2) + "px";
+      if(vh - (r.bottom + p) - 12 >= ch) y = r.bottom + p + 12; else if(r.top - p - 12 >= ch) y = r.top - p - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function tuRender(){
+    var s = tu.s[tu.i], n = tu.s.length, c = $("tutC"), last = tu.i === n - 1, u = tuU(), f, sm, sk, pv, nx, e;
+    if(s.tab && tab !== s.tab) setTab(s.tab);
+    c.innerHTML = "";
+    c.appendChild(tuEl("b", "", tuX(s.t)));
+    var d = tuEl("p"); d.innerHTML = tuX(s.d); c.appendChild(d);
+    f = tuEl("div", "tutf"); sm = tuEl("small", "", (tu.i + 1) + " / " + n);
+    sk = tuEl("button", "tsk", u.skip); sk.type = "button"; sk.onclick = function(){ tuEnd(); };
+    pv = tuEl("button", "", "‹"); pv.type = "button"; pv.setAttribute("aria-label", u.back); pv.hidden = tu.i === 0 || tu.s[tu.i - 1].tab !== s.tab; pv.onclick = function(){ tuGo(tu.i - 1); };
+    nx = tuEl("button", "tnx", s.nl ? tuX(s.nl) : (last ? u.fin : u.next)); nx.type = "button"; nx.onclick = tuAdv;
+    if(!last || s.prac) f.appendChild(sk);
+    f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    e = s.q ? document.querySelector(s.q) : null; if(e && tuVis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
+    tuPlace(); requestAnimationFrame(tuPlace); setTimeout(tuPlace, 160);
+    try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function tuGo(i){ if(!tu) return; tu.i = Math.max(0, Math.min(tu.s.length - 1, i)); tuRender(); }
+  function tuAdv(){
+    var s = tu.s[tu.i];
+    if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ tuPrac(); return; }
+    if(tu.i >= tu.s.length - 1) tuEnd(); else tuGo(tu.i + 1);
+  }
+  function tuClr(){ clearInterval(tu.pi); ["tutB", "tutP"].forEach(function(i){ var x = $(i); if(x) x.remove(); }); }
+  /* latihan: layar tutorial dilepas, panel lokasi disorot, pemain memilih kota sendiri */
+  function tuPrac(){
+    var o = $("tutO"); if(o) o.remove(); tu.prac = 1; tu.did = 0; document.body.classList.add("tutprac");
+    if(tab !== "S") setTab("S");
+    var b = tuEl("div"), t = tuEl("span", "", tuU().coach), k = tuEl("button", "", tuU().skip), p = tuEl("div");
+    b.id = "tutB"; p.id = "tutP"; k.type = "button"; k.onclick = function(){ tuEnd(); };
+    b.appendChild(t); b.appendChild(k); document.body.appendChild(b); document.body.appendChild(p);
+    b.style.bottom = "calc(76px + env(safe-area-inset-bottom,0px))";
+    try{ document.querySelector("#vS > .panel:nth-child(1)").scrollIntoView({block:"start"}); }catch(e){}
+    tu.pi = setInterval(tuTick, 250); tuTick();
+  }
+  function tuTick(){
+    if(!tu || !tu.prac) return;
+    if(!DEMO){ tuEnd(); return; }
+    if(tu.did){ tuFin(); return; }
+    var p = $("tutP"), g = document.querySelector("#vS > .panel:nth-child(1)"), r;
+    if(p && tuVis(g)){
+      r = g.getBoundingClientRect();
+      p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+    }else if(p) p.style.display = "none";
+  }
+  function tuFin(){ tuClr(); tu.prac = 0; document.body.classList.remove("tutprac"); tu.s = TU_FIN; tu.i = 0; tuMount(); tuRender(); }
+  function tuKey(e){ if(tu && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); tuEnd(); } }
+  function tuEnd(){
+    if(!tu) return;
+    clearInterval(tu.iv); tuClr(); window.removeEventListener("resize", tuPlace); document.removeEventListener("keydown", tuKey, true);
+    var o = $("tutO"); if(o) o.remove();
+    demoOff(); tuSave(); var f = tu.f; tu = null;
+    try{ if(f && f.focus) f.focus(); }catch(e){}
+  }
+  function tuStart(force){
+    if(tu) return;
+    if(!force && tuRd().o) return;
+    tu = { s:TU_STEPS, i:0, f:document.activeElement, iv:0, pi:0, prac:0, did:0 };
+    tuMount(); window.addEventListener("resize", tuPlace); document.addEventListener("keydown", tuKey, true);
+    tu.iv = setInterval(tuPlace, 400); tuRender();
+  }
+  $("bTut").addEventListener("click", function(){ tuStart(true); });
+
+  readSettings(); drawTicks(); paintAll(); schedAdzan(false);
+  tuLabel();
+  /* otomatis hanya untuk pengguna baru: lokasi belum pernah diatur dan tutorial belum pernah selesai */
+  (function auto(n){
+    if(tu || tuRd().o || loc.set) return;
+    if(!tuVis($("hName"))){ if(n < 300) setTimeout(function(){ auto(n + 1); }, 1000); return; }
+    setTimeout(function(){ if(!loc.set && !tu) tuStart(false); }, 700);
+  })(0);
+
+  setInterval(tickHero, 1000);
+})();
+</script>
+</body>
+</html>

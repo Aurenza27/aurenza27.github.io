@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEBAK INISIAL</title>
+<style>
+:root{--bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ece7da;--muted:#8d93a3;--gold:#d4a94f;--gold2:#f0cf86}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1d2b35 0%,var(--bg) 60%) fixed,var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:18px 18px calc(34px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.brand{text-align:center;margin-top:4px}.brand .icon{font-size:42px;filter:drop-shadow(0 0 18px rgba(212,169,79,.35))}.brand h1{margin:4px 0 0;font-size:24px;letter-spacing:.1em}
+.sub{color:var(--muted);font-style:italic;text-align:center;font-size:14px;line-height:1.45;margin:0}
+.panel{background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px}
+.label{display:block;font-size:12px;letter-spacing:.2em;color:var(--gold);margin:0 0 10px;text-transform:uppercase}
+.hint{font-size:12.5px;line-height:1.45;color:var(--muted);margin:10px 0 0}
+.stage{text-align:center;padding:16px 14px 18px}
+.reels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:168px;padding:28px 8px 14px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(180deg,#0d1017,#141821);box-shadow:inset 0 0 24px rgba(0,0,0,.55);overflow:hidden}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:22px;pointer-events:none;z-index:1}
+.reel::before{top:0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent)}
+.reel::after{bottom:0;background:linear-gradient(0deg,rgba(0,0,0,.5),transparent)}
+.cap{position:absolute;top:9px;left:0;right:0;z-index:2;font-size:11px;letter-spacing:.22em;color:var(--gold)}
+.val{display:block;font-weight:700;color:var(--gold2);line-height:1}
+#valL{font-size:clamp(76px,26vw,108px)}
+#emoC{display:block;margin-bottom:8px;font-size:46px;line-height:1}
+#valC{font-size:clamp(16px,5vw,22px);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.reel.idle .val,.reel.idle #emoC{opacity:.45}
+.reel.run .val,.reel.run #emoC{animation:flick .11s linear infinite}
+@keyframes flick{0%{transform:translateY(-16px);opacity:.3}100%{transform:none;opacity:1}}
+.reel.land{animation:land .55s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes land{0%{transform:scale(.92)}60%{transform:scale(1.05);box-shadow:inset 0 0 24px rgba(0,0,0,.55),0 0 28px rgba(212,169,79,.55)}100%{transform:scale(1)}}
+.prompt{margin:18px 2px 0;min-height:56px;font-size:19px;line-height:1.45}
+.prompt b{color:var(--gold2)}
+.prompt.pop{animation:rise .45s ease}
+@keyframes rise{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+.tbar{position:relative;height:32px;margin:12px 0 0;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);overflow:hidden}
+.tbar i{position:absolute;inset:0;transform-origin:left center;background:rgba(212,169,79,.5)}
+.tbar.low i{background:rgba(224,69,58,.55)}
+.tbar span{position:relative;display:block;line-height:30px;font-size:14px;font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.go{width:100%;min-height:64px;font:inherit;font-size:20px;font-weight:700;letter-spacing:.16em;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;border-radius:16px;box-shadow:0 6px 20px rgba(212,169,79,.22);cursor:pointer;transition:transform .1s}
+.go:active{transform:scale(.98)}.go:disabled{opacity:.65;cursor:default}
+.ghost{width:100%;min-height:44px;margin-top:12px;font:inherit;font-size:14px;font-weight:600;color:var(--gold2);background:transparent;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.ghost:active{background:rgba(255,255,255,.06)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:1 1 auto;min-height:44px;padding:0 14px;font:inherit;font-size:14px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:rgba(212,169,79,.1)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.hd .label{margin:0}
+.mini{flex:none;min-height:30px;padding:0 12px;font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.hl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.hl li{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;white-space:nowrap}
+.hl li b{color:var(--gold2);margin-right:4px}
+.empty{margin:0;color:var(--muted);font-style:italic;font-size:13px}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.set{padding:14px 14px 8px}
+.set .label{margin-bottom:8px}
+.seg4{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg4 .chip{flex:none;min-height:42px;padding:0 4px;font-size:13px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
+.seg4 .chip:first-child{border-left:0}
+.seg4 .chip[aria-pressed=true]{background:rgba(212,169,79,.16);color:var(--gold2);font-weight:700}
+.sep{height:1px;margin:14px -14px 4px;background:var(--line)}
+.acc{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;margin:0;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+.acc .label{flex:1;margin:0}
+.cnt{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chev{flex:none;width:18px;text-align:center;font-style:normal;color:var(--muted);font-size:20px;line-height:1;transform:rotate(90deg);transition:transform .2s}
+.chev::before{content:"\203A"}
+.acc[aria-expanded=true] .chev{transform:rotate(-90deg)}
+.prev{display:flex;justify-content:space-between;gap:4px;overflow:hidden;margin:0 0 8px;font-size:17px;line-height:1.2;white-space:nowrap}
+.roll{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s cubic-bezier(.3,.8,.3,1)}
+.roll.open{grid-template-rows:1fr}
+.rollw{overflow:hidden;min-height:0}
+.rollc{padding:6px 0 8px;opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .28s}
+.roll.open .rollc{opacity:1;transform:none}
+.catbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.catbar .hint{margin:0;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 2px;font:inherit;font-size:11.5px;line-height:1.2;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:12px;cursor:pointer;overflow:hidden}
+.tile .em{font-size:22px;line-height:1}
+.tile span:last-child{max-width:100%;white-space:nowrap}
+.tile[aria-pressed=true]{border-color:var(--gold);color:var(--gold2);background:rgba(212,169,79,.1)}
+@media (prefers-reduced-motion:reduce){.roll,.rollc,.chev{transition:none}}
+body.noanim .reel.run .val,body.noanim .reel.run #emoC,body.noanim .reel.land,body.noanim .prompt.pop{animation:none}
+@media (prefers-reduced-motion:reduce){.reel.run .val,.reel.run #emoC,.reel.land,.prompt.pop{animation:none}}
+.seg2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg2 .chip{flex:none;min-height:42px;padding:0 6px;font-size:14px;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
+.seg2 .chip:first-child{border-left:0}
+.seg2 .chip[aria-pressed=true]{background:rgba(212,169,79,.16);color:var(--gold2);font-weight:700}
+#onWrap{display:flex;flex-direction:column;gap:14px}
+#offWrap{display:flex;flex-direction:column;gap:14px}
+#oStart:disabled{opacity:.35;box-shadow:none;filter:grayscale(.5)}
+#onMsg{margin:0;min-height:0;text-align:center;color:var(--gold2)}
+#onMsg:empty{display:none}
+#onBody{display:flex;flex-direction:column;gap:14px}
+#oL{font-size:clamp(76px,26vw,108px)}
+#oE{display:block;margin-bottom:8px;font-size:46px;line-height:1}
+#oC{font-size:clamp(16px,5vw,22px);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.go.sm{min-height:52px;font-size:16px;margin-top:12px;letter-spacing:.12em}
+.oin{width:100%;min-height:52px;padding:0 14px;font:inherit;font-size:18px;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:12px;outline:0}
+.oin:focus{border-color:var(--gold)}
+.oin:disabled{opacity:.55}
+.orow2{display:flex;gap:8px;align-items:center}
+.codebig{margin:2px 0 6px;text-align:center;font-size:42px;font-weight:700;letter-spacing:.3em;color:var(--gold2);padding-left:.3em}
+.oact{display:flex;flex-direction:column;gap:2px}
+.oact .hint{text-align:center}
+.orow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.orow:first-child{border-top:0}
+.orow .ol{flex:1;min-width:0}
+.orow .oa{margin-top:2px;font-size:17px;color:var(--gold2);overflow-wrap:anywhere}
+.orow .oa.dim{color:var(--muted);font-style:italic;font-size:14px}
+.pts{flex:none;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+.pts.bad{color:#e0453a;font-size:13px}
+.orow .mini{flex:none}
+.rm-hero{position:relative;text-align:center;padding:16px 16px 14px;border-color:rgba(212,169,79,.4);background:radial-gradient(ellipse at 50% 0%,rgba(212,169,79,.16),transparent 70%),linear-gradient(180deg,var(--bg2),var(--card))}
+.rm-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rm-top .label{margin:0}
+.rm-live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.rm-live i{width:8px;height:8px;border-radius:50%;background:#e0b84a;animation:rmPulse 1.8s infinite}
+.rm-live.ok i{background:#5ec27f;animation:none}
+@keyframes rmPulse{0%{box-shadow:0 0 0 0 rgba(224,184,74,.55)}70%{box-shadow:0 0 0 8px rgba(224,184,74,0)}100%{box-shadow:0 0 0 0 rgba(224,184,74,0)}}
+body.noanim .rm-live i{animation:none}
+.rm-hero .codebig{margin:12px 0 12px;font-size:46px;text-shadow:0 2px 18px rgba(212,169,79,.25)}
+.rm-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.rm-pill{padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.03)}
+.rm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.rm-head .label{margin:0}
+.rm-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rm-pl li{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;background:rgba(255,255,255,.03)}
+.rm-pl li b{margin:0;color:var(--text);font-weight:600;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.tag{font-size:11px;letter-spacing:.03em;color:var(--gold2);border:1px solid rgba(212,169,79,.45);border-radius:999px;padding:1px 8px}
+.tag.me{color:var(--muted);border-color:var(--line)}
+.tag.rdy{color:#6fd08c;border-color:rgba(111,208,140,.5)}
+#oReady.on{background:transparent;color:#6fd08c;border:1px solid rgba(111,208,140,.55);box-shadow:none}
+.rm-cats .chip{flex:0 1 auto;min-height:38px;padding:0 12px;font-size:13px}
+.chip.ro{cursor:default;opacity:1}
+.chip.ro[aria-pressed=false]{opacity:.35}
+.rm-link{background:none;border:0;color:var(--gold2);font:inherit;font-size:12.5px;cursor:pointer;padding:10px 0 0;text-decoration:underline;text-underline-offset:3px}
+.rm-ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(5,7,10,.74)}
+.rm-box{width:100%;max-width:360px;padding:20px 18px;border:1px solid rgba(212,169,79,.4);border-radius:18px;background:linear-gradient(180deg,var(--bg2),var(--card));text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.rm-box h3{margin:0 0 8px;font-size:19px;color:var(--gold2)}
+.rm-box p{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--muted)}
+.rm-btns{display:grid;gap:8px}
+.rm-btns .ghost{margin-top:0}
+.rm-btns .go{min-height:48px;font-size:15px;letter-spacing:.08em;margin:0}
+.rm-btns .go.danger{background:linear-gradient(180deg,#e8776c,#c0504a);color:#fff;box-shadow:none}
+.mini.on{border-color:var(--gold);color:var(--gold2);background:rgba(212,169,79,.14);font-weight:700}
+.vbox{margin-top:8px;padding:8px 10px;border:1px dashed rgba(212,169,79,.55);border-radius:10px;background:rgba(212,169,79,.06)}
+.vt{font-size:12.5px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.vrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.vbox{border:2px solid var(--gold);background:rgba(212,169,79,.12);box-shadow:0 0 0 3px rgba(212,169,79,.14);animation:vpulse 1.6s ease-in-out infinite}
+.vbox.done{animation:none;box-shadow:none;border-style:solid}
+@keyframes vpulse{50%{box-shadow:0 0 0 7px rgba(212,169,79,.26)}}
+@media (prefers-reduced-motion:reduce){.vbox{animation:none}}
+.vhead{font-size:13.5px;font-weight:800;color:var(--gold2);margin-bottom:4px}
+.vbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1);margin:6px 0 2px}
+.vbar i{display:block;height:100%;transition:width .25s}
+.vbar .y{background:#2f9e5a}.vbar .n{background:#d9473f}
+.vstat{margin-top:8px;font-size:13px;font-weight:800;line-height:1.35}
+.vstat.need{color:#f2c14e}.vstat.ok{color:#6fd08c}
+.vbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.vbtn{min-height:48px;padding:0 10px;font:inherit;font-size:15px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:transparent;border:2px solid;border-radius:12px;cursor:pointer}
+.vbtn.yes{color:#6fd08c;border-color:rgba(111,208,140,.65)}
+.vbtn.no{color:#ff7b72;border-color:rgba(255,123,114,.65)}
+.vbtn.yes.on{background:#2f9e5a;color:#fff;border-color:#2f9e5a}
+.vbtn.no.on{background:#d9473f;color:#fff;border-color:#d9473f}
+.vbtn.dim{opacity:.4}
+.vbtn:active{transform:scale(.97)}
+.orow.dim{opacity:.55}
+.orow.me{background:rgba(212,169,79,.07);border-radius:10px;padding-left:8px;padding-right:8px}
+.orow.me .ol b{color:var(--gold2)}
+.ord{margin-left:6px;font-size:11.5px;font-weight:400;color:var(--muted)}
+.orow .pts small{display:block;font-size:11px;font-weight:400;color:var(--muted);text-align:right}
+.rk{display:inline-block;min-width:26px}
+.ghost.exit{color:#e8776c;border-color:rgba(224,69,58,.45)}
+.ghost.exit:active{background:rgba(224,69,58,.12)}
+.exitrow{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.exitrow .ghost{margin-top:0}
+.rm-catp .acc{min-height:40px}
+.rm-catp .prev{margin:2px 0 0;font-size:16px;justify-content:flex-start;gap:6px;flex-wrap:nowrap}
+.rm-catp .rollc{padding:10px 0 0}
+.rm-catp .rm-link{padding-top:8px}
+button:disabled{opacity:.6}
+
+/* ===== Tampilan kompak (Tebak Inisial): panel & tulisan diperkecil agar lebih lega ===== */
+.app{max-width:400px;padding:12px 14px calc(26px + env(safe-area-inset-bottom,0px));gap:10px}
+.brand{margin-top:0}.brand .icon{font-size:32px}.brand h1{margin:2px 0 0;font-size:19px;letter-spacing:.12em}
+.sub{font-size:12.5px;line-height:1.4}
+.panel{border-radius:13px;padding:12px}
+.label{font-size:11px;letter-spacing:.18em;margin:0 0 8px}
+.hint{font-size:11.5px;margin:8px 0 0}
+.stage{padding:12px 12px 14px}
+.reels{gap:10px}
+.reel{min-height:128px;padding:22px 6px 10px;border-radius:13px}
+.reel::before,.reel::after{height:16px}
+.cap{top:7px;font-size:10.5px;letter-spacing:.2em}
+#valL,#oL{font-size:clamp(56px,19vw,80px)}
+#emoC,#oE{font-size:34px;margin-bottom:6px}
+#valC,#oC{font-size:clamp(13px,4vw,17px)}
+.prompt{margin:12px 2px 0;min-height:44px;font-size:16px;line-height:1.4}
+.tbar{height:26px;margin:10px 0 0}.tbar span{line-height:24px;font-size:12.5px}
+.go{min-height:50px;font-size:16px;letter-spacing:.14em;border-radius:13px}
+.go.sm{min-height:44px;font-size:14px;margin-top:10px}
+.ghost{min-height:38px;margin-top:10px;font-size:13px;border-radius:10px}
+.chip{min-height:38px;padding:0 12px;font-size:13px}
+.hd{margin-bottom:8px}
+.mini{min-height:26px;padding:0 10px;font-size:11.5px}
+.hl{gap:6px}.hl li{padding:4px 10px;font-size:12px}
+.empty{font-size:12px}
+.set{padding:12px 12px 6px}.set .label{margin-bottom:6px}
+.seg4 .chip,.seg2 .chip{min-height:36px;font-size:12.5px}
+.sep{margin:10px -12px 2px}
+.acc{min-height:38px}
+.cnt{font-size:11.5px}
+.prev{font-size:15px;margin:0 0 6px}
+.grid{gap:6px}
+.tile{min-height:52px;font-size:10.5px;border-radius:10px}.tile .em{font-size:19px}
+.catbar .hint{font-size:11px}
+#onWrap,#offWrap,#onBody{gap:10px}
+.oin{min-height:44px;font-size:16px;border-radius:10px}
+.codebig{font-size:34px}
+.rm-hero{padding:12px}.rm-hero .codebig{font-size:36px;margin:8px 0 10px}
+.rm-live{font-size:11px}
+.rm-pill{padding:4px 10px;font-size:11.5px}
+.rm-count{font-size:11.5px}
+.orow{padding:8px 0}.orow .oa{font-size:15px}.orow .oa.dim{font-size:13px}
+.av{width:24px;height:24px;font-size:12px}
+.rm-cats .chip{min-height:34px;font-size:12px}
+.rm-box{padding:16px 14px}.rm-box h3{font-size:17px}.rm-box p{font-size:13px}
+
+/* ===== Ruangan online: kartu kode ruang ringkas, jarak antarpanel lega, tidak tumpang tindih ===== */
+.panel{min-width:0}
+#onBody{gap:12px}
+.rm-hero{padding:10px 12px;text-align:left;background:linear-gradient(180deg,var(--bg2),var(--card));border-color:var(--line)}
+.rm-top{margin:0 0 8px;flex-wrap:nowrap}
+.rm-top .label{font-size:10px;letter-spacing:.14em;margin:0;white-space:nowrap}
+.rm-live{gap:5px;font-size:10.5px;white-space:nowrap}
+.rm-live i{width:6px;height:6px}
+.rm-coderow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.28)}
+.rm-hero .codebig{margin:0;padding:0;font-size:22px;line-height:1.15;letter-spacing:.24em;text-align:left;text-shadow:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rm-coderow .rm-copy{flex:none;min-height:28px;padding:0 10px;font-size:11px;white-space:nowrap;color:var(--gold2);border-color:rgba(212,169,79,.4)}
+.rm-coderow .rm-copy:active{background:rgba(212,169,79,.14)}
+.rm-meta{justify-content:flex-start;gap:6px;margin-top:8px}
+.rm-pill{padding:2px 9px;font-size:10.5px;line-height:1.5;white-space:nowrap}
+.rm-head{margin-bottom:8px}
+.rm-count{font-size:10.5px}
+.rm-pl{gap:6px}
+.rm-pl li{min-width:0;max-width:100%;gap:6px;padding:3px 9px 3px 3px;font-size:11.5px}
+.rm-pl li b{max-width:96px;white-space:nowrap}
+.rm-pl .av{width:20px;height:20px;font-size:10.5px}
+.rm-pl .tag{flex:none;padding:0 6px;font-size:10px;white-space:nowrap}
+.oact{gap:6px;margin-top:2px}
+.oact .ghost{margin-top:0}
+.oact .go.sm{margin-top:0}
+.orow{gap:8px}
+.orow .ol{overflow:hidden}
+.orow .ol b{font-size:13px}
+.orow .pts{font-size:13px}
+body.inroom .app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
+/* ===== Chat realtime ruangan (mode Online) ===== */
+.cfab{position:fixed;left:0;top:0;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .18s ease,top .18s ease,transform .12s;z-index:40;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405;font-size:20px;line-height:1;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
+.cfab:active{transform:scale(.94)}
+.cfab.drag{transition:none;transform:scale(1.08);opacity:.92;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+.cbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e0453a;color:#fff;font:700 11px/18px Georgia,serif;text-align:center}
+.csheet{max-width:calc(100% - 16px);max-height:calc(100% - 16px);position:fixed;left:8px;top:8px;width:340px;height:420px;z-index:45;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);overflow:hidden}
+.chd{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.chd b{flex:1;font-size:14px;letter-spacing:.04em;color:var(--gold2)}
+.ccount{font-size:11.5px;color:var(--muted)}
+.crules{flex:none;max-height:5.6em;overflow-y:auto;margin:0;padding:0 12px 8px;font-size:11px;line-height:1.4;color:var(--muted);border-bottom:1px solid var(--line)}
+.clist{flex:1;min-height:0;overflow-y:auto;padding:10px 12px;overscroll-behavior:contain}
+.cempty{margin:18px 0;text-align:center;font-size:12.5px;font-style:italic;color:var(--muted)}
+.cm{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 8px}
+.cm.me{align-items:flex-end}
+.cm .cn{margin:0 6px 2px;font-size:10.5px;color:var(--muted)}
+.cm .cb{max-width:82%;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);font-size:14px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+.cm.me .cb{background:rgba(212,169,79,.14);border-color:rgba(212,169,79,.45)}
+.cm .cb.hid{font-style:italic;font-size:12px;color:var(--muted)}
+.cm .crd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;max-width:82%;margin:3px 3px 0}
+.crd .ra{flex:none;width:14px;height:14px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#2a3142}
+.crd .ri{display:grid;place-items:center;font:700 8px/1 system-ui,sans-serif;color:#1a1405;background:var(--gold)}
+.cnote{flex:none;margin:0;padding:4px 12px 0;font-size:11.5px;line-height:1.35;color:#e8a05a}
+.cnote:empty{display:none}
+.cform{flex:none;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.cin{flex:1;min-width:0;min-height:40px;padding:0 12px;font:inherit;font-size:15px;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:10px;outline:0}
+.cin:focus{border-color:var(--gold)}
+.cin:disabled{opacity:.5}
+.cgo{flex:none;min-height:40px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;border-radius:10px;cursor:pointer}
+.cgo:disabled{opacity:.45}
+/* transisi halus saat masuk ruangan / pindah tahap: panel muncul berurutan */
+@keyframes tiIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#onBody>*{animation:tiIn .34s cubic-bezier(.22,.7,.2,1) both}
+#onBody>*:nth-child(2){animation-delay:.05s}#onBody>*:nth-child(3){animation-delay:.1s}#onBody>*:nth-child(4){animation-delay:.15s}#onBody>*:nth-child(n+5){animation-delay:.2s}
+@media (prefers-reduced-motion:reduce){#onBody>*{animation:none}}
+/* ===== Pemilik ruang: keluarkan pemain & sembunyikan kode ruang ===== */
+.rm-eye{flex:none;margin-left:auto;min-height:24px;padding:0 9px;font:inherit;font-size:10.5px;white-space:nowrap;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.rm-eye:active{background:rgba(212,169,79,.14)}
+.rm-top{display:flex;align-items:center;gap:8px}
+.rm-hero.codehid .rm-coderow{display:none}
+.rm-hero.codehid .rm-top{margin-bottom:0}
+.rm-hero.codehid .rm-meta{margin-top:6px}
+.rm-pl li.mg{cursor:pointer;transition:background .15s,border-color .15s}
+.rm-pl li.mg:hover,.rm-pl li.mg:focus-visible{background:rgba(212,169,79,.14);border-color:rgba(212,169,79,.55);outline:0}
+.rm-pl li.mg:active{transform:scale(.97)}
+.rm-opt{min-height:46px;padding:0 14px;font:inherit;font-size:14px;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:left}
+.rm-opt:active{background:rgba(212,169,79,.14)}
+.rm-opt.warn{color:#e8a05a;border-color:rgba(232,160,90,.45)}
+.rm-kbox .rm-kwho{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 0 10px}
+.rm-kbox .rm-kwho .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold))}
+.rm-kbox .rm-kwho b{font-size:16px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.rm-kban{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;color:var(--text);cursor:pointer;text-align:left}
+.rm-kban input{width:16px;height:16px;flex:none;accent-color:#c0392b}
+.rlb{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;border-radius:999px;cursor:pointer;color:var(--gold2);border:1px solid var(--gold);background:rgba(212,169,79,.12);touch-action:manipulation}
+.rlb:hover{background:rgba(212,169,79,.22)}
+.rlrow{display:flex;justify-content:center;margin-top:-4px}
+.rm-rl{margin-top:12px;display:flex;justify-content:center}
+#tiRlM{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(5,7,12,.82)}
+#tiRlM .rls{width:100%;max-width:400px;max-height:100%;display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#tiRlM .rlh{flex:none;display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#tiRlM .rlh b{flex:1;font-size:16px;color:var(--text)}
+#tiRlM .cx{flex:none;width:32px;height:32px;padding:0;font:inherit;font-size:16px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+#tiRlB{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 12px;font-size:14px;line-height:1.5;color:var(--text);-webkit-user-select:text;user-select:text}
+#tiRlB h3{margin:14px 0 4px;font-size:14px;color:var(--gold2)}
+#tiRlB p{margin:6px 0}
+#tiRlB ul{margin:4px 0;padding-left:18px}
+#tiRlB li{margin:4px 0}
+#tiRlB .rle{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);text-align:center;font-size:15px}
+#tiRlM .rlf{flex:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#tiRlM .rlf button{width:100%;font:inherit;font-size:15px;font-weight:700;padding:11px;border-radius:12px;border:0;background:var(--gold);color:#1a1405;cursor:pointer}
+#tiRlM .rlf .rlt{margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--text);font-weight:600}
+/* ===== Tutorial pemula (offline) ===== */
+#tutO{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:rise .25s ease-out}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tutC .rle{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);text-align:center;font-size:14px}
+#tutC .tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+#tutC .tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+#tutC .tutf .tnx{border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+#tutC .tutf .tsk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:8px 12px}
+#tutP{position:fixed;display:none;z-index:60;border:3px solid var(--gold);border-radius:14px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+.noanim #tutP{animation:none}
+#tutB{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;font:inherit;font-size:12px;padding:9px 12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2);cursor:pointer}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="brand"><div class="icon" aria-hidden="true">🔤</div><h1>TEBAK INISIAL</h1></header>
+  <p class="sub" id="sub"></p>
+  <div class="rlrow" id="rlRow"><button type="button" class="rlb" id="bRl" aria-haspopup="dialog" aria-expanded="false"></button></div>
+
+  <div class="seg2" id="modeSeg" role="group"><button class="chip" id="mOff" type="button" aria-pressed="true"></button><button class="chip" id="mOn" type="button" aria-pressed="false"></button></div>
+
+  <div id="offWrap">
+  <section class="panel stage" aria-label="Pengacak">
+    <div class="reels">
+      <div class="reel idle" id="reelL"><span class="cap" id="capL"></span><b class="val" id="valL">?</b></div>
+      <div class="reel idle" id="reelC"><span class="cap" id="capC"></span><i class="val" id="emoC" style="font-style:normal">❓</i><b class="val" id="valC"></b></div>
+    </div>
+    <p class="prompt" id="prompt" aria-live="polite"></p>
+    <div class="tbar" id="tbar" hidden><i id="tfill"></i><span id="tnum"></span></div>
+    <button class="ghost" id="doneBtn" type="button" hidden></button>
+  </section>
+
+  <button class="go" id="goBtn" type="button"></button>
+
+  <section class="panel set" aria-label="Pengaturan permainan">
+    <span class="label" id="lbTime"></span>
+    <div class="seg4" id="timeChips" role="group" aria-labelledby="lbTime"></div>
+    <div class="sep"></div>
+    <button class="acc" id="catTog" type="button" aria-expanded="false" aria-controls="catRoll">
+      <span class="label" id="lbCat"></span><span class="cnt" id="catCnt"></span><i class="chev" aria-hidden="true"></i>
+    </button>
+    <div class="prev" id="catPrev" aria-hidden="true"></div>
+    <div class="roll" id="catRoll" inert><div class="rollw"><div class="rollc">
+      <div class="catbar"><p class="hint" id="catHint"></p><button class="mini" id="catAll" type="button"></button></div>
+      <div class="grid" id="catChips" role="group" aria-labelledby="lbCat"></div>
+    </div></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="hd"><span class="label" id="lbHist"></span><button class="mini" id="clrBtn2" type="button"></button></div>
+    <ul class="hl" id="histList"></ul>
+    <p class="empty" id="histEmpty"></p>
+  </section>
+  </div>
+
+  <div id="onWrap" hidden><p id="onMsg" class="hint" role="status" aria-live="polite"></p><div id="onBody"></div></div>
+</main>
+<div id="tiRlM" hidden role="dialog" aria-modal="true"><div class="rls"><div class="rlh"><b id="tiRlT"></b><button class="cx" id="tiRlX" type="button">✕</button></div><div id="tiRlB"></div><div class="rlf"><button id="tiRlOk" type="button"></button><button id="tiRlTut" class="rlt" type="button"></button></div></div></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  var CATS = [
+    {k:"hewan",     e:"🐾", id:"Hewan",     en:"Animal",    pid:"hewan",              pen:"an animal"},
+    {k:"buah",      e:"🍎", id:"Buah",      en:"Fruit",     pid:"buah",               pen:"a fruit"},
+    {k:"artis",     e:"🎤", id:"Artis",     en:"Celebrity", pid:"artis",              pen:"a celebrity"},
+    {k:"atlet",     e:"🏅", id:"Atlet",     en:"Athlete",   pid:"atlet",              pen:"an athlete"},
+    {k:"benda",     e:"📦", id:"Benda",     en:"Object",    pid:"benda",              pen:"an object"},
+    {k:"game",      e:"🎮", id:"Game",      en:"Game",      pid:"game",               pen:"a game"},
+    {k:"makanan",   e:"🍜", id:"Makanan",   en:"Food",      pid:"makanan atau jajanan", pen:"a food or snack"},
+    {k:"kota",      e:"🏙️", id:"Kota",      en:"City",      pid:"kota atau daerah",   pen:"a city or region"},
+    {k:"negara",    e:"🌍", id:"Negara",    en:"Country",   pid:"negara",             pen:"a country"},
+    {k:"profesi",   e:"👷", id:"Profesi",   en:"Job",       pid:"profesi",            pen:"a job"},
+    {k:"kendaraan", e:"🚗", id:"Kendaraan", en:"Vehicle",   pid:"kendaraan",          pen:"a vehicle"},
+    {k:"mainan",    e:"🧸", id:"Mainan",    en:"Toy",       pid:"mainan",             pen:"a toy"},
+    {k:"pahlawan",  e:"🎖️", id:"Pahlawan",  en:"Hero",      pid:"pahlawan nasional",  pen:"a national hero"}
+  ];
+  var TT = {
+    id:{ title:"TEBAK INISIAL", sub:"Putar huruf dan kategori, lalu tebak bersama-sama!", capL:"HURUF", capC:"KATEGORI",
+         idle:"Tekan ACAK untuk menentukan huruf dan kategorinya.", spinning:"Mengacak…",
+         go:"🎲 ACAK", again:"🎲 ACAK LAGI", running:"MENGACAK…",
+         done:"✔ Sudah ditebak", sec:"dtk", up:"⏰ Waktu habis!", nice:"👍 Mantap!",
+         lbTime:"Batas waktu", none:"Tanpa", lbCat:"Kategori", catOf:"dari", catAll:"Pilih semua", catHint:"Minimal satu kategori.",
+         lbHist:"Riwayat", clr:"Hapus", noHist:"Belum ada putaran." },
+    en:{ title:"GUESS THE INITIAL", sub:"Spin the letter and category, then guess together!", capL:"LETTER", capC:"CATEGORY",
+         idle:"Press SPIN to pick a letter and a category.", spinning:"Spinning…",
+         go:"🎲 SPIN", again:"🎲 SPIN AGAIN", running:"SPINNING…",
+         done:"✔ Guessed it", sec:"s", up:"⏰ Time is up!", nice:"👍 Nice one!",
+         lbTime:"Time limit", none:"Off", lbCat:"Categories", catOf:"of", catAll:"Select all", catHint:"At least one.",
+         lbHist:"History", clr:"Clear", noHist:"No rounds yet." }
+  };
+
+  /* ===== Tombol Aturan Permainan (menu awal dan lobby) ===== */
+  var RLT = {
+    id:{ btn:"📖 Aturan", title:"📖 Aturan Permainan", ok:"Mengerti", close:"Tutup", body:
+      '<p>Selamat datang di Tebak Inisial! Ini panduan singkat untuk pemain baru.</p>'+
+      '<h3>1. Tujuan</h3><p>Sebutkan sesuatu yang <b>berawalan huruf</b> yang keluar dan <b>cocok dengan kategorinya</b>.</p>'+
+      '<p class="rle">Huruf <b>B</b> + kategori <b>Hewan</b><br>Jawaban: Bebek, Banteng, Beruang</p>'+
+      '<h3>2. Mode Offline (satu HP, main bareng)</h3><ul>'+
+      '<li>Tekan <b>🎲 ACAK</b>. Huruf dan kategori berputar lalu berhenti.</li>'+
+      '<li>Semua pemain saling bergantian menebak atau menyebut jawaban secara lisan.</li>'+
+      '<li>Tekan <b>✔ Sudah ditebak</b> bila sudah ada jawaban, lalu <b>ACAK LAGI</b> untuk putaran berikutnya.</li>'+
+      '<li><b>Batas waktu</b> bisa dipilih: Tanpa, 10, 20, atau 30 detik.</li>'+
+      '<li>Di bagian <b>Kategori</b> pilih kategori yang mau dipakai (minimal satu). Putaran sebelumnya tercatat di <b>Riwayat</b>.</li></ul>'+
+      '<h3>3. Mode Online (tiap pemain di HP sendiri)</h3><ul>'+
+      '<li>Perlu masuk akun dan internet.</li>'+
+      '<li>Satu pemain menekan <b>Buat ruang</b> dan memilih waktu menjawab (30/45/60 detik) serta jumlah jawaban yang diterima (2 sampai 5).</li>'+
+      '<li>Bagikan <b>kode ruang</b> ke teman. Teman mengetik kodenya lalu menekan <b>Gabung</b>. Maksimal 8 pemain.</li>'+
+      '<li>Butuh minimal 2 pemain. Pemain biasa menekan <b>✅ SIAP</b>. Pemilik ruang (admin) bisa menekan <b>▶ MULAI RONDE</b> setelah semua siap.</li></ul>'+
+      '<h3>4. Cara menjawab di ronde online</h3><ul>'+
+      '<li>Huruf dan kategori diacak. Ketik jawabanmu lalu tekan <b>KIRIM</b>.</li>'+
+      '<li>Jawaban boleh diubah selama waktu belum habis.</li>'+
+      '<li>Hanya jawaban yang masuk <b>tercepat</b> yang dihitung (sesuai jumlah yang dipilih pemilik ruang). Jawaban salah atau ditolak membuka tempat bagi jawaban berikutnya.</li></ul>'+
+      '<h3>5. Skor</h3><ul>'+
+      '<li>Jawaban <b>unik</b> (tidak sama dengan pemain lain): <b>10 poin</b>.</li>'+
+      '<li>Jawaban yang <b>sama</b> dengan pemain lain: <b>5 poin</b>.</li>'+
+      '<li>Setelah waktu habis semua jawaban dibuka. Jawaban yang tidak cocok kategori bisa <b>ditolak</b> oleh pemilik ruang, atau dinilai lewat <b>voting Terima/Tolak</b>. Hasil voting seri berarti jawaban diterima.</li>'+
+      '<li><b>Klasemen</b> menjumlahkan skor dari semua ronde.</li></ul>'+
+      '<h3>6. Di lobby</h3><ul>'+
+      '<li>Ketuk <b>Salin kode</b> untuk membagikan kode ruang. Kode bisa disembunyikan dengan tombol 🙈.</li>'+
+      '<li>Pemilik ruang memilih kategori, bisa mengeluarkan pemain, atau mengganti pemilik ruang.</li>'+
+      '<li>Chat ruangan ada di ikon 💬. Dilarang spam dan kata kasar.</li></ul>'+
+      '<h3>7. Tips pemula</h3><ul>'+
+      '<li>Coba dulu mode Offline untuk membiasakan diri.</li>'+
+      '<li>Jawaban yang tidak umum lebih mudah jadi unik dan dapat 10 poin, tetapi tetap harus cocok dengan kategori.</li>'+
+      '<li>Kirim jawaban lebih awal supaya tidak kehabisan tempat.</li></ul>' },
+    en:{ btn:"📖 Rules", title:"📖 Game Rules", ok:"Got it", close:"Close", body:
+      '<p>Welcome to Guess the Initial! Here is a quick guide for new players.</p>'+
+      '<h3>1. Goal</h3><p>Name something that <b>starts with the letter</b> shown and <b>fits the category</b>.</p>'+
+      '<p class="rle">Letter <b>B</b> + category <b>Animal</b><br>Answers: Bear, Bison, Butterfly</p>'+
+      '<h3>2. Offline mode (one phone, play together)</h3><ul>'+
+      '<li>Press <b>🎲 SPIN</b>. The letter and category spin, then stop.</li>'+
+      '<li>Everyone takes turns guessing or saying answers out loud.</li>'+
+      '<li>Press <b>✔ Guessed it</b> once someone has an answer, then <b>SPIN AGAIN</b> for the next round.</li>'+
+      '<li>You can pick a <b>time limit</b>: Off, 10, 20, or 30 seconds.</li>'+
+      '<li>In <b>Categories</b>, choose which ones to use (at least one). Past rounds are listed in <b>History</b>.</li></ul>'+
+      '<h3>3. Online mode (everyone on their own phone)</h3><ul>'+
+      '<li>You need to sign in and be online.</li>'+
+      '<li>One player taps <b>Create a room</b> and picks the answer time (30/45/60 seconds) and how many answers are accepted (2 to 5).</li>'+
+      '<li>Share the <b>room code</b> with friends. They type it and tap <b>Join</b>. Up to 8 players.</li>'+
+      '<li>At least 2 players are needed. Regular players tap <b>✅ READY</b>. The room owner (admin) can tap <b>▶ START ROUND</b> once everyone is ready.</li></ul>'+
+      '<h3>4. How to answer in an online round</h3><ul>'+
+      '<li>The letter and category are drawn. Type your answer and tap <b>SEND</b>.</li>'+
+      '<li>You can change your answer until time is up.</li>'+
+      '<li>Only the <b>fastest</b> answers count (as many as the room owner chose). A wrong or rejected answer frees a spot for the next one.</li></ul>'+
+      '<h3>5. Scoring</h3><ul>'+
+      '<li>A <b>unique</b> answer (nobody else gave it): <b>10 points</b>.</li>'+
+      '<li>An answer <b>shared</b> with another player: <b>5 points</b>.</li>'+
+      '<li>When time is up, all answers are revealed. Answers that do not fit the category can be <b>rejected</b> by the room owner, or judged by an <b>Accept/Reject vote</b>. A tied vote keeps the answer accepted.</li>'+
+      '<li>The <b>Scoreboard</b> adds up points from all rounds.</li></ul>'+
+      '<h3>6. In the lobby</h3><ul>'+
+      '<li>Tap <b>Copy code</b> to share the room code. You can hide it with the 🙈 button.</li>'+
+      '<li>The room owner picks categories, can remove players, or hand over ownership.</li>'+
+      '<li>Room chat is under the 💬 icon. No spam and no rude words.</li></ul>'+
+      '<h3>7. Tips for beginners</h3><ul>'+
+      '<li>Try Offline mode first to get the hang of it.</li>'+
+      '<li>Less common answers are more likely to be unique and earn 10 points, but they still must fit the category.</li>'+
+      '<li>Send your answer early so you do not miss a spot.</li></ul>' }
+  };
+  function rlOpen(){
+    var r = RLT[lang] || RLT.id, m = $("tiRlM"); if(!m) return;
+    $("tiRlT").textContent = r.title; $("tiRlB").innerHTML = r.body; $("tiRlOk").textContent = r.ok; $("tiRlX").setAttribute("aria-label", r.close);
+    m.setAttribute("aria-label", r.title); m.hidden = false; $("tiRlB").scrollTop = 0; tuRlBtn();
+    Array.prototype.forEach.call(document.querySelectorAll(".rlb"), function(b){ b.setAttribute("aria-expanded", "true"); });
+  }
+  function rlClose(){
+    var m = $("tiRlM"); if(m) m.hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".rlb"), function(b){ b.setAttribute("aria-expanded", "false"); });
+  }
+  function rlLabel(){
+    var r = RLT[lang] || RLT.id, b = $("bRl"), w = $("rlRow");
+    if(b) b.textContent = r.btn;
+    if(w) w.hidden = (typeof mode !== "undefined" && mode === "on" && !!ON.code);
+    Array.prototype.forEach.call(document.querySelectorAll(".rlb.lob"), function(x){ x.textContent = r.btn; });
+    if(!rlLabel.bound){
+      rlLabel.bound = true;
+      if(b) b.addEventListener("click", rlOpen);
+      $("tiRlX").addEventListener("click", rlClose); $("tiRlOk").addEventListener("click", rlClose);
+      $("tiRlM").addEventListener("click", function(e){ if(e.target === $("tiRlM")) rlClose(); });
+      document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !$("tiRlM").hidden) rlClose(); });
+    }
+  }
+
+  /* ===== pengaturan dari Beranda (ditulis di localStorage oleh panel pengaturan) ===== */
+  function ls(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
+  function lsj(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
+  function sv(k, v){ try{ localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); }catch(e){} }
+  var lang = "id", fxOn = true, animOn = true;
+  function readSettings(){
+    lang = ls("ti_lang", "id") === "en" ? "en" : "id";
+    fxOn = lsj("ti_fx", true) !== false;
+    animOn = lsj("ti_anim", true) !== false && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    document.documentElement.lang = lang;
+    document.body.classList.toggle("noanim", !animOn);
+  }
+  var T = function(){ return TT[lang]; };
+
+  /* ===== acak yang adil: crypto + tolak-ulang (tanpa bias modulo) ===== */
+  function rnd(n){
+    try{
+      var c = window.crypto || window.msCrypto, a = new Uint32Array(1), m = Math.floor(4294967296 / n) * n, x;
+      do{ c.getRandomValues(a); x = a[0]; }while(x >= m);
+      return x % n;
+    }catch(e){ return Math.floor(Math.random() * n); }
+  }
+
+  /* ===== keadaan permainan ===== */
+  var timerSecs = +lsj("ti_timer", 0) || 0; if([0,10,20,30].indexOf(timerSecs) < 0) timerSecs = 0;
+  var catOn = lsj("ti_cats", null); if(!Array.isArray(catOn)) catOn = CATS.map(function(c){ return c.k; });
+  var known = lsj("ti_known", null); if(!Array.isArray(known)) known = ["hewan","buah","artis","atlet","benda","game"];
+  CATS.forEach(function(c){ if(known.indexOf(c.k) < 0 && catOn.indexOf(c.k) < 0) catOn.push(c.k); });
+  sv("ti_known", CATS.map(function(c){ return c.k; }));
+  catOn = catOn.filter(function(k){ return CATS.some(function(c){ return c.k === k; }); }); if(!catOn.length) catOn = CATS.map(function(c){ return c.k; });
+  var hist = lsj("ti_hist", []); if(!Array.isArray(hist)) hist = []; hist = hist.filter(function(h){ return h && LETTERS.indexOf(h.l) >= 0 && CATS.some(function(c){ return c.k === h.c; }); }).slice(0, 30);
+  var cur = null, spinning = false, ever = false, catOpen = false;
+  function catOf(k){ for(var i = 0; i < CATS.length; i++) if(CATS[i].k === k) return CATS[i]; return CATS[0]; }
+  function cname(c){ return lang === "en" ? c.en : c.id; }
+
+  function pick(){
+    var pool = CATS.filter(function(c){ return catOn.indexOf(c.k) >= 0; });
+    var recent = hist.slice(0, 12).map(function(h){ return h.l + "|" + h.c; });
+    var L, C, tries = 0;
+    do{ L = LETTERS[rnd(26)]; C = pool[rnd(pool.length)]; tries++; }while(recent.indexOf(L + "|" + C.k) >= 0 && tries < 60);
+    return {l:L, c:C.k};
+  }
+
+  /* ===== suara & getar (mengikuti Mode di pengaturan) ===== */
+  var ac = null;
+  function actx(){
+    if(!fxOn) return null;
+    try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); }catch(e){ ac = null; }
+    return ac;
+  }
+  function beep(f, d, type, g, at){
+    var a = actx(); if(!a) return;
+    try{
+      var t = a.currentTime + (at || 0), o = a.createOscillator(), v = a.createGain();
+      o.type = type || "triangle"; o.frequency.value = f;
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g || 0.06, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.03);
+    }catch(e){}
+  }
+  function sweep(f1, f2, d, type, g, at){
+    var a = actx(); if(!a) return;
+    try{
+      var t = a.currentTime + (at || 0), o = a.createOscillator(), v = a.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g || 0.07, t + 0.03); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.03);
+    }catch(e){}
+  }
+  function burst(d, g, f, at){
+    var a = actx(); if(!a) return;
+    try{
+      var n = Math.max(1, Math.floor(a.sampleRate * d)), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0), i;
+      for(i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      var t = a.currentTime + (at || 0), s = a.createBufferSource(), fl = a.createBiquadFilter(), v = a.createGain();
+      s.buffer = b; fl.type = "bandpass"; fl.frequency.value = f || 2200; v.gain.value = g || 0.12;
+      s.connect(fl); fl.connect(v); v.connect(a.destination); s.start(t);
+    }catch(e){}
+  }
+  /* bunyi saat tombol ACAK ditekan: tuas ditarik (klik + dentum) lalu desau naik selama kolom berputar */
+  function sfxPress(){
+    burst(0.05, 0.16, 3200); sweep(170, 55, 0.16, "sine", 0.16);
+    sweep(260, 1100, 1.5, "triangle", 0.035, 0.08);
+  }
+  function buzz(ok){ try{ if(parent && typeof parent.haptic === "function") parent.haptic(ok); }catch(e){} }
+
+  /* ===== tampilan ===== */
+  function promptHTML(r){
+    var c = catOf(r.c);
+    return lang === "en"
+      ? "Name <b>" + c.pen + "</b> that starts with <b>" + r.l + "</b>!"
+      : "Sebutkan <b>" + c.pid + "</b> yang berawalan huruf <b>" + r.l + "</b>!";
+  }
+  /* nama kategori selalu satu baris: huruf mengecil sendiri bila namanya panjang (mis. KENDARAAN di layar sempit) */
+  function setC(txt){
+    var v = $("valC"); v.textContent = txt; v.style.fontSize = "";
+    var fs = parseFloat(getComputedStyle(v).fontSize) || 20;
+    while(v.scrollWidth > v.clientWidth + 0.5 && fs > 11){ fs -= 1; v.style.fontSize = fs + "px"; }
+  }
+  function setReels(r){
+    var idle = !r;
+    $("reelL").classList.toggle("idle", idle); $("reelC").classList.toggle("idle", idle);
+    $("valL").textContent = idle ? "?" : r.l;
+    $("emoC").textContent = idle ? "❓" : catOf(r.c).e;
+    setC(idle ? "" : cname(catOf(r.c)));
+  }
+  function paintHist(){
+    var ul = $("histList"); ul.textContent = "";
+    hist.slice(0, 10).forEach(function(h){
+      var li = document.createElement("li"), b = document.createElement("b"), c = catOf(h.c);
+      b.textContent = h.l; li.appendChild(b); li.appendChild(document.createTextNode(c.e + " " + cname(c))); ul.appendChild(li);
+    });
+    $("histEmpty").hidden = hist.length > 0; $("histEmpty").textContent = T().noHist; ul.hidden = !hist.length;
+    $("clrBtn2").hidden = !hist.length;
+  }
+  function chip(txt, on, fn){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = txt; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", fn); return b;
+  }
+  function paint(){
+    var t = T();
+    document.querySelector(".brand h1").textContent = t.title; document.title = t.title;
+    $("sub").textContent = t.sub; $("capL").textContent = t.capL; $("capC").textContent = t.capC; rlLabel();
+    $("lbTime").textContent = t.lbTime; $("lbCat").textContent = t.lbCat; $("catAll").textContent = t.catAll; $("catAll").hidden = catOn.length === CATS.length; $("catHint").textContent = t.catHint; $("lbHist").textContent = t.lbHist; $("clrBtn2").textContent = t.clr;
+    $("doneBtn").textContent = t.done;
+    $("goBtn").textContent = spinning ? t.running : (ever ? t.again : t.go);
+    if(!spinning){ $("prompt").innerHTML = cur ? promptHTML(cur) : t.idle; if(cur) setReels(cur); }
+    var tc = $("timeChips"); tc.textContent = "";
+    [0, 10, 20, 30].forEach(function(sc){
+      tc.appendChild(chip(sc ? sc + " " + t.sec : t.none, timerSecs === sc, function(){ timerSecs = sc; sv("ti_timer", sc); paint(); }));
+    });
+    var cc = $("catChips"); cc.textContent = "";
+    CATS.forEach(function(c){
+      var on = catOn.indexOf(c.k) >= 0, b = document.createElement("button");
+      b.type = "button"; b.className = "tile"; b.setAttribute("aria-pressed", String(on));
+      var em = document.createElement("span"), nm = document.createElement("span");
+      em.className = "em"; em.textContent = c.e; nm.textContent = cname(c); b.appendChild(em); b.appendChild(nm);
+      b.addEventListener("click", function(){
+        if(on){ if(catOn.length < 2) return; catOn = catOn.filter(function(k){ return k !== c.k; }); } else { catOn.push(c.k); }
+        sv("ti_cats", catOn); paint();
+      });
+      cc.appendChild(b);
+    });
+    $("catCnt").textContent = catOn.length + " " + t.catOf + " " + CATS.length;
+    var pv = $("catPrev"); pv.textContent = "";
+    CATS.forEach(function(c){ if(catOn.indexOf(c.k) < 0) return; var e = document.createElement("span"); e.textContent = c.e; pv.appendChild(e); });
+    $("catPrev").hidden = catOpen;
+    $("catTog").setAttribute("aria-expanded", String(catOpen));
+    $("catRoll").classList.toggle("open", catOpen); $("catRoll").inert = !catOpen;
+    paintHist();
+  }
+
+  /* ===== penghitung waktu ===== */
+  var raf = 0, endAt = 0, total = 0, lastSec = -1;
+  function stopTimer(hide){
+    if(raf){ cancelAnimationFrame(raf); raf = 0; }
+    if(hide){ $("tbar").hidden = true; $("doneBtn").hidden = true; }
+  }
+  function loop(){
+    var left = Math.max(0, endAt - Date.now()), sec = Math.ceil(left / 1000);
+    $("tfill").style.transform = "scaleX(" + (left / total) + ")";
+    if(sec !== lastSec){
+      lastSec = sec; $("tnum").textContent = "⏱ " + sec + " " + T().sec;
+      $("tbar").classList.toggle("low", sec <= 5);
+      if(sec > 0 && sec <= 3) beep(1000, 0.07, "square", 0.04);
+    }
+    if(left <= 0){ timeUp(); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function startTimer(s){
+    stopTimer(false); total = s * 1000; endAt = Date.now() + total; lastSec = -1;
+    $("tbar").hidden = false; $("tbar").classList.remove("low"); $("doneBtn").hidden = false; loop();
+  }
+  function timeUp(){
+    raf = 0; $("tnum").textContent = T().up; $("tfill").style.transform = "scaleX(0)"; $("tbar").classList.add("low"); $("doneBtn").hidden = true;
+    beep(190, 0.32, "sawtooth", 0.05); beep(160, 0.4, "sawtooth", 0.05, 0.36);
+    buzz(true); setTimeout(function(){ buzz(true); }, 420);
+  }
+
+  /* ===== memutar ===== */
+  function runReel(n, first, grow, step, end){
+    var i = 0, d = first;
+    (function tick(){
+      if(i >= n){ end(); return; }
+      step(i); i++; d *= grow; setTimeout(tick, d);
+    })();
+  }
+  function landed(el){
+    el.classList.remove("run", "idle", "land"); void el.offsetWidth; el.classList.add("land");
+    setTimeout(function(){ el.classList.remove("land"); }, 600);
+  }
+  function finish(r){
+    cur = r; spinning = false; ever = true;
+    hist.unshift({l:r.l, c:r.c}); hist = hist.slice(0, 30); sv("ti_hist", hist);
+    var p = $("prompt"); p.innerHTML = promptHTML(r); p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
+    $("goBtn").disabled = false; paint();
+    beep(660, 0.12, "triangle", 0.07); beep(880, 0.16, "triangle", 0.07, 0.11); beep(1320, 0.26, "triangle", 0.06, 0.22);
+    buzz(true);
+    if(timerSecs > 0) startTimer(timerSecs);
+  }
+  function spin(){
+    if(spinning) return;
+    spinning = true; stopTimer(true); actx(); sfxPress();
+    var r = pick(), t = T();
+    $("goBtn").disabled = true; $("goBtn").textContent = t.running;
+    var pr = $("prompt"); pr.classList.remove("pop"); pr.textContent = t.spinning;
+    if(!animOn){ setReels(r); landed($("reelL")); landed($("reelC")); finish(r); return; }
+    var rl = $("reelL"), rc = $("reelC"), lastL = "", lastC = "", pending = 2;
+    rl.classList.remove("idle"); rc.classList.remove("idle"); rl.classList.add("run"); rc.classList.add("run");
+    var pool = CATS.filter(function(c){ return catOn.indexOf(c.k) >= 0; });
+    if(pool.length < 2) pool = CATS;
+    function oneDone(){ if(--pending === 0) finish(r); }
+    runReel(12, 50, 1.12, function(){
+      var L; do{ L = LETTERS[rnd(26)]; }while(L === lastL); lastL = L; $("valL").textContent = L; beep(520 + rnd(5) * 40, 0.035, "triangle", 0.035);
+    }, function(){
+      $("valL").textContent = r.l; landed(rl); beep(700, 0.1, "triangle", 0.06); buzz(false); oneDone();
+    });
+    runReel(17, 50, 1.12, function(){
+      var c; do{ c = pool[rnd(pool.length)]; }while(c.k === lastC && pool.length > 1); lastC = c.k; $("emoC").textContent = c.e; setC(cname(c)); beep(380 + rnd(5) * 40, 0.035, "triangle", 0.035);
+    }, function(){
+      var c = catOf(r.c); $("emoC").textContent = c.e; setC(cname(c)); landed(rc); beep(780, 0.1, "triangle", 0.06); buzz(false); oneDone();
+    });
+  }
+
+  $("goBtn").addEventListener("click", spin);
+  $("doneBtn").addEventListener("click", function(){
+    stopTimer(false); $("tnum").textContent = T().nice; $("tbar").classList.remove("low"); $("tfill").style.transform = "scaleX(1)"; $("doneBtn").hidden = true;
+    beep(880, 0.14, "triangle", 0.07); beep(1320, 0.22, "triangle", 0.06, 0.12);
+  });
+  $("catTog").addEventListener("click", function(){ catOpen = !catOpen; paint(); });
+  $("catAll").addEventListener("click", function(){ catOn = CATS.map(function(c){ return c.k; }); sv("ti_cats", catOn); paint(); });
+  $("clrBtn2").addEventListener("click", function(){ hist = []; sv("ti_hist", hist); paintHist(); });
+  window.addEventListener("storage", function(e){
+    if(!e.key || e.key === "ti_lang" || e.key === "ti_fx" || e.key === "ti_anim"){ readSettings(); paint(); }
+  });
+  /* ===== MODE ONLINE: main bersama lewat kode ruang (Firestore: koleksi ti_rooms) ===== */
+  var OT = {
+    id:{ tOff:"Offline", tOn:"Online", sub:"Main bersama teman lewat kode ruang. Satu pemain membuat ruang, yang lain bergabung.",
+      anon:"Pemain", offline:"Tidak ada internet. Mode online butuh koneksi.", needLogin:"Masuk akun untuk bermain online.", login:"Masuk akun",
+      wait:"Mohon tunggu…", mk:"Buat ruang", mkTime:"Waktu menjawab", mkCats:"kategori aktif (atur di mode Offline)", jn:"Gabung ke ruang", jnPh:"KODE", jnGo:"Gabung",
+      rules:"Tulis jawaban yang berawalan huruf yang diminta. Jawaban unik dapat 10 poin, jawaban yang sama dengan pemain lain 5 poin. Pemilik ruang bisa menolak jawaban yang tidak cocok dengan kategori.",
+      code:"KODE RUANG", copy:"Salin kode", copied:"Kode disalin.", pl:"Pemain", hostTag:"pemilik", me:"kamu", ready:"✅ SIAP", unready:"Batal siap", rdyTag:"siap", rdyCnt:"{a} / {b} pemain siap", rdyWait:"Admin baru bisa mulai setelah semua pemain siap.", rdyAll:"Semua pemain sudah siap. Admin bisa memulai.",
+      start:"▶ MULAI RONDE", next:"▶ RONDE BERIKUTNYA", waitStart:"Menunggu pemilik ruang memulai…", waitNext:"Menunggu pemilik ruang…", solo:"Butuh minimal 2 pemain untuk mulai. Bagikan kode ruang ke temanmu.",
+      close:"Tutup ruang", leave:"Keluar dari ruangan", sure:"Ketuk lagi untuk memastikan",
+      mkLim:"Jawaban yang diterima", mkLimHint:"Hanya jawaban tercepat yang dihitung. Jawaban salah atau ditolak membuka tempat bagi jawaban berikutnya.", limHint:"🎯 Hanya {n} jawaban tercepat yang diterima. Jawaban salah atau ditolak membuka tempat bagi jawaban berikutnya.", lateTag:"kuota penuh", wrongTag:"salah", n1:"jawaban",
+      vote:"Vote", voteOpen:"Voting jawaban", vYes:"Terima", vNo:"Tolak", vNeed:"👆 Kamu belum memilih. Tap TERIMA atau TOLAK", vMineY:"✅ Kamu memilih TERIMA (bisa diubah)", vMineN:"✅ Kamu memilih TOLAK (bisa diubah)", vVoted:"sudah memilih", vApply:"Terapkan hasil", vCancel:"Batal", vOwn:"Jawabanmu sedang divote pemain lain.", vAcc:"Diterima lewat voting", vRej:"Ditolak lewat voting", boardHint:"Total skor dari semua ronde. Seri voting = jawaban diterima.", left:"keluar", kick:"Keluarkan", mgT:"Kelola pemain", mgHint:"Pilih tindakan untuk pemain ini.", mgKick:"🚪 Keluarkan dari ruangan", mgHost:"👑 Jadikan pemilik ruangan", mgBack:"Kembali", hostQ:"Ganti pemilik ruangan?", hostMsg:"{n} akan menjadi pemilik ruangan. Kamu menjadi pemain biasa dan tidak bisa lagi mengatur ruangan.", hostGo:"Ganti pemilik", hostDone:"{n} sekarang pemilik ruangan.", kickQ:"Keluarkan pemain ini?", kickMsg:"{n} akan dikeluarkan dari ruangan dan kembali ke menu awal.", kickBan:"Larang bergabung lagi ke ruangan ini", kickGo:"Keluarkan", kickBusy:"Memproses…", kicked:"{n} dikeluarkan dari ruangan.", kickedT:"Kamu dikeluarkan", kickedMe:"Pemilik ruang mengeluarkan kamu dari ruangan ini.", kickedBan:"Pemilik ruang mengeluarkan kamu dan kamu tidak bisa bergabung lagi ke ruangan ini.", kickedOk:"Mengerti", hideCode:"🙈 Sembunyikan kode", showCode:"👁 Tampilkan kode",
+      rd:"Ronde", ph:"Ketik jawabanmu", send:"KIRIM", sent:"Terkirim ✓ (bisa diubah sebelum waktu habis)", cnt:"sudah menjawab", up:"⏰ Waktu habis!", hostNow:"Buka jawaban sekarang",
+      none:"(tidak menjawab)", rej:"Tolak", acc:"Terima", rejd:"ditolak", board:"Klasemen", pts:"poin",
+      nf:"Kode ruang tidak ditemukan.", full:"Ruang penuh (maksimal 8 pemain).", closed:"Ruang sudah ditutup.", took:"Kepemilikan ruang berpindah. Kamu sekarang pemilik ruang.", cats:"Kategori", all:"Pilih semua", catHostHint:"Ketuk untuk memilih kategori yang akan diacak. Minimal satu.", catMemHint:"Kategori dipilih oleh pemilik ruang.", minCat:"Pilih minimal satu kategori.", lobbyWait:"Menunggu pemain", lobbyReady:"Siap dimulai", leaveQ:"Keluar dari ruangan?", leaveHostMsg:"Kamu pemilik ruang. Jika keluar, ruang tetap berjalan dan kepemilikan pindah ke pemain yang paling awal masuk. Pilih Tutup ruang kalau ingin membubarkannya.", leaveSoloMsg:"Tidak ada pemain lain, jadi ruang akan ditutup.", leaveMemMsg:"Kamu akan keluar dari ruangan ini. Kamu bisa bergabung lagi dengan kode yang sama selama ruang masih dibuka.", stay:"Tetap di sini", leaveGo:"Keluar", denied:"Akses ditolak. Aturan database untuk game ini belum dipasang.", fail:"Gagal, coba lagi.", off:"Tidak ada internet." },
+    en:{ tOff:"Offline", tOn:"Online", sub:"Play with friends using a room code. One player creates a room, the others join.",
+      anon:"Player", offline:"No internet. Online mode needs a connection.", needLogin:"Sign in to play online.", login:"Sign in",
+      wait:"Please wait…", mk:"Create a room", mkTime:"Answer time", mkCats:"active categories (set in Offline mode)", jn:"Join a room", jnPh:"CODE", jnGo:"Join",
+      rules:"Type an answer that starts with the given letter. A unique answer scores 10 points, the same as another player 5 points. The room owner can reject answers that do not fit the category.",
+      code:"ROOM CODE", copy:"Copy code", copied:"Code copied.", pl:"Players", hostTag:"owner", me:"you", ready:"✅ READY", unready:"Cancel ready", rdyTag:"ready", rdyCnt:"{a} / {b} players ready", rdyWait:"The admin can start only after every player is ready.", rdyAll:"All players are ready. The admin can start.",
+      start:"▶ START ROUND", next:"▶ NEXT ROUND", waitStart:"Waiting for the room owner to start…", waitNext:"Waiting for the room owner…", solo:"At least 2 players are needed to start. Share the room code with a friend.",
+      close:"Close room", leave:"Leave room", sure:"Tap again to confirm",
+      mkLim:"Accepted answers", mkLimHint:"Only the fastest answers count. A wrong or rejected answer frees a spot for the next one.", limHint:"🎯 Only the fastest {n} answers are accepted. A wrong or rejected answer frees a spot for the next one.", lateTag:"quota full", wrongTag:"wrong", n1:"answers",
+      vote:"Vote", voteOpen:"Answer vote", vYes:"Accept", vNo:"Reject", vNeed:"👆 You have not voted yet. Tap ACCEPT or REJECT", vMineY:"✅ You voted ACCEPT (you can change it)", vMineN:"✅ You voted REJECT (you can change it)", vVoted:"voted", vApply:"Apply result", vCancel:"Cancel", vOwn:"Other players are voting on your answer.", vAcc:"Accepted by vote", vRej:"Rejected by vote", boardHint:"Total score across all rounds. A tied vote keeps the answer accepted.", left:"left", kick:"Remove", mgT:"Manage player", mgHint:"Choose an action for this player.", mgKick:"🚪 Remove from room", mgHost:"👑 Make room owner", mgBack:"Back", hostQ:"Change room owner?", hostMsg:"{n} will become the room owner. You become a regular player and can no longer manage the room.", hostGo:"Change owner", hostDone:"{n} is now the room owner.", kickQ:"Remove this player?", kickMsg:"{n} will be removed from the room and sent back to the start menu.", kickBan:"Don't allow them to rejoin this room", kickGo:"Remove", kickBusy:"Working…", kicked:"{n} was removed from the room.", kickedT:"You were removed", kickedMe:"The room owner removed you from this room.", kickedBan:"The room owner removed you and you cannot rejoin this room.", kickedOk:"Got it", hideCode:"🙈 Hide code", showCode:"👁 Show code",
+      rd:"Round", ph:"Type your answer", send:"SEND", sent:"Sent ✓ (you can change it before time is up)", cnt:"answered", up:"⏰ Time is up!", hostNow:"Reveal answers now",
+      none:"(no answer)", rej:"Reject", acc:"Accept", rejd:"rejected", board:"Scoreboard", pts:"pts",
+      nf:"Room code not found.", full:"The room is full (max 8 players).", closed:"The room was closed.", took:"Room ownership changed. You are now the room owner.", cats:"Categories", all:"Select all", catHostHint:"Tap to choose which categories get drawn. At least one.", catMemHint:"Categories are chosen by the room owner.", minCat:"Pick at least one category.", lobbyWait:"Waiting for players", lobbyReady:"Ready to start", leaveQ:"Leave the room?", leaveHostMsg:"You are the room owner. If you leave, the room keeps running and ownership passes to the player who joined first. Choose Close room to dissolve it.", leaveSoloMsg:"There are no other players, so the room will be closed.", leaveMemMsg:"You are about to leave this room. You can rejoin with the same code while the room is open.", stay:"Stay here", leaveGo:"Leave", denied:"Access denied. The database rules for this game are not installed yet.", fail:"Failed, please try again.", off:"No internet." }
+  };
+  var mode = "off";
+  var ON = { codeHid:(function(){ try{ return localStorage.getItem("ti_codehid") === "1"; }catch(e){ return false; } })(), seenMe:false, catOpen:false, names:{}, applying:false, spunRd:-1, spinTok:0, fb:null, code:"", data:null, players:[], uR:null, uP:null, view:"", lang:"", busy:false, revealing:false, allSince:0, tick:0, sentRd:-1, msgT:0,
+             secs:(+ls("ti_osecs", 45) || 45), lim:(+ls("ti_olim", 5) || 5) };
+  if([2, 3, 4, 5].indexOf(ON.lim) < 0) ON.lim = 5;
+  if([30, 45, 60].indexOf(ON.secs) < 0) ON.secs = 45;
+  function oT(){ return OT[lang]; }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  function btn(cls, txt, fn){ var b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; }
+  function authO(){ try{ return (parent && parent !== window) ? (parent.satuTitikAuth || null) : null; }catch(e){ return null; } }
+  function meU(){ var a = authO(); return (a && a.user) || null; }
+  function meName(){
+    var a = authO(), u = meU(); if(!u) return "";
+    var n = (a.username && a.usernameUid === u.uid) ? a.username : (u.displayName || "");
+    n = String(n).replace(/\s+/g, " ").trim().slice(0, 20);
+    return n || oT().anon;
+  }
+  function isHost(){ var u = meU(); return !!(u && ON.data && ON.data.host === u.uid); }
+  function lib(){
+    if(ON.fb) return Promise.resolve(ON.fb);
+    var a = authO(); if(!a || !a.getDb) return Promise.reject(new Error("nofb"));
+    return a.getDb().then(function(x){ ON.fb = x; return x; });
+  }
+  /* Firestore dimuat di Beranda (jendela induk): objek data harus dibuat dari Object/Array milik induk, kalau tidak ditolak ("invalid-argument: custom Object object") */
+  function po(src){
+    var P = window; try{ if(window.parent && window.parent !== window && window.parent.Object) P = window.parent; }catch(e){}
+    function cv(v){
+      if(Array.isArray(v)){ var a = new P.Array(); v.forEach(function(x){ a.push(cv(x)); }); return a; }
+      if(v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype){ var o = new P.Object(); Object.keys(v).forEach(function(k){ o[k] = cv(v[k]); }); return o; }
+      return v;   /* nilai biasa dan objek Firestore (serverTimestamp, Timestamp) dibiarkan */
+    }
+    return cv(src);
+  }
+  var CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  function genCode(){ var s = "", i; for(i = 0; i < 5; i++) s += CODE_CH.charAt(rnd(CODE_CH.length)); return s; }
+  function errMsg(e){
+    var c = String((e && (e.code || e.message)) || ""), t = oT();
+    if(c === "nf") return t.nf;
+    if(c === "full") return t.full;
+    if(/permission/i.test(c)) return t.denied;
+    if(/unavailable|network|offline/i.test(c)) return t.off;
+    try{ console.error("[tebak-inisial] gagal:", e); }catch(x){}
+    return t.fail + (c ? " (" + c.replace(/^firestore\//, "").replace(/^Firebase:\s*/i, "").replace(/\s+/g, " ").slice(0, 70) + ")" : "");   /* kode error ikut tampil supaya penyebabnya bisa dilacak */
+  }
+  function flash(msg){
+    var m = $("onMsg"); if(!m) return; m.textContent = msg; clearTimeout(ON.msgT);
+    ON.msgT = setTimeout(function(){ var x = $("onMsg"); if(x) x.textContent = ""; }, 4500);
+  }
+  function setBusy(b){ ON.busy = b; applyBusy(); }
+  function applyBusy(){
+    var host = $("onBody"); if(!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll("button.act"), function(x){ x.disabled = ON.busy || (x.id === "oStart" && !canStart()); });
+    var sh = $("oSolo"); if(sh) sh.hidden = ON.players.length >= 2;
+  }
+
+  /*SC-START*/
+  function norm(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""); }
+  function okAns(r, l){ var n = norm(r.t); return !r.x && n.length >= 2 && n.charAt(0) === String(l).toLowerCase(); }
+  function limOf(d){ var n = +(d && d.lim) || 0; return (n >= 2 && n <= 5) ? n : 0; }
+  /* kuota jawaban: res sudah urut menurut waktu masuk; hanya `lim` jawaban sah pertama yang masuk, jawaban salah/ditolak tidak memakai tempat */
+  function slotSet(res, l, lim){
+    var ok = {}, used = 0;
+    res.forEach(function(r){ if(okAns(r, l) && (!lim || used < lim)){ ok[r.u] = 1; used++; } });
+    return ok;
+  }
+  function scoreOf(res, l, lim){
+    var cnt = {}, out = {}, ok = slotSet(res, l, lim);
+    res.forEach(function(r){ if(ok[r.u]){ var n = norm(r.t); cnt[n] = (cnt[n] || 0) + 1; } });
+    res.forEach(function(r){ out[r.u] = ok[r.u] ? (cnt[norm(r.t)] > 1 ? 5 : 10) : 0; });
+    return out;
+  }
+  function totalOf(d, u){ return ((d.base && d.base[u]) || 0) + ((d.pts && d.pts[u]) || 0); }
+  /*SC-END*/
+
+  /* ----- ruang: buat, gabung, keluar ----- */
+  async function attach(code){
+    detach(false);
+    var f = await lib(), m = f.m, db = f.db;
+    ON.code = code; ON.seenMe = false; ON.leaving = false; ON.view = ""; ON.data = null; ON.players = []; ON.sentRd = -1; ON.spunRd = -1; ON.spFocus = -1;
+    ON.uR = m.onSnapshot(m.doc(db, "ti_rooms", code), onRoom, function(e){ flash(errMsg(e)); });
+    ON.uP = m.onSnapshot(m.collection(db, "ti_rooms", code, "p"), function(s){
+      var a = []; s.forEach(function(x){ var v = x.data() || {}; a.push({ u:x.id, n:String(v.n || ""), d:+v.d || 0, j:+v.j || 0, vr:+v.vr || 0, vt:(v.vt && typeof v.vt === "object") ? v.vt : null, ph:String(v.ph || "").slice(0, 8200), cr:+v.cr || 0, rr:+v.rr || 0 }); });
+      a.sort(function(x, y){ return x.j - y.j; }); ON.players = a;
+      var mu2 = meU(), inL = !!(mu2 && a.some(function(p){ return p.u === mu2.uid; }));
+      if(inL) ON.seenMe = true; else if(ON.seenMe && mu2 && !ON.leaving && !ON.kickT){
+        /* dokumen pemain hilang: tunggu sebentar; bila ruang ikut dihapus (ditutup) onRoom akan melepas ruang lebih dulu */
+        ON.kickT = setTimeout(function(){
+          ON.kickT = 0;
+          if(ON.code === code && !ON.leaving && ON.seenMe && !ON.players.some(function(q){ return q.u === mu2.uid; })) kickedOut();
+        }, 1500);
+      }
+      renderO();
+      try{ if(CH.open) paintMsgs(false, true); }catch(e){}
+    }, function(){});
+    chatOn(m, db, code);
+    if(!ON.tick) ON.tick = setInterval(tickO, 300);
+    renderO();
+  }
+  function detach(render){
+    try{ if(ON.uR) ON.uR(); }catch(e){} try{ if(ON.uP) ON.uP(); }catch(e){}
+    chatOff(); ocdStop(); ON.cdRd = 0;
+    if(ON.kickT){ clearTimeout(ON.kickT); ON.kickT = 0; }
+    ON.uR = ON.uP = null; ON.code = ""; ON.data = null; ON.players = []; ON.revealing = false; ON.allSince = 0;
+    if(ON.tick){ clearInterval(ON.tick); ON.tick = 0; }
+    wlOff(); ON.claiming = false;
+    ON.view = ""; if(render) renderO();
+  }
+  async function createRoom(){
+    var u = meU(); if(!u || ON.busy) return;
+    setBusy(true);
+    try{
+      var f = await lib(), m = f.m, db = f.db, code = "", ok = false, i;
+      var data = { host:u.uid, hn:meName(), st:"lobby", rd:0, l:"", c:"", secs:ON.secs, lim:ON.lim, end:0, cats:catOn.slice(), res:[], pts:{}, base:{}, v:1, exp:m.Timestamp.fromMillis(Date.now() + 86400000) };
+      for(i = 0; i < 6 && !ok; i++){
+        code = genCode();
+        try{ await m.setDoc(m.doc(db, "ti_rooms", code), po(data)); ok = true; }catch(e){ if(i === 5) throw e; }
+      }
+      await m.setDoc(m.doc(db, "ti_rooms", code, "p", u.uid), po({ n:meName(), ph:await myThumb(), cr:0, d:0, j:Date.now() }));
+      await attach(code);
+    }catch(e){ flash(errMsg(e)); }
+    setBusy(false);
+  }
+  async function joinRoom(raw){
+    /* hasil: "ok" berhasil, "stop" gagal permanen (kode salah, penuh, dilarang), "retry" gagal sementara (sibuk / jaringan) */
+    var u = meU(); if(!u || ON.busy) return "retry";
+    var code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+    if(code.length !== 5){ flash(oT().nf); return "stop"; }
+    var res = "retry";
+    setBusy(true);
+    try{
+      var f = await lib(), m = f.m, db = f.db, rs = await m.getDoc(m.doc(db, "ti_rooms", code));
+      if(!rs.exists()) throw { code:"nf" };
+      var kkL = (rs.data() || {}).kk; if(Array.isArray(kkL) && kkL.indexOf(u.uid) >= 0){ flash(oT().kickedBan); setBusy(false); return "stop"; }
+      var ps = await m.getDocs(m.collection(db, "ti_rooms", code, "p")), mine = false;
+      ps.forEach(function(x){ if(x.id === u.uid) mine = true; });
+      if(!mine && ps.size >= 8) throw { code:"full" };
+      await m.setDoc(m.doc(db, "ti_rooms", code, "p", u.uid), po({ n:meName(), ph:await myThumb(), cr:0, d:0, j:Date.now() }));
+      await attach(code); res = "ok";
+    }catch(e){ flash(errMsg(e)); res = (e && (e.code === "nf" || e.code === "full" || /permission/i.test(String(e.code || "")))) ? "stop" : "retry"; }
+    setBusy(false); return res;
+  }
+  /* pemilik keluar: ruang tetap jalan, kepemilikan pindah ke pemain yang paling awal masuk (urutan j); bila sendirian, ruang ditutup */
+  /* ----- keluarkan pemain (khusus pemilik ruang): dialog konfirmasi, opsi larang gabung lagi (daftar kk), lalu hapus dokumen pemain ----- */
+  async function kickPlayer(uid, ban){
+    var u = meU(), code = ON.code; if(!u || !code || !isHost() || !uid || uid === u.uid) return false;
+    var nm = nameOf(uid);
+    try{
+      var f = await lib(), m = f.m;
+      if(ban){ try{ await m.updateDoc(m.doc(f.db, "ti_rooms", code), po({ kk:m.arrayUnion(uid) })); }catch(e){} }
+      await m.deleteDoc(m.doc(f.db, "ti_rooms", code, "p", uid));
+      flash(oT().kicked.replace("{n}", nm)); return true;
+    }catch(e){ flash(errMsg(e)); return false; }
+  }
+  async function giveHost(uid){
+    var u = meU(), code = ON.code; if(!u || !code || !isHost() || !uid || uid === u.uid) return false;
+    var tg = ON.players.filter(function(p){ return p.u === uid; })[0]; if(!tg) return false;
+    try{
+      var f = await lib();
+      await f.m.updateDoc(f.m.doc(f.db, "ti_rooms", code), po({ host:uid, hn:String(tg.n || "").slice(0, 20) }));
+      flash(oT().hostDone.replace("{n}", tg.n || "?")); return true;
+    }catch(e){ flash(errMsg(e)); return false; }
+  }
+  /* klik nama pemain (pemilik ruang): menu Keluarkan / Jadikan pemilik, masing-masing dengan konfirmasi */
+  function askManage(uid){
+    if($("rmDlg") || !isHost()) return;
+    var nm = nameOf(uid) || "?", busy = false, ov = el("div", "rm-ov"), bx = el("div", "rm-box rm-kbox");
+    ov.id = "rmDlg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.appendChild(bx);
+    function head(){
+      bx.textContent = "";
+      var who = el("div", "rm-kwho"); who.appendChild(el("span", "av", (Array.from(nm)[0] || "?").toUpperCase())); who.appendChild(el("b", "", nm)); bx.appendChild(who);
+    }
+    function stillOk(){ return isHost() && ON.players.some(function(p){ return p.u === uid; }); }
+    function menu(){
+      var t = oT(); head(); bx.appendChild(el("p", "", t.mgHint));
+      var row = el("div", "rm-btns");
+      row.appendChild(btn("rm-opt", t.mgHost, askHost)); row.appendChild(btn("rm-opt warn", t.mgKick, askKick)); row.appendChild(btn("ghost", t.vCancel, closeDlg));
+      bx.appendChild(row);
+    }
+    function confirmView(title, msg, goTxt, danger, ban, run){
+      var t = oT(); head(); bx.appendChild(el("h3", "", title)); bx.appendChild(el("p", "", msg));
+      var cb = null;
+      if(ban){ var lb = el("label", "rm-kban"); cb = el("input"); cb.type = "checkbox"; cb.checked = true; lb.appendChild(cb); lb.appendChild(el("span", "", t.kickBan)); bx.appendChild(lb); }
+      var row = el("div", "rm-btns"), back = btn("ghost", t.mgBack, function(){ if(!busy){ bx.textContent = ""; menu(); } });
+      var go = btn("go sm" + (danger ? " danger" : ""), goTxt, function(){
+        if(busy) return; busy = true; go.disabled = true; back.disabled = true; go.textContent = oT().kickBusy;
+        run(cb ? cb.checked : false).then(function(){ closeDlg(); }, function(){ closeDlg(); });
+      });
+      row.appendChild(go); row.appendChild(back); bx.appendChild(row);
+    }
+    function askKick(){ var t = oT(); if(!stillOk()) return closeDlg(); confirmView(t.kickQ, t.kickMsg.replace("{n}", nm), t.kickGo, true, true, function(ban){ return kickPlayer(uid, ban); }); }
+    function askHost(){ var t = oT(); if(!stillOk()) return closeDlg(); confirmView(t.hostQ, t.hostMsg.replace("{n}", nm), t.hostGo, false, false, function(){ return giveHost(uid); }); }
+    menu(); document.body.appendChild(ov);
+    ov.addEventListener("click", function(e){ if(e.target === ov && !busy) closeDlg(); });
+    ov.addEventListener("keydown", function(e){ if(e.key === "Escape" && !busy) closeDlg(); });
+  }
+  function kickedOut(banned){
+    detach(true); closeDlg();
+    var t = oT(), ov = el("div", "rm-ov"); ov.id = "rmDlg"; ov.setAttribute("role", "alertdialog"); ov.setAttribute("aria-modal", "true");
+    var bx = el("div", "rm-box"); bx.appendChild(el("h3", "", t.kickedT)); bx.appendChild(el("p", "", banned ? t.kickedBan : t.kickedMe));
+    var row = el("div", "rm-btns"), ok = btn("go sm", t.kickedOk, closeDlg); row.appendChild(ok); bx.appendChild(row); ov.appendChild(bx); document.body.appendChild(ov);
+    ov.addEventListener("click", function(e){ if(e.target === ov) closeDlg(); });
+    try{ ok.focus(); }catch(e){}
+  }
+  async function leaveRoom(){
+    var u = meU(), code = ON.code, d = ON.data; ON.leaving = true;
+    if(u && code && d && d.host === u.uid){
+      var nx = ON.players.filter(function(p){ return p.u !== u.uid; })[0];
+      if(!nx){ await closeRoom(); return true; }
+      if(ON.busy){ ON.leaving = false; return false; } setBusy(true);
+      try{
+        var f0 = await lib();
+        await f0.m.updateDoc(f0.m.doc(f0.db, "ti_rooms", code), po({ host:nx.u, hn:String(nx.n || "").slice(0, 20) }));
+      }catch(e){ ON.leaving = false; flash(errMsg(e)); setBusy(false); return false; }
+      try{ var f1 = await lib(); await f1.m.deleteDoc(f1.m.doc(f1.db, "ti_rooms", code, "p", u.uid)); }catch(e){}
+      detach(true); setBusy(false); return true;
+    }
+    if(u && code){ try{ var f = await lib(); await f.m.deleteDoc(f.m.doc(f.db, "ti_rooms", code, "p", u.uid)); }catch(e){} }
+    detach(true); return true;
+  }
+  async function closeRoom(){
+    var code = ON.code; if(!code || ON.busy) return; ON.leaving = true; setBusy(true);
+    try{
+      var f = await lib(), m = f.m, db = f.db, refs = [], i;
+      try{   /* hapus pesan chat dulu; bila ditolak aturan, penutupan ruang tetap jalan */
+        var ms = await m.getDocs(m.collection(db, "ti_rooms", code, "m")), mr = [];
+        ms.forEach(function(x){ mr.push(x.ref); });
+        for(i = 0; i < mr.length; i += 400){ var b0 = m.writeBatch(db); mr.slice(i, i + 400).forEach(function(r){ b0.delete(r); }); await b0.commit(); }
+      }catch(e){}
+      var ps = await m.getDocs(m.collection(db, "ti_rooms", code, "p")), as = await m.getDocs(m.collection(db, "ti_rooms", code, "a"));
+      ps.forEach(function(x){ refs.push(x.ref); }); as.forEach(function(x){ refs.push(x.ref); });
+      for(i = 0; i < refs.length; i += 400){ var b = m.writeBatch(db); refs.slice(i, i + 400).forEach(function(r){ b.delete(r); }); await b.commit(); }
+      await m.deleteDoc(m.doc(db, "ti_rooms", code));
+    }catch(e){ flash(errMsg(e)); }
+    detach(true); setBusy(false);
+  }
+  function onRoom(s){
+    if(!s.exists()){ var had = !!ON.data; detach(true); if(had) flash(oT().closed); return; }
+    var d = s.data(), pst = ON.data ? ON.data.st : "", prd = ON.data ? ON.data.rd : -1, first = !ON.data, prevHost = ON.data ? ON.data.host : "";
+    ON.data = d;
+    { var kkR = d.kk, mu = meU(); if(mu && Array.isArray(kkR) && kkR.indexOf(mu.uid) >= 0){ kickedOut(true); return; } }
+    updOff(d, s, first);
+    if(isHost()) wlOn(); else wlOff();
+    if(!first && prevHost !== d.host && meU() && d.host === meU().uid) flash(oT().took);
+    if(d.st !== pst || d.rd !== prd){
+      ON.allSince = 0; ON.revealing = false; ocdStop();
+      if(!first){
+        if(d.st === "reveal"){ beep(520, 0.1, "triangle", 0.06); beep(780, 0.2, "triangle", 0.06, 0.1); buzz(false); }
+      }
+    }
+    renderO();
+  }
+
+  /* ----- alur ronde (dijalankan pemilik ruang) ----- */
+  async function startRound(){
+    var d = ON.data; if(!d || !isHost() || ON.busy || !canStart()) return; setBusy(true);
+    try{
+      var f = await lib(), m = f.m, ks, nb = {}, tries = 0, L, C;
+      var pool = CATS.filter(function(c){ return (d.cats || []).indexOf(c.k) >= 0; }); if(!pool.length) pool = CATS;
+      do{ L = LETTERS[rnd(26)]; C = pool[rnd(pool.length)]; tries++; }while(L === d.l && C.k === d.c && tries < 20);
+      if(d.st === "reveal"){
+        ks = Object.keys(d.base || {}).concat(Object.keys(d.pts || {}));
+        ks.forEach(function(k){ nb[k] = totalOf(d, k); });
+      }
+      await m.updateDoc(m.doc(f.db, "ti_rooms", ON.code), po({ st:"play", rd:(d.rd || 0) + 1, l:L, c:C.k, end:Date.now() + SPIN + (d.secs || 45) * 1000, ts:m.serverTimestamp(), res:[], pts:{}, base:nb, exp:m.Timestamp.fromMillis(Date.now() + 86400000) }));
+    }catch(e){ flash(errMsg(e)); }
+    setBusy(false);
+  }
+  async function doReveal(){
+    if(ON.revealing || !ON.data || ON.data.st !== "play" || !isHost()) return;
+    ON.revealing = true;
+    try{
+      var f = await lib(), m = f.m, d = ON.data, ans = {};
+      var snap = await m.getDocs(m.collection(f.db, "ti_rooms", ON.code, "a"));
+      var at = {};
+      snap.forEach(function(x){ var v = x.data(); if(v && v.rd === d.rd){ ans[x.id] = String(v.t || "").slice(0, 30); at[x.id] = (v.at && v.at.toMillis) ? v.at.toMillis() : 0; } });
+      var res = ON.players.map(function(p, i){ return { u:p.u, n:p.n, t:ans[p.u] || "", x:false, i:i }; });
+      /* urut menurut waktu masuk (jawaban tanpa catatan waktu di belakang, yang kosong paling akhir) */
+      res.sort(function(a, b){
+        var ea = a.t ? 0 : 1, eb = b.t ? 0 : 1; if(ea !== eb) return ea - eb;
+        var ta = at[a.u] || 9e15, tb = at[b.u] || 9e15; return (ta - tb) || (a.i - b.i);
+      });
+      res.forEach(function(r){ delete r.i; });
+      await m.updateDoc(m.doc(f.db, "ti_rooms", ON.code), po({ st:"reveal", res:res, pts:scoreOf(res, d.l, limOf(d)) }));
+    }catch(e){ setTimeout(function(){ ON.revealing = false; }, 3000); }
+  }
+  function cloneRes(res){ return (res || []).map(function(r){ return { u:r.u, n:r.n, t:r.t, x:!!r.x, q:+r.q || 0, vy:+r.vy || 0, vn:+r.vn || 0, vd:!!r.vd }; }); }
+  async function saveRes(res){
+    var d = ON.data, f = await lib();
+    await f.m.updateDoc(f.m.doc(f.db, "ti_rooms", ON.code), po({ res:res, pts:scoreOf(res, d.l, limOf(d)) }));
+  }
+  async function toggleRej(i){
+    var d = ON.data; if(!d || !isHost() || d.st !== "reveal") return;
+    var res = cloneRes(d.res); if(!res[i]) return;
+    res[i].x = !res[i].x; res[i].q = 0; res[i].vd = false; res[i].vy = 0; res[i].vn = 0;
+    try{ await saveRes(res); }catch(e){ flash(errMsg(e)); }
+  }
+  /* ----- voting jawaban yang diperdebatkan: pemilik ruang membuka, semua pemain selain pemilik jawaban memberi suara ----- */
+  function voters(r){ return ON.players.filter(function(p){ return p.u !== r.u; }); }
+  function voteOf(p, r){ var d = ON.data, v = (p && d && p.vr === d.rd && p.vt) ? p.vt[r.u] : null; return (v && +v.n === r.q) ? v : null; }
+  function tally(r){
+    var vs = voters(r), y = 0, n = 0, vo = 0;
+    vs.forEach(function(p){ var v = voteOf(p, r); if(v){ vo++; if(+v.y === 1) y++; else n++; } });
+    return { y:y, n:n, vo:vo, tot:vs.length };
+  }
+  async function startVote(i){
+    var d = ON.data; if(!d || !isHost() || d.st !== "reveal") return;
+    var res = cloneRes(d.res); if(!res[i] || !res[i].t) return;
+    res.forEach(function(r){ r.q = 0; });
+    res[i].q = Date.now(); res[i].vd = false; res[i].vy = 0; res[i].vn = 0;
+    try{ await saveRes(res); }catch(e){ flash(errMsg(e)); }
+  }
+  async function cancelVote(i){
+    var d = ON.data; if(!d || !isHost() || d.st !== "reveal") return;
+    var res = cloneRes(d.res); if(!res[i]) return; res[i].q = 0;
+    try{ await saveRes(res); }catch(e){ flash(errMsg(e)); }
+  }
+  async function applyVote(i){
+    var d = ON.data; if(!d || !isHost() || d.st !== "reveal" || ON.applying) return;
+    var res = cloneRes(d.res); if(!res[i] || !res[i].q) return;
+    ON.applying = true;
+    var tl = tally(res[i]);
+    res[i].vy = tl.y; res[i].vn = tl.n; res[i].vd = true; res[i].q = 0; res[i].x = tl.n > tl.y;
+    try{ await saveRes(res); }catch(e){ flash(errMsg(e)); }
+    ON.applying = false;
+  }
+  function castVote(uid, y){
+    var d = ON.data, u = meU(); if(!d || !u || d.st !== "reveal" || uid === u.uid) return;
+    var r = (d.res || []).filter(function(x){ return x.u === uid; })[0]; if(!r || !(+r.q)) return;
+    var mine = ON.players.filter(function(p){ return p.u === u.uid; })[0], vt = {};
+    if(mine && mine.vr === d.rd && mine.vt) Object.keys(mine.vt).forEach(function(k){ vt[k] = mine.vt[k]; });
+    vt[uid] = { y:y, n:+r.q };
+    if(mine){ mine.vr = d.rd; mine.vt = vt; renderO(); }
+    lib().then(function(f){ return f.m.updateDoc(f.m.doc(f.db, "ti_rooms", ON.code, "p", u.uid), po({ vr:d.rd, vt:vt })); }).catch(function(e){ flash(errMsg(e)); });
+  }
+  function voteBox(r, i){
+    var d = ON.data, t = oT(), u = meU(), tl = tally(r), box, row;
+    if(+r.q){
+      var canV = !!(u && r.u !== u.uid), mine = canV ? ON.players.filter(function(p){ return p.u === u.uid; })[0] : null, mv = canV ? voteOf(mine, r) : null;
+      box = el("div", "vbox" + (canV && mv ? " done" : ""));
+      box.appendChild(el("div", "vhead", "⚖️ " + t.voteOpen + " · " + (r.n || "?")));
+      box.appendChild(el("div", "vt", "✓ " + tl.y + "  ✗ " + tl.n + " · " + tl.vo + "/" + tl.tot + " " + t.vVoted));
+      if(tl.tot > 0){
+        var vb = el("div", "vbar"), by = el("i", "y"), bn = el("i", "n");
+        by.style.width = (tl.y / tl.tot * 100) + "%"; bn.style.width = (tl.n / tl.tot * 100) + "%";
+        vb.appendChild(by); vb.appendChild(bn); box.appendChild(vb);
+      }
+      row = el("div", "vrow");
+      if(canV){
+        box.appendChild(el("div", "vstat " + (mv ? "ok" : "need"), mv ? (+mv.y === 1 ? t.vMineY : t.vMineN) : t.vNeed));
+        var bt = el("div", "vbtns");
+        bt.appendChild(btn("vbtn yes" + (mv && +mv.y === 1 ? " on" : "") + (mv && +mv.y !== 1 ? " dim" : ""), (mv && +mv.y === 1 ? "✔ " : "✓ ") + t.vYes, function(){ castVote(r.u, 1); }));
+        bt.appendChild(btn("vbtn no" + (mv && +mv.y === 0 ? " on" : "") + (mv && +mv.y !== 0 ? " dim" : ""), (mv && +mv.y === 0 ? "✔ " : "✗ ") + t.vNo, function(){ castVote(r.u, 0); }));
+        box.appendChild(bt);
+      }else if(u){ row.appendChild(el("span", "vt", t.vOwn)); }
+      if(isHost()){ row.appendChild(btn("mini", t.vApply, function(){ applyVote(i); })); row.appendChild(btn("mini", t.vCancel, function(){ cancelVote(i); })); }
+      box.appendChild(row); return box;
+    }
+    if(r.vd){ box = el("div", "vt", "🗳 " + (r.x ? t.vRej : t.vAcc) + " (✓ " + (+r.vy || 0) + "  ✗ " + (+r.vn || 0) + ")"); box.style.marginTop = "6px"; return box; }
+    if(isHost() && r.t && tl.tot > 0){ row = el("div", "vrow"); row.appendChild(btn("mini", "⚖️ " + t.vote, function(){ startVote(i); })); return row; }
+    return null;
+  }
+  /* ----- papan skor: total semua ronde (base = akumulasi ronde lalu, pts = ronde ini) ----- */
+  function paintBoard(bl, d){
+    var t = oT(), u = meU(), res = d.res || [], ids = {}, inRoom = {}, medals = ["🥇", "🥈", "🥉"];
+    ON.players.forEach(function(p){ ON.names[p.u] = p.n; ids[p.u] = 1; inRoom[p.u] = 1; });
+    res.forEach(function(r){ if(r.n) ON.names[r.u] = r.n; ids[r.u] = 1; });
+    Object.keys(d.base || {}).forEach(function(k){ ids[k] = 1; });
+    bl.textContent = "";
+    Object.keys(ids).sort(function(a, b){ return (totalOf(d, b) - totalOf(d, a)) || nameOf(a).localeCompare(nameOf(b)); }).forEach(function(k, i){
+      var row = el("div", "orow" + (inRoom[k] ? "" : " dim") + (u && k === u.uid ? " me" : "")), left = el("div", "ol"), tot = totalOf(d, k), nm = el("b");
+      nm.appendChild(el("span", "rk", (tot > 0 && i < 3) ? medals[i] : (i + 1) + "."));
+      nm.appendChild(document.createTextNode(nameOf(k) + (u && k === u.uid ? " (" + t.me + ")" : "") + (inRoom[k] ? "" : " · " + t.left)));
+      left.appendChild(nm);
+      var pe = el("span", "pts", tot + " " + t.pts), dl = (d.st === "reveal" && d.pts) ? (+d.pts[k] || 0) : 0;
+      if(dl > 0) pe.appendChild(el("small", "", "+" + dl));
+      row.appendChild(left); row.appendChild(pe); bl.appendChild(row);
+    });
+  }
+  function submitAns(){
+    var d = ON.data, u = meU(), inp = $("oAns"); if(!d || !u || !inp || d.st !== "play" || Date.now() > endMs(d) + 1000 || Date.now() < spinEndMs(d) - 300) return;
+    var txt = String(inp.value || "").replace(/\s+/g, " ").trim().slice(0, 30); if(!txt) return;
+    var rd = d.rd, first = ON.sentRd !== rd; ON.sentRd = rd; paintAnsStat(); beep(880, 0.1, "triangle", 0.06);
+    lib().then(function(f){
+      var aRef = f.m.doc(f.db, "ti_rooms", ON.code, "a", u.uid);
+      /* waktu masuk (jam server) dicatat sekali per ronde; mengubah jawaban tidak menggeser urutan */
+      return Promise.all([ first ? f.m.setDoc(aRef, po({ rd:rd, t:txt, at:f.m.serverTimestamp() })) : f.m.updateDoc(aRef, po({ t:txt })), f.m.updateDoc(f.m.doc(f.db, "ti_rooms", ON.code, "p", u.uid), po({ d:rd })) ]);
+    }).catch(function(e){ ON.sentRd = -1; flash(errMsg(e)); paintAnsStat(); });
+  }
+  /* ----- waktu ronde berbasis jam server (tidak tergantung jam HP pemilik ruang) ----- */
+  /* ON.off = selisih (jam server - jam HP ini). Diukur tiap ronde baru dari ts (serverTimestamp) milik ronde itu. */
+  var CDMS = 6000, SPIN = CDMS + 3000;   /* jeda animasi acak di awal ronde; waktu menjawab baru mulai setelah ini */
+
+  /* ===== HITUNG MUNDUR 5..1 + MULAI (online): mengikuti jam server, menutup seluruh layar (termasuk menu aplikasi) ===== */
+  var OCD = null;
+  function ocdStop(){ if(OCD){ try{ OCD.fin(); }catch(e){} OCD = null; } }
+  function ocdStart(d){
+    if(ON.cdRd === d.rd) return; ON.cdRd = d.rd;
+    var t0 = spinEndMs(d) - 3000 - CDMS;
+    if(Date.now() >= t0 + CDMS - 300) return;
+    ocdStop();
+    var P = window; try{ if(parent && parent.document && parent.document.body) P = parent; }catch(e){}
+    var D = P.document, o = D.createElement("div"), n = D.createElement("div"), t = D.createElement("div"), iv = 0, last = "", done = false;
+    o.style.cssText = "position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:rgba(8,10,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default";
+    t.style.cssText = "font-family:system-ui,sans-serif;font-weight:700;font-size:16px;letter-spacing:.2em;color:#9aa4b2;margin-bottom:12px";
+    t.textContent = "TEBAK INISIAL";
+    n.style.cssText = "font-family:system-ui,sans-serif;font-weight:900;line-height:1;font-size:min(48vw,260px);color:#f0b84a;text-shadow:0 0 40px rgba(240,184,74,.45);text-align:center;white-space:nowrap";
+    o.appendChild(t); o.appendChild(n); D.body.appendChild(o);
+    function kd(e){ e.preventDefault(); e.stopPropagation(); }
+    var KE = ["keydown", "keyup", "keypress"], PE = ["pointerdown", "click", "touchstart", "contextmenu"];
+    function ev(x){ KE.concat(PE).forEach(function(k){ x.addEventListener(k, kd, true); }); }
+    function un(x){ KE.concat(PE).forEach(function(k){ x.removeEventListener(k, kd, true); }); }
+    ev(D); if(D !== document) ev(document);
+    try{ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }catch(e){}
+    function fin(){
+      if(done) return; done = true; clearInterval(iv);
+      try{ o.remove(); }catch(e){} un(D); if(D !== document) un(document);
+    }
+    OCD = { fin:fin };
+    function tick(){
+      var dd = ON.data;
+      if(!dd || dd.st !== "play" || dd.rd !== d.rd){ fin(); return; }
+      var el = Date.now() - t0;
+      if(el >= CDMS){ fin(); try{ var i3 = $("oAns"); if(i3 && !i3.disabled) i3.focus(); }catch(e){} return; }
+      var v = el < 0 ? 5 : (el < 5000 ? 5 - Math.floor(el / 1000) : "MULAI");
+      if(String(v) === last) return; last = String(v);
+      n.textContent = v; n.style.fontSize = v === "MULAI" ? "min(20vw,130px)" : "min(48vw,260px)";
+      try{ n.animate([{ transform:"scale(1.7)", opacity:0 }, { transform:"scale(1)", opacity:1, offset:.25 }, { transform:"scale(.9)", opacity:.85 }], { duration:v === "MULAI" ? 900 : 950, easing:"ease-out" }); }catch(e){}
+      try{ if(v === "MULAI"){ beep(1320, 0.25, "triangle", 0.06); buzz(false); } else beep(880, 0.1, "square", 0.04); }catch(e){}
+    }
+    tick(); iv = setInterval(tick, 80);
+  }
+  function srvEnd(d){ return (d.ts && d.ts.toMillis) ? d.ts.toMillis() + SPIN + (d.secs || 45) * 1000 : 0; }
+  function spinEndMs(d){ return (d.ts && d.ts.toMillis) ? d.ts.toMillis() + SPIN - (ON.off || 0) : (d.end ? d.end - (d.secs || 45) * 1000 : 0); }
+  function endMs(d){ var e = srvEnd(d); return e ? e - (ON.off || 0) : d.end; }
+  function updOff(d, s, first){
+    if(!d.ts || !d.ts.toMillis || s.metadata.hasPendingWrites || ON.offRd === d.rd) return;
+    ON.offRd = d.rd;
+    if(first){ if(ON.off == null){ ON.off = 0; ON.offOk = false; } return; }
+    var smp = d.ts.toMillis() - Date.now();
+    if(!ON.offOk || Math.abs(smp - ON.off) <= 4000){ ON.off = smp; ON.offOk = true; }
+  }
+  /* ----- layar HP pemilik ruang dijaga menyala selama ronde ----- */
+  var WL = null;
+  function wlOn(){
+    try{ if(navigator.wakeLock && !WL){ WL = true; navigator.wakeLock.request("screen").then(function(l){ WL = l; l.addEventListener("release", function(){ if(WL === l) WL = null; }); }).catch(function(){ WL = null; }); } }catch(e){ WL = null; }
+  }
+  function wlOff(){ try{ if(WL && WL !== true) WL.release(); }catch(e){} WL = null; }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && ON.code && isHost()){ WL = null; wlOn(); } });
+  /* ----- pemilik ruang tidak merespons: pemain lain mengambil alih supaya ronde tidak macet ----- */
+  function tryClaim(d){
+    var u = meU(); if(!u || ON.claiming || d.st !== "play") return;
+    var e = srvEnd(d); if(!e) return;
+    var cands = ON.players.filter(function(p){ return p.u !== d.host; }), rank = -1, i;
+    for(i = 0; i < cands.length; i++) if(cands[i].u === u.uid) rank = i;
+    if(rank < 0) return;
+    if(Date.now() + (ON.off || 0) < e + 8500 + rank * 6000) return;
+    ON.claiming = true; setTimeout(function(){ ON.claiming = false; }, 6000);
+    lib().then(function(f){ return f.m.updateDoc(f.m.doc(f.db, "ti_rooms", ON.code), po({ host:u.uid, hn:meName() })); }).catch(function(){});
+  }
+  /* ----- pilihan kategori oleh pemilik ruang ----- */
+  async function setCats(arr){
+    try{ var f = await lib(); await f.m.updateDoc(f.m.doc(f.db, "ti_rooms", ON.code), po({ cats:arr })); }catch(e){ flash(errMsg(e)); }
+  }
+  function toggleCat(k){
+    var d = ON.data; if(!d || !isHost()) return;
+    var cur = (d.cats || []).slice(), i = cur.indexOf(k);
+    if(i >= 0){ if(cur.length <= 1){ flash(oT().minCat); return; } cur.splice(i, 1); } else cur.push(k);
+    setCats(CATS.map(function(c){ return c.k; }).filter(function(x){ return cur.indexOf(x) >= 0; }));
+  }
+  function catPanel(){
+    var t = oT(), p = panel(), isH = isHost(); p.className += " rm-catp";
+    var tg = el("button", "acc"); tg.type = "button"; tg.id = "oCatTg"; tg.setAttribute("aria-controls", "oCatRoll"); tg.setAttribute("aria-expanded", String(!!ON.catOpen));
+    tg.appendChild(el("span", "label", t.cats)); var n = el("span", "cnt"); n.id = "oCatN"; tg.appendChild(n); var cv = el("i", "chev"); cv.setAttribute("aria-hidden", "true"); tg.appendChild(cv);
+    p.appendChild(tg);
+    var pv = el("div", "prev"); pv.id = "oCatPv"; pv.setAttribute("aria-hidden", "true"); pv.hidden = !!ON.catOpen; p.appendChild(pv);
+    var roll = el("div", "roll" + (ON.catOpen ? " open" : "")); roll.id = "oCatRoll"; roll.inert = !ON.catOpen;
+    var rw = el("div", "rollw"), rc = el("div", "rollc");
+    var box = el("div", "chips rm-cats"); box.id = "oCats"; rc.appendChild(box);
+    if(isH){ var all = el("button", "rm-link", t.all); all.type = "button"; all.addEventListener("click", function(){ setCats(CATS.map(function(c){ return c.k; })); }); rc.appendChild(all); }
+    rc.appendChild(el("p", "hint", isH ? t.catHostHint : t.catMemHint));
+    rw.appendChild(rc); roll.appendChild(rw); p.appendChild(roll);
+    tg.addEventListener("click", function(){
+      ON.catOpen = !ON.catOpen; tg.setAttribute("aria-expanded", String(ON.catOpen));
+      roll.classList.toggle("open", ON.catOpen); roll.inert = !ON.catOpen; pv.hidden = ON.catOpen;
+    });
+    return p;
+  }
+  function updCats(){
+    var d = ON.data, box = $("oCats"); if(!d || !box) return;
+    var sel = d.cats || [], isH = isHost(), cn = $("oCatN");
+    if(cn) cn.textContent = sel.length + " / " + CATS.length;
+    var sig = sel.join(",") + "|" + (isH ? 1 : 0) + "|" + lang;
+    if(box.getAttribute("data-sig") === sig) return;
+    box.setAttribute("data-sig", sig); box.textContent = "";
+    var pvx = $("oCatPv"); if(pvx){ pvx.textContent = ""; CATS.forEach(function(c){ if(sel.indexOf(c.k) >= 0) pvx.appendChild(el("span", "", c.e)); }); }
+    CATS.forEach(function(c){
+      var on = sel.indexOf(c.k) >= 0, b = el("button", "chip", c.e + " " + cname(c)); b.type = "button"; b.setAttribute("aria-pressed", String(on));
+      if(isH) b.addEventListener("click", function(){ toggleCat(c.k); }); else{ b.disabled = true; b.classList.add("ro"); }
+      box.appendChild(b);
+    });
+  }
+  /* ----- keluar dari ruangan: konfirmasi dulu, baik lewat tombol maupun tombol Beranda / tombol kembali HP ----- */
+  function closeDlg(){ var o = $("rmDlg"); if(o && o.parentNode) o.parentNode.removeChild(o); }
+  function exitNow(close){
+    ON.leaveOk = true; setTimeout(function(){ ON.leaveOk = false; }, 5000);
+    var done = function(){ closeDlg(); try{ var b = parent.document.getElementById("back"); if(b) b.click(); }catch(e){} };
+    var fail = function(){ ON.leaveOk = false; closeDlg(); };
+    (close ? closeRoom() : leaveRoom()).then(function(ok){ if(ok === false) fail(); else done(); }, done);
+  }
+  function askLeave(){
+    if($("rmDlg")) return;
+    var t = oT(), h = isHost(), alone = ON.players.filter(function(p){ return !meU() || p.u !== meU().uid; }).length === 0;
+    var ov = el("div", "rm-ov"); ov.id = "rmDlg"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    var bx = el("div", "rm-box"); bx.appendChild(el("h3", "", t.leaveQ)); bx.appendChild(el("p", "", h ? (alone ? t.leaveSoloMsg : t.leaveHostMsg) : t.leaveMemMsg));
+    var row = el("div", "rm-btns"); row.appendChild(btn("ghost", t.stay, closeDlg));
+    row.appendChild(btn("go sm" + (h && alone ? " danger" : ""), h && alone ? t.close : t.leaveGo, function(){ exitNow(false); }));
+    if(h && !alone) row.appendChild(btn("go sm danger", t.close, function(){ exitNow(true); }));
+    bx.appendChild(row); ov.appendChild(bx); document.body.appendChild(ov);
+    ov.addEventListener("click", function(e){ if(e.target === ov) closeDlg(); });
+  }
+  /* dipanggil oleh tombol kembali di Beranda: true = tahan dulu (dialog tampil) */
+  window.satuTitikLeaveGuard = function(){ if(!ON.code || ON.leaveOk) return false; askLeave(); return true; };
+  var lastSecO = -1;
+  function tickO(){
+    var d = ON.data; if(!d) return;
+    if(d.st === "play"){
+      if(mode === "on") paintTimer();
+      if(isHost() && !ON.revealing){
+        var all = ON.players.length > 0 && ON.players.every(function(p){ return p.d === d.rd; });
+        if(all){ if(!ON.allSince) ON.allSince = Date.now(); } else ON.allSince = 0;
+        if(Date.now() >= endMs(d) + 1500 || (ON.allSince && Date.now() - ON.allSince > 3000)) doReveal();
+      }
+      if(!isHost()) tryClaim(d);
+    }else if(d.st === "reveal" && isHost() && !ON.applying){
+      var rr = d.res || [], k;
+      for(k = 0; k < rr.length; k++) if(+rr[k].q){ var tl = tally(rr[k]); if(tl.tot > 0 && tl.vo >= tl.tot) applyVote(k); break; }
+    }
+  }
+  function paintTimer(){
+    var d = ON.data, tf = $("oTf"), tn = $("oTn"); if(!d || d.st !== "play" || !tf || !tn) return;
+    var tot = Math.max(1, (d.secs || 45) * 1000), left = Math.max(0, endMs(d) - Date.now()), sec = Math.ceil(left / 1000);
+    var sp = Date.now() < spinEndMs(d), inp0 = $("oAns"), sd0 = $("oSend");
+    if(sp){
+      tf.style.transform = "scaleX(1)"; tn.textContent = "🎲 " + T().spinning; lastSecO = -1; $("oTb").classList.remove("low");
+      if(inp0 && sd0){ inp0.disabled = true; sd0.disabled = true; }
+      return;
+    }
+    if(ON.spFocus !== d.rd){ ON.spFocus = d.rd; setTimeout(function(){ var i3 = $("oAns"); if(i3 && !i3.disabled) try{ i3.focus(); }catch(e){} }, 50); }
+    tf.style.transform = "scaleX(" + Math.min(1, left / tot) + ")";
+    if(sec !== lastSecO){
+      lastSecO = sec; tn.textContent = left > 0 ? "⏱ " + sec + " " + T().sec : oT().up; $("oTb").classList.toggle("low", sec <= 5);
+      if(sec > 0 && sec <= 3) beep(1000, 0.07, "square", 0.04);
+      if(sec === 0){ beep(190, 0.32, "sawtooth", 0.05); buzz(true); }
+    }
+    var inp = $("oAns"), sd = $("oSend");
+    if(inp && sd){ var over = left <= 0; if(inp.disabled !== over){ inp.disabled = over; sd.disabled = over; } }
+  }
+  function paintAnsStat(){
+    var s = $("oSt"); if(!s || !ON.data) return;
+    s.textContent = ON.sentRd === ON.data.rd ? oT().sent : "";
+  }
+
+  /* ----- tampilan ----- */
+  function fit(node, txt){
+    node.textContent = txt; node.style.fontSize = "";
+    var fs = parseFloat(getComputedStyle(node).fontSize) || 20;
+    while(node.scrollWidth > node.clientWidth + 0.5 && fs > 11){ fs -= 1; node.style.fontSize = fs + "px"; }
+  }
+  function confirmBtn(cls, txt, fn){
+    var b = btn(cls, txt, function(){
+      if(b.getAttribute("data-sure") === "1"){ fn(); return; }
+      b.setAttribute("data-sure", "1"); b.textContent = oT().sure;
+      setTimeout(function(){ b.removeAttribute("data-sure"); b.textContent = txt; }, 3000);
+    });
+    return b;
+  }
+  /* ===== SIAP (ready): pemain non-admin menekan SIAP dulu; admin baru bisa memulai setelah semuanya siap. Status disimpan sebagai nomor ronde berikutnya (rr), jadi otomatis reset tiap ronde ===== */
+  function nxtRd(){ return ((ON.data && ON.data.rd) || 0) + 1; }
+  function isRdy(p){ return !!p && p.rr === nxtRd(); }
+  function rdyList(){ var d = ON.data; return d ? ON.players.filter(function(p){ return p.u !== d.host; }) : []; }
+  function canStart(){ return !!ON.data && ON.players.length >= 2 && rdyList().every(isRdy); }
+  async function toggleReady(){
+    var u = meU(); if(!u || !ON.code || !ON.data || isHost() || ON.rdyBusy) return;
+    var mine = ON.players.filter(function(p){ return p.u === u.uid; })[0]; if(!mine) return;
+    ON.rdyBusy = true;
+    try{
+      var f = await lib();
+      await f.m.updateDoc(f.m.doc(f.db, "ti_rooms", ON.code, "p", u.uid), po({ rr: isRdy(mine) ? 0 : nxtRd() }));
+    }catch(e){ flash(errMsg(e)); }
+    ON.rdyBusy = false;
+  }
+  function rdyBtn(){ var b = btn("go act", oT().ready, toggleReady); b.id = "oReady"; return b; }
+  function rdyHint(){ var h = el("p", "hint", ""); h.id = "oRdyH"; h.hidden = true; return h; }
+  function startBtn(txt){ var b = btn("go act", txt, startRound); b.id = "oStart"; b.disabled = !canStart(); return b; }
+  function soloHint(){ var h = el("p", "hint", oT().solo); h.id = "oSolo"; h.hidden = ON.players.length >= 2; return h; }
+  function exitBtns(p){ var t = oT(); p.appendChild(confirmBtn("ghost act", t.leave, leaveRoom)); if(isHost()) p.appendChild(confirmBtn("ghost exit act", t.close, closeRoom)); }
+  function panel(){ return el("section", "panel"); }
+  function nameOf(u){
+    var i, d = ON.data;
+    for(i = 0; i < ON.players.length; i++) if(ON.players[i].u === u) return ON.players[i].n;
+    if(d && d.res) for(i = 0; i < d.res.length; i++) if(d.res[i].u === u) return d.res[i].n;
+    return ON.names[u] || oT().anon;
+  }
+  function renderO(){
+    var host = $("onBody"); if(!host) return;
+    var u = meU(), key;
+    if(!u) key = "login";
+    else if(!ON.code) key = (navigator.onLine === false) ? "offline" : "home";
+    else if(!ON.data) key = "load";
+    else key = ON.data.st + "|" + ON.data.rd + "|" + (isHost() ? "h" : "m");
+    if(key !== ON.view){ ON.view = key; buildView(key); }
+    rlLabel();
+    updView();
+    updChat();
+  }
+  /* animasi acak awal ronde (sama seperti mode Bareng): huruf dan kategori berputar lalu mendarat */
+  function fanfare(){ beep(660, 0.12, "triangle", 0.07); beep(880, 0.16, "triangle", 0.07, 0.11); beep(1320, 0.26, "triangle", 0.06, 0.22); buzz(true); }
+  function spinOnline(d, L, ck, tok){
+    var vl = $("oL"), ve = $("oE"), vc = $("oC"), pr = $("oPrompt"); if(!vl || !ve || !vc || !pr) return;
+    var rl = vl.parentNode, rc = vc.parentNode, pending = 2, lastL = "", lastC = "";
+    var pool = CATS.filter(function(c){ return (d.cats || []).indexOf(c.k) >= 0; }); if(pool.length < 2) pool = CATS;
+    function alive(){ return ON.spinTok === tok && $("oL") === vl; }
+    rl.classList.add("run"); rc.classList.add("run"); pr.textContent = T().spinning;
+    actx(); sfxPress();
+    function oneDone(){
+      if(--pending !== 0 || !alive()) return;
+      pr.innerHTML = promptHTML({ l:L, c:ck }); pr.classList.remove("pop"); void pr.offsetWidth; pr.classList.add("pop");
+      fanfare();
+    }
+    runReel(12, 50, 1.12, function(){
+      if(!alive()) return;
+      var x; do{ x = LETTERS[rnd(26)]; }while(x === lastL); lastL = x; vl.textContent = x; beep(520 + rnd(5) * 40, 0.035, "triangle", 0.035);
+    }, function(){
+      if(!alive()) return;
+      vl.textContent = L; landed(rl); beep(700, 0.1, "triangle", 0.06); buzz(false); oneDone();
+    });
+    runReel(17, 50, 1.12, function(){
+      if(!alive()) return;
+      var c; do{ c = pool[rnd(pool.length)]; }while(c.k === lastC && pool.length > 1); lastC = c.k; ve.textContent = c.e; fit(vc, cname(c)); beep(380 + rnd(5) * 40, 0.035, "triangle", 0.035);
+    }, function(){
+      if(!alive()) return;
+      var c = catOf(ck); ve.textContent = c.e; fit(vc, cname(c)); landed(rc); beep(780, 0.1, "triangle", 0.06); buzz(false); oneDone();
+    });
+  }
+  function buildView(key){
+    var host = $("onBody"), t = oT(), d = ON.data, p, row, inp, seg;
+    host.textContent = "";
+    if(key === "login" || key === "offline" || key === "load"){
+      p = panel(); p.appendChild(el("p", "hint", key === "login" ? t.needLogin : key === "offline" ? t.offline : t.wait)); p.lastChild.style.margin = "0 0 4px";
+      if(key === "login") p.appendChild(btn("go sm", t.login, function(){ var a = authO(); if(a && a.login) a.login(); }));
+      host.appendChild(p); return;
+    }
+    if(key === "home"){
+      p = panel(); p.appendChild(el("span", "label", t.mk));
+      p.appendChild(el("p", "hint", t.mkTime)); p.lastChild.style.margin = "0 0 8px";
+      seg = el("div", "seg4"); seg.style.gridTemplateColumns = "repeat(3,1fr)";
+      [30, 45, 60].forEach(function(s){
+        var c = el("button", "chip", s + " " + T().sec); c.type = "button"; c.setAttribute("aria-pressed", String(ON.secs === s));
+        c.addEventListener("click", function(){
+          ON.secs = s; sv("ti_osecs", s);
+          Array.prototype.forEach.call(seg.children, function(x, i){ x.setAttribute("aria-pressed", String([30, 45, 60][i] === s)); });
+        });
+        seg.appendChild(c);
+      });
+      p.appendChild(seg);
+      p.appendChild(el("p", "hint", t.mkLim)); p.lastChild.style.margin = "12px 0 8px";
+      var sgL = el("div", "seg4");
+      [5, 4, 3, 2].forEach(function(n){
+        var c = el("button", "chip", String(n)); c.type = "button"; c.setAttribute("aria-pressed", String(ON.lim === n));
+        c.addEventListener("click", function(){
+          ON.lim = n; sv("ti_olim", n);
+          Array.prototype.forEach.call(sgL.children, function(x, i){ x.setAttribute("aria-pressed", String([5, 4, 3, 2][i] === n)); });
+        });
+        sgL.appendChild(c);
+      });
+      p.appendChild(sgL); p.appendChild(el("p", "hint", t.mkLimHint));
+      p.appendChild(el("p", "hint", catOn.length + " / " + CATS.length + " " + t.mkCats));
+      p.appendChild(btn("go sm act", t.mk, createRoom));
+      host.appendChild(p);
+      p = panel(); p.appendChild(el("span", "label", t.jn));
+      row = el("div", "orow2");
+      inp = el("input", "oin"); inp.id = "oJoin"; inp.type = "text"; inp.maxLength = 5; inp.placeholder = t.jnPh; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "characters"); inp.spellcheck = false;
+      inp.style.textTransform = "uppercase"; inp.style.letterSpacing = ".25em"; inp.style.textAlign = "center";
+      inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); joinRoom(inp.value); } });
+      row.appendChild(inp); row.appendChild(btn("ghost act", t.jnGo, function(){ joinRoom(inp.value); })); row.lastChild.style.marginTop = "0"; row.lastChild.style.width = "auto"; row.lastChild.style.padding = "0 18px";
+      p.appendChild(row); p.appendChild(el("p", "hint", t.rules));
+      host.appendChild(p); return;
+    }
+    if(!d) return;
+    if(d.st === "lobby"){
+      p = el("section", "panel rm-hero");
+      var rmTp = el("div", "rm-top"); rmTp.appendChild(el("span", "label", t.code));
+      var rmLv = el("span", "rm-live"); rmLv.id = "oLive"; rmLv.appendChild(el("i")); var rmLt = el("span"); rmLt.id = "oLiveT"; rmLv.appendChild(rmLt); rmTp.appendChild(rmLv);
+      var rmEye = btn("rm-eye", ON.codeHid ? t.showCode : t.hideCode, function(){
+        ON.codeHid = !ON.codeHid; try{ localStorage.setItem("ti_codehid", ON.codeHid ? "1" : "0"); }catch(e){}
+        var hero = rmEye.closest(".rm-hero"); if(hero) hero.classList.toggle("codehid", ON.codeHid);
+        rmEye.textContent = ON.codeHid ? oT().showCode : oT().hideCode;
+      });
+      rmTp.appendChild(rmEye); p.appendChild(rmTp); if(ON.codeHid) p.classList.add("codehid");
+      var rmCr = el("div", "rm-coderow"); var cb = el("div", "codebig"); cb.id = "oCode"; rmCr.appendChild(cb);
+      rmCr.appendChild(btn("mini rm-copy", t.copy, function(){
+        var c = ON.code;
+        try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(c).then(function(){ flash(oT().copied); }, function(){ flash(c); }); return; } }catch(e){}
+        flash(c);
+      }));
+      p.appendChild(rmCr);
+      var rmMt = el("div", "rm-meta"); rmMt.appendChild(el("span", "rm-pill", "⏱ " + (d.secs || 45) + " " + T().sec));
+      if(limOf(d)) rmMt.appendChild(el("span", "rm-pill", "🎯 " + limOf(d) + " " + t.n1));
+      var rmM2 = el("span", "rm-pill", ""); rmM2.id = "oMeta2"; rmMt.appendChild(rmM2); p.appendChild(rmMt);
+      var rmRl = el("div", "rm-rl"); rmRl.appendChild(btn("rlb lob", (RLT[lang] || RLT.id).btn, rlOpen)); p.appendChild(rmRl);
+      host.appendChild(p);
+      p = panel(); var rmHd = el("div", "rm-head"); rmHd.appendChild(el("span", "label", t.pl)); var rmPc = el("span", "rm-count"); rmPc.id = "oPlN"; rmHd.appendChild(rmPc); p.appendChild(rmHd);
+      var ul = el("ul", "hl rm-pl"); ul.id = "oPl"; p.appendChild(ul); host.appendChild(p);
+      p = panel(); p.appendChild(el("span", "label", t.board)); var bl1 = el("div"); bl1.id = "oBoard"; p.appendChild(bl1); host.appendChild(p);
+      host.appendChild(catPanel());
+      p = el("div", "oact");
+      if(isHost()){
+        p.appendChild(startBtn(t.start)); p.appendChild(soloHint()); p.appendChild(rdyHint());
+        exitBtns(p);
+      }else{
+        p.appendChild(rdyBtn()); p.appendChild(rdyHint()); p.appendChild(el("p", "hint", t.waitStart)); exitBtns(p);
+      }
+      host.appendChild(p); return;
+    }
+    if(d.st === "play"){
+      lastSecO = -1;
+      p = el("section", "panel stage");
+      p.appendChild(el("span", "label", t.rd + " " + d.rd));
+      var rs = el("div", "reels"), r1 = el("div", "reel"), r2 = el("div", "reel");
+      r1.appendChild(el("span", "cap", T().capL)); var vl = el("b", "val", ""); vl.id = "oL"; r1.appendChild(vl);
+      r2.appendChild(el("span", "cap", T().capC)); var ve = el("i", "val", ""); ve.id = "oE"; ve.style.fontStyle = "normal"; r2.appendChild(ve);
+      var vc = el("b", "val", ""); vc.id = "oC"; r2.appendChild(vc);
+      rs.appendChild(r1); rs.appendChild(r2); p.appendChild(rs);
+      var pr = el("p", "prompt"); pr.id = "oPrompt"; p.appendChild(pr);
+      var tb = el("div", "tbar"); tb.id = "oTb"; var tf = el("i"); tf.id = "oTf"; var tn = el("span"); tn.id = "oTn"; tb.appendChild(tf); tb.appendChild(tn); p.appendChild(tb);
+      host.appendChild(p);
+      var L = /^[A-Z]$/.test(String(d.l)) ? d.l : "?", C = catOf(d.c);
+      var prevSpun = ON.spunRd, tok = ++ON.spinTok, spLeft = spinEndMs(d) - Date.now();
+      ON.spunRd = d.rd; try{ ocdStart(d); }catch(e){}
+      if(animOn && prevSpun !== d.rd && spLeft > 1200){
+        vl.textContent = "?"; ve.textContent = "❓"; fit(vc, ""); pr.textContent = T().spinning;
+        setTimeout(function(){ spinOnline(d, L, C.k, tok); }, Math.max(0, spinEndMs(d) - 3000 - Date.now()));
+      }else{
+        vl.textContent = L; ve.textContent = C.e; fit(vc, cname(C)); pr.innerHTML = promptHTML({ l:L, c:C.k });
+        if(prevSpun !== d.rd && spLeft > -1000) fanfare();
+      }
+      p = panel();
+      inp = el("input", "oin"); inp.id = "oAns"; inp.type = "text"; inp.maxLength = 30; inp.placeholder = t.ph; inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); submitAns(); } });
+      p.appendChild(inp);
+      var sd = btn("go sm", t.send, submitAns); sd.id = "oSend"; p.appendChild(sd);
+      var st = el("p", "hint"); st.id = "oSt"; p.appendChild(st);
+      var ct = el("p", "hint"); ct.id = "oCnt"; p.appendChild(ct);
+      if(limOf(d)) p.appendChild(el("p", "hint", t.limHint.replace("{n}", limOf(d))));
+      host.appendChild(p);
+      p = panel(); p.appendChild(el("span", "label", t.board)); var bl0 = el("div"); bl0.id = "oBoard"; p.appendChild(bl0); host.appendChild(p);
+      p = panel(); var ul2 = el("ul", "hl rm-pl"); ul2.id = "oPl"; p.appendChild(ul2);
+      if(isHost()){ p.appendChild(btn("ghost act", t.hostNow, doReveal)); }
+      var xr = el("div", "exitrow"); exitBtns(xr); p.appendChild(xr);
+      host.appendChild(p);
+      paintTimer(); setTimeout(function(){ var i2 = $("oAns"); if(i2 && !i2.disabled) try{ i2.focus(); }catch(e){} }, 150);
+      return;
+    }
+    if(d.st === "reveal"){
+      p = el("section", "panel stage");
+      p.appendChild(el("span", "label", t.rd + " " + d.rd));
+      var pr2 = el("p", "prompt"); pr2.style.margin = "0"; pr2.style.minHeight = "0";
+      var L2 = /^[A-Z]$/.test(String(d.l)) ? d.l : "?"; pr2.innerHTML = promptHTML({ l:L2, c:catOf(d.c).k });
+      p.appendChild(pr2); host.appendChild(p);
+      p = panel(); var rl = el("div"); rl.id = "oRes"; p.appendChild(rl); host.appendChild(p);
+      p = panel(); p.appendChild(el("span", "label", t.board)); var bl = el("div"); bl.id = "oBoard"; p.appendChild(bl); p.appendChild(el("p", "hint", t.boardHint)); host.appendChild(p);
+      host.appendChild(catPanel());
+      p = el("div", "oact");
+      if(isHost()){ p.appendChild(startBtn(t.next)); p.appendChild(soloHint()); p.appendChild(rdyHint()); exitBtns(p); }
+      else{ p.appendChild(rdyBtn()); p.appendChild(rdyHint()); p.appendChild(el("p", "hint", t.waitNext)); exitBtns(p); }
+      host.appendChild(p);
+    }
+  }
+  function updView(){
+    var d = ON.data, t = oT(), ul, u = meU();
+    applyBusy();
+    if(!d) return;
+    var rh = $("oRdyH");
+    if(rh){
+      var rl0 = rdyList(), rn0 = rl0.filter(isRdy).length;
+      rh.hidden = ON.players.length < 2;
+      rh.textContent = t.rdyCnt.replace("{a}", rn0).replace("{b}", rl0.length) + (isHost() ? " · " + (rn0 < rl0.length ? t.rdyWait : t.rdyAll) : "");
+    }
+    var rb = $("oReady");
+    if(rb){ var me0 = ON.players.filter(function(q){ return u && q.u === u.uid; })[0], on0 = isRdy(me0); rb.textContent = on0 ? t.unready : t.ready; rb.classList.toggle("on", on0); }
+    if(d.st === "lobby"){
+      var cb = $("oCode"); if(cb) cb.textContent = ON.code;
+      var m2 = $("oMeta2"); if(m2) m2.textContent = "👥 " + ON.players.length + " / 8";
+      var pn = $("oPlN"); if(pn) pn.textContent = ON.players.length + " / 8";
+      var lv = $("oLive"), lt = $("oLiveT"), rdy = ON.players.length > 1;
+      if(lv) lv.className = "rm-live" + (rdy ? " ok" : ""); if(lt) lt.textContent = rdy ? t.lobbyReady : t.lobbyWait;
+      updCats();
+    }
+    if(d.st === "reveal") updCats();
+    if(d.st === "lobby" || d.st === "play"){
+      ul = $("oPl"); if(ul){
+        ul.textContent = "";
+        ON.players.forEach(function(p){
+          var li = el("li"), b = el("b", "", p.n || "?");
+          li.appendChild(el("span", "av", (Array.from(p.n || "?")[0] || "?").toUpperCase())); li.appendChild(b);
+          if(p.u === d.host) li.appendChild(el("span", "tag", "👑 " + t.hostTag));
+          if(u && p.u === u.uid) li.appendChild(el("span", "tag me", t.me));
+          if(d.st === "play" && p.d === d.rd) li.appendChild(document.createTextNode(" ✔"));
+          if(d.st === "lobby" && p.u !== d.host && isRdy(p)) li.appendChild(el("span", "tag rdy", "✔ " + t.rdyTag));
+          if(isHost() && u && p.u !== u.uid){
+            (function(pu){
+              li.className = "mg"; li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-label", t.mgT + ": " + (p.n || ""));
+              li.addEventListener("click", function(){ askManage(pu); });
+              li.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); askManage(pu); } });
+            })(p.u);
+          }
+          ul.appendChild(li);
+        });
+      }
+    }
+    if(d.st === "play"){
+      var c = $("oCnt");
+      if(c){ var n = 0; ON.players.forEach(function(p){ if(p.d === d.rd) n++; }); c.textContent = n + " / " + ON.players.length + " " + t.cnt; }
+      paintAnsStat();
+    }
+    if(d.st === "reveal"){
+      var rl = $("oRes"), bl = $("oBoard"), res = d.res || [], slots = slotSet(res, d.l, limOf(d)), seq = 0;
+      if(rl){
+        rl.textContent = "";
+        res.forEach(function(r, i){
+          var row = el("div", "orow"), left = el("div", "ol"), nm = el("b", "", r.n || "?");
+          if(u && r.u === u.uid) nm.appendChild(document.createTextNode(" (" + t.me + ")"));
+          if(r.t){ seq++; nm.appendChild(el("span", "ord", "⚡ #" + seq)); }
+          var tx = el("div", "oa" + (r.t ? "" : " dim"), r.t ? r.t : t.none);
+          left.appendChild(nm); left.appendChild(tx);
+          var vb = voteBox(r, i); if(vb) left.appendChild(vb);
+          var pts = (d.pts && d.pts[r.u]) || 0, late = !!r.t && !r.x && okAns(r, d.l) && !slots[r.u], wrong = !!r.t && !r.x && !okAns(r, d.l),
+              pb = el("span", "pts" + ((r.x || late || wrong) ? " bad" : ""), r.x ? t.rejd : late ? t.lateTag : wrong ? t.wrongTag : "+" + pts);
+          row.appendChild(left); row.appendChild(pb);
+          if(isHost() && r.t){ var tg = btn("mini", r.x ? t.acc : t.rej, function(){ toggleRej(i); }); row.appendChild(tg); }
+          rl.appendChild(row);
+        });
+      }
+    }
+    if($("oBoard")) paintBoard($("oBoard"), d);
+  }
+
+  /* ----- pergantian mode dan hubungan ke pengaturan Beranda ----- */
+  function paintMode(){
+    var o = oT();
+    $("mOff").textContent = o.tOff; $("mOn").textContent = o.tOn; rlLabel();
+    $("mOff").setAttribute("aria-pressed", String(mode === "off")); $("mOn").setAttribute("aria-pressed", String(mode === "on"));
+    $("offWrap").hidden = mode === "on"; $("onWrap").hidden = mode !== "on";
+    updChat();
+    if(mode === "on"){
+      $("sub").textContent = o.sub;
+      if(ON.lang !== lang){ ON.lang = lang; ON.view = ""; }
+      renderO();
+    }
+  }
+  var paintOff = paint;
+  paint = function(){ paintOff(); paintMode(); };
+  $("mOff").addEventListener("click", function(){ mode = "off"; paint(); });
+  $("mOn").addEventListener("click", function(){ mode = "on"; paint(); });
+  (function hookAuth(n){ var a = authO(); if(a && a.onChange){ a.onChange(function(){ if(mode === "on") renderO(); }); } else if(n < 40) setTimeout(function(){ hookAuth(n + 1); }, 250); })(0);
+  window.addEventListener("pagehide", function(){
+    try{
+      var u = meU(); if(!ON.code || !ON.fb || !u) return;
+      var m = ON.fb.m, db = ON.fb.db;
+      var nx = isHost() ? ON.players.filter(function(p){ return p.u !== u.uid; })[0] : null;
+      if(isHost() && !nx) m.deleteDoc(m.doc(db, "ti_rooms", ON.code));
+      else{
+        if(nx) m.updateDoc(m.doc(db, "ti_rooms", ON.code), po({ host:nx.u, hn:String(nx.n || "").slice(0, 20) }));
+        m.deleteDoc(m.doc(db, "ti_rooms", ON.code, "p", u.uid));
+      }
+    }catch(e){}
+  });
+
+
+  /* ===== undangan teman (panel Teman di Beranda) ===== */
+  /* konteks untuk panel Teman: ada bila sedang berada di dalam ruangan online */
+  window.__tiInviteCtx = function(){
+    try{
+      if(mode !== "on" || !ON.code || !ON.data || !meU()) return null;
+      return { code:ON.code, n:ON.players.length, pl:ON.players.map(function(p){ return p.u; }) };
+    }catch(e){ return null; }
+  };
+  /* gabung ke ruangan dari undangan: pindah ke mode Online, keluar dari ruangan lama bila ada */
+  /* hasil: true = sudah di ruangan, "stop" = gagal permanen, false = gagal sementara (pemanggil boleh mencoba lagi).
+     Menunggu sampai akun siap dan tidak sibuk, lalu mencoba sampai 4 kali, supaya undangan yang sudah diterima tidak hilang begitu saja */
+  window.__tiJoin = async function(code){
+    code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+    if(code.length !== 5) return "stop";
+    var nap = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }, i, w, r;
+    for(i = 0; i < 4; i++){
+      for(w = 0; w < 20 && (ON.busy || !meU()); w++) await nap(300);
+      if(ON.code === code){
+        /* layar masih menganggap kita ada di ruangan ini, tapi bisa jadi sudah dikeluarkan pemilik dan kabarnya belum sampai (aplikasi di latar belakang / sinyal lambat):
+           cek ke server, bila dokumen pemain kita sudah tidak ada, lepas ruangan lama dan gabung ulang */
+        var still = true;
+        try{ var fz = await lib(), me0 = meU(); still = !!me0 && (await fz.m.getDoc(fz.m.doc(fz.db, "ti_rooms", code, "p", me0.uid))).exists(); }catch(e){ still = true; }
+        if(still){ if(mode !== "on"){ mode = "on"; try{ paint(); }catch(e){} } return true; }
+        detach(false);
+      }
+      if(ON.busy || !meU()) return false;
+      try{ if(ON.code) await leaveRoom(); }catch(e){}
+      mode = "on"; try{ paint(); }catch(e){}
+      r = await joinRoom(code);
+      if(ON.code === code){ closeDlg(); mode = "on"; try{ paint(); }catch(e){} try{ renderO(); }catch(e){} return true; }
+      if(r === "stop") return "stop";
+      await nap(700);
+    }
+    return false;
+  };
+  /* undangan yang diterima saat menu ini belum terbuka: Beranda menitipkan kodenya di __tiPendingRoom.
+     Baru dikerjakan setelah menu selesai dimuat dan akun siap; bila gagal, dicoba lagi sampai kedaluwarsa (90 detik) */
+  (function pend(){
+    var again = true;
+    try{
+      var P = parent, v = P && P.__tiPendingRoom;
+      if(v && v.code){
+        if(Date.now() - (+v.at || 0) >= 90000){ P.__tiPendingRoom = null; }
+        else if(document.readyState === "complete" && meU() && !ON.busy){
+          P.__tiPendingRoom = null;
+          window.__tiJoin(v.code).then(function(ok){ if(ok === false){ try{ P.__tiPendingRoom = v; }catch(e){} } }, function(){ try{ P.__tiPendingRoom = v; }catch(e){} });
+        }
+      }
+    }catch(e){}
+    setTimeout(pend, 700);
+  })();
+
+  /* ===== CHAT REALTIME ruangan online (Firestore: ti_rooms/{kode}/m). Aturan: dilarang spam dan kata kasar ===== */
+  var CT = {
+    id:{ title:"Chat ruangan", ph:"Ketik pesan…", send:"KIRIM", empty:"Belum ada pesan. Sapa pemain lain!",
+      rules:"Aturan chat: dilarang spam dan kata kasar. Pelanggaran berulang membuat chat dibisukan sementara.",
+      hid:"Pesan disembunyikan karena melanggar aturan", openL:"Buka chat", closeL:"Tutup chat",
+      slow:"Terlalu cepat, tunggu sebentar.", dup:"Jangan mengirim pesan yang sama berulang kali.", rep:"Terdeteksi spam: huruf atau kata diulang-ulang.",
+      link:"Tautan tidak diperbolehkan di chat.", bad:"Pesan mengandung kata kasar dan tidak dikirim.", spam:"Terlalu banyak pesan dalam waktu singkat.",
+      warn:"Peringatan {n}/3.", muted:"Chat dibisukan {s} detik.", mutedNow:"Chat dibisukan, tunggu {s} detik.",
+      noacc:"Chat belum aktif: aturan database untuk chat belum dipasang.", fail:"Pesan gagal dikirim." },
+    en:{ title:"Room chat", ph:"Type a message…", send:"SEND", empty:"No messages yet. Say hi to the other players!",
+      rules:"Chat rules: no spam and no rude words. Repeated violations mute the chat for a while.",
+      hid:"Message hidden for breaking the rules", openL:"Open chat", closeL:"Close chat",
+      slow:"Too fast, please wait a moment.", dup:"Do not send the same message repeatedly.", rep:"Spam detected: repeated letters or words.",
+      link:"Links are not allowed in chat.", bad:"The message contains rude words and was not sent.", spam:"Too many messages in a short time.",
+      warn:"Warning {n}/3.", muted:"Chat muted for {s} seconds.", mutedNow:"Chat muted, wait {s} seconds.",
+      noacc:"Chat is not active yet: the database rules for chat are not installed.", fail:"Message failed to send." }
+  };
+  function cT(){ return CT[lang] || CT.id; }
+  /*CHAT-START*/
+  var LEET = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s"};
+  function fold(s){
+    var x = String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), o = "", i;
+    for(i = 0; i < x.length; i++) o += (LEET[x.charAt(i)] || x.charAt(i));
+    return o;
+  }
+  function squash(w){ return w.replace(/([a-z])\1+/g, "$1"); }
+  /* BAD_SUB: dicari sebagai potongan di dalam satu kata (menangkap "k0nt000l", "a.n.j.i.n.g"); BAD_WORD: hanya kata utuh */
+  var BAD_SUB = ["anjing","anjink","bangsat","bangke","bajingan","kontol","memek","ngentot","ngewe","jancok","jancuk","jembut","goblok","tolol","kampret","brengsek","keparat","bedebah","sialan","pelacur","lonte","pantek","fuck","shit","bitch","asshole","bastard","whore","nigger","nigga","pussy"].map(squash);
+  var BAD_WORD = ["asu","babi","anjir","anjg","anj","jing","cuk","tai","taik","bego","bodoh","dungu","idiot","dick","cunt","slut","retard","kntl","pepek","peler","entot","mampus","perek","jablay","gblk","goblog"].map(squash);
+  function isBad(text){
+    var f = fold(text), toks = f.split(/\s+/), i, j, t, ws;
+    for(i = 0; i < toks.length; i++){
+      t = squash(toks[i].replace(/[^a-z]/g, "")); if(!t) continue;
+      for(j = 0; j < BAD_SUB.length; j++) if(t.indexOf(BAD_SUB[j]) >= 0) return true;
+      if(BAD_WORD.indexOf(t) >= 0) return true;
+    }
+    ws = f.split(/[^a-z]+/);
+    for(i = 0; i < ws.length; i++) if(ws[i] && BAD_WORD.indexOf(squash(ws[i])) >= 0) return true;
+    t = squash(f.replace(/[^a-z]/g, ""));   /* huruf yang dipisah spasi, hanya untuk kata kasar panjang (aman dari salah deteksi) */
+    for(j = 0; j < BAD_SUB.length; j++) if(BAD_SUB[j].length >= 6 && t.indexOf(BAD_SUB[j]) >= 0) return true;
+    return false;
+  }
+  /* spam: tautan, huruf/kata diulang-ulang, variasi karakter sangat rendah */
+  function spamKind(txt){
+    if(/(https?:|www\.|\b[a-z0-9-]{2,}\.(com|net|org|id|co|io|xyz|me|link|gg|ly|app|site|top|click)\b)/i.test(txt)) return "link";
+    if(/(.)\1{5,}/u.test(txt)) return "rep";
+    if(/(^|\s)(\S+)(\s+\2){3,}(\s|$)/i.test(txt)) return "rep";
+    var seen = {}, n = 0, ch; for(ch of txt){ if(!seen[ch]){ seen[ch] = 1; n++; } }
+    if(txt.length >= 14 && n <= 2) return "rep";
+    return "";
+  }
+  /*CHAT-END*/
+  var CH = { open:false, msgs:[], seen:{}, ready:false, unread:0, rdSent:0, uM:null, timer:0, times:[], last:null, strikes:0, strikeAt:0, muteUntil:0, wasMuted:false, noteT:0, err:"" };
+  function strike(key){
+    var c = cT(), now = Date.now(), secs;
+    if(CH.strikeAt && now - CH.strikeAt > 600000) CH.strikes = 0;
+    CH.strikeAt = now; CH.strikes++;
+    if(CH.strikes >= 3){
+      secs = Math.min(30 * Math.pow(2, CH.strikes - 3), 300);
+      CH.muteUntil = now + secs * 1000;
+      return c[key] + " " + c.muted.replace("{s}", secs);
+    }
+    return c[key] + " " + c.warn.replace("{n}", CH.strikes);
+  }
+  /* mengembalikan pesan penolakan, atau "" bila pesan boleh dikirim */
+  function checkChat(txt){
+    var c = cT(), now = Date.now(), k, nt;
+    if(now < CH.muteUntil) return c.mutedNow.replace("{s}", Math.ceil((CH.muteUntil - now) / 1000));
+    if(CH.last && now - CH.last.at < 2000) return c.slow;
+    k = spamKind(txt); if(k) return strike(k === "link" ? "link" : "rep");
+    if(isBad(txt)) return strike("bad");
+    nt = norm(txt);
+    if(CH.last && nt && nt === CH.last.n && now - CH.last.at < 60000) return strike("dup");
+    CH.times = CH.times.filter(function(x){ return now - x < 15000; });
+    if(CH.times.length >= 5) return strike("spam");
+    return "";
+  }
+  function cNote(msg, ms){
+    var n = $("cNote"); if(!n) return;
+    n.textContent = msg || ""; clearTimeout(CH.noteT);
+    if(msg && ms) CH.noteT = setTimeout(function(){ var x = $("cNote"); if(x && !CH.err && Date.now() >= CH.muteUntil) x.textContent = ""; }, ms);
+  }
+  function paintBadge(){ var b = $("cBadge"); if(!b) return; b.hidden = !CH.unread; b.textContent = CH.unread > 9 ? "9+" : String(CH.unread); }
+  function paintMute(){
+    var inp = $("cIn"), sb = $("cSend"); if(!inp || !sb) return;
+    var now = Date.now(), m = now < CH.muteUntil;
+    inp.disabled = sb.disabled = (m || !!CH.err);
+    if(m) cNote(cT().mutedNow.replace("{s}", Math.ceil((CH.muteUntil - now) / 1000)), 0);
+    else if(CH.wasMuted && !CH.err) cNote("", 0);
+    CH.wasMuted = m;
+  }
+  /* foto kecil pembaca: ph = thumbnail JPEG (data URL) atau URL https; kalau tidak ada, pakai huruf awal nama */
+  function rIni(p){ var d = el("span", "ra ri", String(p.n || "?").trim().charAt(0).toUpperCase() || "?"); d.title = p.n || ""; return d; }
+  function rAv(p){
+    var v = String(p.ph || "");
+    if(v && (v.indexOf("data:image/jpeg;base64,") === 0 || /^https:\/\//.test(v))){
+      var im = el("img", "ra"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.title = p.n || "";
+      im.onerror = function(){ im.replaceWith(rIni(p)); }; im.src = v; return im;
+    }
+    return rIni(p);
+  }
+  function paintMsgs(force, keep){
+    var ls = $("cList"); if(!ls || !CH.open) return;
+    var near = ls.scrollHeight - ls.scrollTop - ls.clientHeight < 60, c = cT(), u = meU(), me = u ? u.uid : "", keepTop = ls.scrollTop, rd = {};
+    ls.textContent = "";
+    /* tiap pembaca ditempel di pesan TERAKHIR milikku yang sudah ia baca (cr = waktu pesan terbaru yang ia lihat) */
+    ON.players.forEach(function(p){
+      if(p.u === me || !(p.cr > 0)) return;
+      var last = null, i, q;
+      for(i = 0; i < CH.msgs.length; i++){ q = CH.msgs[i]; if(q.u === me && q.at <= p.cr) last = q.id; }
+      if(last) (rd[last] = rd[last] || []).push(p);
+    });
+    if(!CH.msgs.length) ls.appendChild(el("p", "cempty", CH.err ? "" : c.empty));
+    CH.msgs.forEach(function(m){
+      var mine = m.u === me, row = el("div", "cm" + (mine ? " me" : "")), bad = isBad(m.t);
+      if(!mine) row.appendChild(el("span", "cn", m.n || "?"));
+      row.appendChild(el("div", "cb" + (bad ? " hid" : ""), bad ? c.hid : m.t));
+      if(mine && rd[m.id]){ var rr = el("div", "crd"); rd[m.id].forEach(function(p){ rr.appendChild(rAv(p)); }); row.appendChild(rr); }
+      ls.appendChild(row);
+    });
+    if(keep && !near){ ls.scrollTop = keepTop; return; }
+    ls.scrollTop = ls.scrollHeight; requestAnimationFrame(function(){ ls.scrollTop = ls.scrollHeight; });
+  }
+  /* tandai pesan terbaru sudah kubaca: hanya saat bubble chat terbuka; ditulis ke dokumen pemainku (field cr) */
+  function markRead(){
+    if(!CH.open || !ON.code || !CH.msgs.length) return;
+    var u = meU(); if(!u) return;
+    var top = 0, i; for(i = 0; i < CH.msgs.length; i++) if(CH.msgs[i].at > top) top = CH.msgs[i].at;
+    if(top <= CH.rdSent) return;
+    var prev = CH.rdSent, code = ON.code; CH.rdSent = top;
+    lib().then(function(f){ return f.m.updateDoc(f.m.doc(f.db, "ti_rooms", code, "p", u.uid), po({ cr:top })); })
+      .catch(function(){ if(CH.rdSent === top) CH.rdSent = prev; });
+  }
+  /* foto profilku jadi thumbnail 48px kecil untuk dokumen pemain (data URL dari foto Satu Titik, atau URL https foto akun) */
+  function myThumb(){
+    return new Promise(function(res){
+      try{
+        var a = authO(), u = meU(); if(!a || !u) return res("");
+        var src = (a.photo && a.photoUid === u.uid) ? a.photo : (u.photoURL || ""); if(!src) return res("");
+        if(src.indexOf("data:") !== 0) return res(/^https:\/\//.test(src) && src.length <= 300 ? src : "");
+        var im = new Image();
+        im.onload = function(){
+          try{
+            var c = document.createElement("canvas"); c.width = c.height = 48;
+            var x = c.getContext("2d"), q = Math.min(im.width, im.height);
+            x.drawImage(im, (im.width - q) / 2, (im.height - q) / 2, q, q, 0, 0, 48, 48);
+            var d = c.toDataURL("image/jpeg", .6); res(d.length <= 8000 ? d : "");
+          }catch(e){ res(""); }
+        };
+        im.onerror = function(){ res(""); }; im.src = src; setTimeout(function(){ res(""); }, 2500);
+      }catch(e){ res(""); }
+    });
+  }
+  function onMsgs(s){
+    var a = [], u = meU(), me = u ? u.uid : "", add = 0;
+    s.forEach(function(x){
+      var v = x.data() || {};
+      a.push({ id:x.id, u:String(v.u || ""), n:String(v.n || "").slice(0, 20), t:String(v.t || "").slice(0, 120), at:(v.at && v.at.toMillis) ? v.at.toMillis() : Date.now() });
+    });
+    a.sort(function(p, q){ return (p.at - q.at) || (p.id < q.id ? -1 : 1); });
+    a.forEach(function(m){ if(!CH.seen[m.id]){ CH.seen[m.id] = 1; if(CH.ready && m.u !== me) add++; } });
+    CH.ready = true; CH.msgs = a;
+    if(add && !CH.open){ CH.unread += add; paintBadge(); if(fxOn && typeof beep === "function") beep(740, 0.06, "sine", 0.04); }
+    paintMsgs(false); markRead();
+  }
+  /* tombol chat melayang: bisa digeser bebas, lepas jari = menempel ke sisi kiri atau kanan layar (posisi diingat) */
+  var CF = { s:"r", y:0.8, drag:false, moved:false };
+  (function(){ var v = lsj("ti_cfab", null); if(v && (v.s === "l" || v.s === "r") && typeof v.y === "number"){ CF.s = v.s; CF.y = Math.min(1, Math.max(0, v.y)); } })();
+  /* ukuran layar nyata: ambil yang terkecil dari layout viewport, visual viewport, dan innerWidth (innerWidth di HP bisa lebih lebar dari layar) */
+  function vpDim(a, b, c){ var v = [a, b, c].filter(function(n){ return n > 0; }); return v.length ? Math.min.apply(null, v) : 0; }
+  /* pengaturan "Ukuran huruf" memakai html{zoom}: semua koordinat elemen ikut terskala, jadi ukuran layar harus dibagi faktor zoom */
+  function zf(){ var z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; }
+  function vpW(){ var vv = window.visualViewport; return (vpDim(document.documentElement.clientWidth, vv && vv.width, window.innerWidth) || 360) / zf(); }
+  function vpH(){ var vv = window.visualViewport; return (vpDim(document.documentElement.clientHeight, vv && vv.height, window.innerHeight) || 640) / zf(); }
+  function placeFab(){
+    var f = $("cFab"); if(!f) return;
+    var z = 46, m = 8, x = CF.s === "l" ? m : Math.max(m, vpW() - z - m), y = m + CF.y * Math.max(0, vpH() - z - 2 * m);
+    /* sisi kanan dikunci lewat CSS right supaya selalu menempel ke tepi layar di semua HP */
+    if(CF.s === "r"){ f.style.left = "auto"; f.style.right = m + "px"; } else { f.style.right = "auto"; f.style.left = m + "px"; }
+    f.style.top = Math.round(y) + "px";
+    placeSheet(Math.round(x), Math.round(y));
+  }
+  /* panel chat = overlay yang menempel pada bubble: muncul di atas bubble (atau di bawahnya bila ruang atas kurang), sisinya sejajar dengan bubble, dan ikut bergerak saat bubble digeser */
+  function placeSheet(bx, by){
+    var sh = $("cSheet"); if(!sh || sh.hidden) return;
+    var f = $("cFab"), z = 46, m = 8, g = 8, W = vpW(), H = vpH();
+    if(bx == null){ bx = f ? f.offsetLeft : 0; by = f ? f.offsetTop : 0; }
+    var w = Math.max(200, Math.min(340, W - 2 * m)), want = Math.min(420, Math.round(H * 0.62));
+    var up = by - m - g, dn = H - (by + z) - m - g, above = up >= want || up >= dn, room = above ? up : dn;
+    var h = Math.max(Math.min(want, room), Math.min(want, 150));
+    h = Math.max(120, Math.min(h, H - 2 * m));   /* tidak pernah lebih tinggi dari layar */
+    var left = (bx + z / 2) < W / 2 ? bx : bx + z - w;
+    left = Math.min(Math.max(left, m), Math.max(m, W - w - m));
+    var top = above ? by - g - h : by + z + g;
+    top = Math.min(Math.max(top, m), Math.max(m, H - h - m));
+    sh.style.width = Math.round(w) + "px"; sh.style.height = Math.round(h) + "px"; var cl = $("cList"); if(cl) cl.scrollTop = cl.scrollHeight;
+    sh.style.left = Math.round(left) + "px"; sh.style.top = Math.round(top) + "px";
+  }
+  function dragFab(f){
+    var sx = 0, sy = 0, ox = 0, oy = 0, on = false, pid = null;
+    f.addEventListener("pointerdown", function(e){
+      if(e.button > 0) return;
+      on = true; CF.drag = false; pid = e.pointerId; sx = e.clientX; sy = e.clientY;
+      ox = f.offsetLeft; oy = f.offsetTop;
+      try{ f.setPointerCapture(pid); }catch(x){}
+    });
+    f.addEventListener("pointermove", function(e){
+      if(!on) return;
+      var zz = zf(), dx = (e.clientX - sx) / zz, dy = (e.clientY - sy) / zz;
+      if(!CF.drag){ if(Math.abs(dx) + Math.abs(dy) < 8) return; CF.drag = true; f.classList.add("drag"); }
+      var nx = Math.min(Math.max(ox + dx, 0), vpW() - 46), ny = Math.min(Math.max(oy + dy, 0), vpH() - 46);
+      f.style.right = "auto"; f.style.left = nx + "px"; f.style.top = ny + "px";
+      placeSheet(nx, ny);
+    });
+    function end(){
+      if(!on) return; on = false;
+      try{ f.releasePointerCapture(pid); }catch(x){}
+      if(CF.drag){
+        var span = Math.max(1, vpH() - 46 - 16);
+        CF.s = (f.offsetLeft + 23) < vpW() / 2 ? "l" : "r";
+        CF.y = Math.min(1, Math.max(0, (f.offsetTop - 8) / span));
+        f.classList.remove("drag"); placeFab();
+        sv("ti_cfab", { s:CF.s, y:Math.round(CF.y * 1000) / 1000 });
+        CF.moved = true; setTimeout(function(){ CF.moved = false; }, 350);
+      }
+      CF.drag = false;
+    }
+    f.addEventListener("pointerup", end); f.addEventListener("pointercancel", end);
+  }
+  window.addEventListener("storage", function(){ setTimeout(placeFab, 120); });
+  function setChatOpen(v){
+    ensureChat(); CH.open = !!v; $("cSheet").hidden = !CH.open; $("cFab").hidden = !CH.show; if(CH.open) placeFab();
+    if(CH.open){ CH.unread = 0; paintBadge(); paintMsgs(true); markRead(); paintMute(); setTimeout(function(){ var i = $("cIn"); if(i && !i.disabled) i.focus(); }, 60); }
+  }
+  function ensureChat(){
+    if($("cFab")) return;
+    var fab = el("button", "cfab"), bd = el("span", "cbadge"), sh = el("section", "csheet"), hd = el("div", "chd"), ti = el("b"), cn = el("span", "ccount"),
+        x = btn("mini", "✕", function(){ setChatOpen(false); }), ru = el("p", "crules"), ls = el("div", "clist"), nt = el("p", "cnote"),
+        fm = el("div", "cform"), inp = el("input", "cin"), sd = btn("cgo", "", sendChat);
+    fab.id = "cFab"; fab.type = "button"; fab.hidden = true; fab.appendChild(el("span", "", "💬")); bd.id = "cBadge"; bd.hidden = true; fab.appendChild(bd);
+    fab.addEventListener("click", function(){ if(CF.moved){ CF.moved = false; return; } setChatOpen(!CH.open); });
+    dragFab(fab); window.addEventListener("resize", placeFab); window.addEventListener("orientationchange", function(){ setTimeout(placeFab, 250); });
+    if(window.visualViewport) window.visualViewport.addEventListener("resize", placeFab);
+    sh.id = "cSheet"; sh.hidden = true; sh.setAttribute("role", "dialog");
+    ti.id = "cTitle"; cn.id = "cCount"; x.id = "cClose"; ru.id = "cRules"; ls.id = "cList"; ls.setAttribute("aria-live", "polite");
+    nt.id = "cNote"; nt.setAttribute("role", "status");
+    inp.id = "cIn"; inp.type = "text"; inp.maxLength = 120; inp.setAttribute("autocomplete", "off"); inp.setAttribute("enterkeyhint", "send");
+    inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); sendChat(); } });
+    sd.id = "cSend";
+    hd.appendChild(ti); hd.appendChild(cn); hd.appendChild(x);
+    fm.appendChild(inp); fm.appendChild(sd);
+    sh.appendChild(hd); sh.appendChild(ru); sh.appendChild(ls); sh.appendChild(nt); sh.appendChild(fm);
+    document.body.appendChild(fab); document.body.appendChild(sh); placeFab();
+  }
+  function updChat(){
+    ensureChat();
+    var show = mode === "on" && !!ON.code && !!ON.data && !!meU(), c = cT();
+    CH.show = show; document.body.classList.toggle("inroom", show);
+    if(!show && CH.open) setChatOpen(false);
+    $("cFab").hidden = !show; if(show) placeFab();
+    $("cTitle").textContent = "💬 " + c.title; $("cRules").textContent = c.rules; $("cIn").placeholder = c.ph; $("cSend").textContent = c.send;
+    $("cFab").setAttribute("aria-label", c.openL); $("cClose").setAttribute("aria-label", c.closeL); $("cSheet").setAttribute("aria-label", c.title);
+    $("cCount").textContent = ON.players.length ? "👥 " + ON.players.length : "";
+  }
+  async function sendChat(){
+    var u = meU(), inp = $("cIn"); if(!u || !ON.code || !inp || inp.disabled) return;
+    var raw = inp.value, txt = raw.replace(/\s+/g, " ").trim().slice(0, 120); if(!txt) return;
+    var why = checkChat(txt); if(why){ cNote(why, 4500); paintMute(); return; }
+    var now = Date.now(); CH.times.push(now); CH.last = { n:norm(txt), at:now };
+    inp.value = ""; cNote("", 0);
+    try{
+      var f = await lib(), m = f.m;
+      await m.addDoc(m.collection(f.db, "ti_rooms", ON.code, "m"), po({ u:u.uid, n:meName(), t:txt, at:m.serverTimestamp(), exp:m.Timestamp.fromMillis(Date.now() + 86400000) }));
+    }catch(e){
+      var cc = String((e && (e.code || e.message)) || "");
+      inp.value = raw; cNote(/permission/i.test(cc) ? cT().noacc : cT().fail, 4500);
+    }
+  }
+  function chatOn(m, db, code){
+    chatOff();
+    CH.msgs = []; CH.seen = {}; CH.ready = false; CH.unread = 0; CH.rdSent = 0; CH.err = ""; CH.times = []; CH.last = null;
+    try{
+      CH.uM = m.onSnapshot(m.query(m.collection(db, "ti_rooms", code, "m"), m.orderBy("at", "desc"), m.limit(60)), onMsgs, function(e){
+        CH.err = String((e && e.code) || "err");
+        cNote(/permission/i.test(CH.err) ? cT().noacc : errMsg(e), 0); paintMute();
+      });
+    }catch(e){ CH.err = "err"; }
+    if(!CH.timer) CH.timer = setInterval(paintMute, 500);
+  }
+  function chatOff(){
+    try{ if(CH.uM) CH.uM(); }catch(e){}
+    CH.uM = null; if(CH.timer){ clearInterval(CH.timer); CH.timer = 0; }
+    CH.msgs = []; CH.seen = {}; CH.ready = false; CH.unread = 0; CH.rdSent = 0; CH.err = "";
+    if(CH.open) setChatOpen(false);
+    paintBadge(); cNote("", 0);
+  }
+
+  /* ===== MUSIK LATAR Tebak Inisial (WebAudio, tanpa file audio): lobby/menu = santai, in game = tegang & cepat. Ikut Mode suara (ti_fx) dan Musik (ti_mus) dari Pengaturan > Mode; tidak ada tombol di dalam menu ===== */
+  var MU = {cur:null, dst:null, tr:null, step:0, next:0, hot:false, ok:false, nb:null, nbr:null};
+  function musOn(){ return ls("ti_mus", "true") !== "false"; }
+  function NF(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function mn(a, d, m, t, du, ty, g, lp, atk){ atk = atk || .01; try{ var o = a.createOscillator(), v = a.createGain(), f; o.type = ty; o.frequency.value = NF(m);
+    v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(g, t + Math.min(atk, du / 2)); v.gain.exponentialRampToValueAtTime(.0001, t + du);
+    if(lp){ f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = lp; o.connect(f); f.connect(v); }else o.connect(v);
+    v.connect(d); o.start(t); o.stop(t + du + .05); }catch(e){} }
+  function mnb(a){ if(!MU.nb || MU.nbr !== a){ var n = a.sampleRate, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0), i; for(i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; MU.nb = b; MU.nbr = a; } return MU.nb; }
+  function mns(a, d, t, ty, fr, g, du){ try{ var s = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain(); s.buffer = mnb(a); f.type = ty; f.frequency.value = fr;
+    v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + du); s.connect(f); f.connect(v); v.connect(d); s.start(t); s.stop(t + du + .02); }catch(e){} }
+  function mkick(a, d, t){ try{ var o = a.createOscillator(), v = a.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+    v.gain.setValueAtTime(.22, t); v.gain.exponentialRampToValueAtTime(.0001, t + .17); o.connect(v); v.connect(d); o.start(t); o.stop(t + .2); }catch(e){} }
+  /* --- Lobby: 96 BPM, F mayor, pluck marimba + bass lembut + shaker tipis (8 bar, berulang) --- */
+  var TCH = [[65,69,72],[62,65,69],[58,62,65],[60,64,67]], TBS = [41,38,34,36],
+  TML = [[77,0,81,0,84,0,81,0],[81,0,77,0,74,0,77,81],[82,0,81,0,77,0,74,0],[72,0,76,0,79,0,76,0],
+         [84,0,81,84,86,0,84,0],[81,0,86,0,84,81,77,0],[82,0,86,0,84,0,81,77],[79,0,76,79,72,0,0,0]];
+  var TLOBBY = {sd:60/96/2, play:function(a, d, t, s){ var st = s % 8, bar = Math.floor(s / 8) % 8, cb = bar % 4, ch = TCH[cb], ml = TML[bar][st];
+    if(st === 0 || st === 3 || st === 4) mn(a, d, TBS[cb] + (st === 3 ? 12 : 0), t, .45, "sine", .13, 0, .01);
+    if(st % 2 === 0) mn(a, d, ch[(st / 2) % 3] + 12, t, .3, "triangle", .035, 2200, .005);
+    if(st === 0) ch.forEach(function(m){ mn(a, d, m, t, 1.6, "sine", .016, 0, .35); });
+    if(st % 2 === 1) mns(a, d, t, "highpass", 7500, .018, .05);
+    if(ml) mn(a, d, ml, t, .5, "triangle", .06, 3200, .004); }};
+  /* --- In game: 148 BPM, D minor, kick + hat 16th + bass berdenyut + arpeggio mendesak (4 bar, berulang) --- */
+  var UCH = [[62,65,69],[58,62,65],[60,64,67],[57,61,64]], UBS = [38,34,36,33], UAR = [0,1,2,1], 
+  UML = [[81,0,0,77,0,81,0,84,0,0,81,0,77,0,0,0],[82,0,0,79,0,82,0,86,0,0,82,0,79,0,0,0],[84,0,0,81,0,84,0,88,0,0,84,0,81,0,79,0],[85,0,0,81,0,85,0,88,0,85,0,81,0,76,0,0]];
+  var TGAME = {sd:60/148/4, play:function(a, d, t, s){ var st = s % 16, bar = Math.floor(s / 16) % 4, ch = UCH[bar], ml = UML[bar][st];
+    if(st % 4 === 0) mkick(a, d, t);
+    if(st === 4 || st === 12) mns(a, d, t, "bandpass", 2000, .1, .1);
+    mns(a, d, t, "highpass", 8000, st % 2 === 0 ? .05 : .025, .035);
+    if(st % 2 === 0) mn(a, d, UBS[bar] + (st === 10 || st === 14 ? 12 : 0), t, .17, "sawtooth", .085, 480, .004);
+    mn(a, d, ch[UAR[st % 4]] + (st % 8 >= 4 ? 12 : 0), t, .09, "square", .016, 2600, .003);
+    if(ml) mn(a, d, ml, t, .2, "triangle", .065, 3400, .008); }};
+  function musicSet(k){ var a = ac, old = MU.dst;
+    if(old){ try{ old.gain.cancelScheduledValues(a.currentTime); old.gain.setValueAtTime(Math.max(.0001, old.gain.value), a.currentTime); old.gain.linearRampToValueAtTime(.0001, a.currentTime + .6); }catch(e){}
+      setTimeout(function(){ try{ old.disconnect(); }catch(e){} }, 1200); MU.dst = null; }
+    MU.cur = k; MU.tr = null; MU.step = 0; if(!k || !a) return;
+    var g = a.createGain(); g.gain.setValueAtTime(.0001, a.currentTime); g.gain.linearRampToValueAtTime(.5, a.currentTime + .8); g.connect(a.destination);
+    MU.dst = g; MU.tr = k === "game" ? TGAME : TLOBBY; MU.next = a.currentTime + .08; }
+  function wantMusic(){
+    if(!MU.ok || !musOn() || !fxOn || document.hidden) return null;
+    try{ var fe = window.frameElement; if(fe && !fe.offsetWidth && !fe.offsetHeight) return null; }catch(e){}
+    try{ if(mode === "on" && ON.code && ON.data){ var d = ON.data; return (d.st === "play" && Date.now() < (+d.end || 0)) ? "game" : "lobby"; } }catch(e){}
+    return raf ? "game" : "lobby"; }
+  function musicSync(){ var k = wantMusic();
+    if(k && !actx()) k = null;
+    if(k === "game"){ try{ MU.hot = (mode === "on" && ON.code && ON.data) ? (ON.data.end - Date.now() <= 6000) : (endAt - Date.now() <= 5000); }catch(e){ MU.hot = false; } } else MU.hot = false;
+    if(k !== MU.cur) musicSet(k); }
+  function musicTick(){ var a = ac, T = MU.tr; if(!a || !T || !MU.dst || a.state !== "running") return;
+    if(MU.next < a.currentTime - .1) MU.next = a.currentTime + .05;
+    while(MU.next < a.currentTime + .3){ T.play(a, MU.dst, MU.next, MU.step); MU.step++; MU.next += T.sd * (MU.hot ? .9 : 1); } }
+  ["pointerdown", "touchstart", "keydown"].forEach(function(e){ document.addEventListener(e, function(){ MU.ok = true; }, {passive:true}); });
+  document.addEventListener("pagehide", function(){ try{ musicSet(null); }catch(e){} });
+  setInterval(function(){ try{ musicSync(); musicTick(); }catch(e){} }, 90);
+
+  readSettings(); paint();
+
+  /* ===== TUTORIAL PEMULA (offline): pertama kali membuka Tebak Inisial dituntun sampai satu putaran berjalan =====
+     Alur: sambutan -> mode -> huruf dan kategori -> batas waktu -> kategori -> ACAK (dijalankan tutorial) -> hasil -> latihan menjawab dengan waktu 30 dtk.
+     Disimpan di localStorage "ti_tut" ({o:1}). Pengaturan pemain tidak diubah, dan putaran latihan tidak masuk Riwayat. */
+  var TU_KEY = "ti_tut", tu = null;
+  var TU_UI = {
+    id:{ skip:"Lewati", back:"Kembali", next:"Lanjut ›", fin:"Selesai ✓", replay:"🎓 Ulangi tutorial", coach:"Sebutkan satu jawaban dengan lisan, lalu ketuk ✔ Sudah ditebak." },
+    en:{ skip:"Skip", back:"Back", next:"Next ›", fin:"Done ✓", replay:"🎓 Replay tutorial", coach:"Say one answer out loud, then tap ✔ Guessed it." }
+  };
+  function tuU(){ return TU_UI[lang] || TU_UI.id; }
+  function tuX(o){ return o[lang] || o.id; }
+  function tuRd(){ try{ var v = JSON.parse(localStorage.getItem(TU_KEY) || "{}"); return v && typeof v === "object" ? v : {}; }catch(e){ return {}; } }
+  function tuSave(){ var v = tuRd(); v.o = 1; try{ localStorage.setItem(TU_KEY, JSON.stringify(v)); }catch(e){} }
+  function tuEl(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; }
+  function tuVis(e){ return !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight || (e.getClientRects && e.getClientRects().length)); }
+  function tuRlBtn(){ var b = $("tiRlTut"); if(!b) return; b.textContent = tuU().replay; b.hidden = !!ON.code; }
+  var TU_STEPS = [
+    {c:1, t:{id:"👋 Selamat datang di Tebak Inisial!", en:"👋 Welcome to Guess the Initial!"},
+     d:{id:"Putar huruf dan kategori, lalu tebak bersama-sama. Kita latihan dulu di mode <b>Offline</b> (satu HP, tanpa internet). Hanya sekitar satu menit.",
+        en:"Spin a letter and a category, then guess together. Let's practice in <b>Offline</b> mode first (one phone, no internet). It takes about a minute."}},
+    {q:"#modeSeg", t:{id:"Dua mode", en:"Two modes"},
+     d:{id:"<b>Offline</b>: main bareng di satu HP. <b>Online</b>: tiap pemain di HP sendiri lewat kode ruang (perlu akun dan internet). Sekarang kita pakai Offline.",
+        en:"<b>Offline</b>: play together on one phone. <b>Online</b>: everyone on their own phone with a room code (needs an account and internet). We'll use Offline now."}},
+    {q:"#bRl", t:{id:"Aturan lengkap", en:"Full rules"},
+     d:{id:"Lupa cara main? Ketuk tombol ini kapan saja untuk membaca panduan lengkap.", en:"Forgot how to play? Tap this any time to read the full guide."}},
+    {q:".reels", t:{id:"1. Huruf dan kategori", en:"1. Letter and category"},
+     d:{id:"Dua kotak ini berisi hasil acak: <b>huruf</b> di kiri dan <b>kategori</b> di kanan. Sebutkan sesuatu dari kategori itu yang diawali huruf tersebut.<br><br>Contoh: huruf <b>B</b> + <b>Hewan</b> → Bebek, Beruang.",
+        en:"These two boxes show the random result: the <b>letter</b> on the left and the <b>category</b> on the right. Name something from that category that starts with that letter.<br><br>Example: letter <b>B</b> + <b>Animal</b> → Bear, Bat."}},
+    {q:"#timeChips", t:{id:"2. Batas waktu", en:"2. Time limit"},
+     d:{id:"Pilih Tanpa, 10, 20, atau 30 detik untuk menjawab. Di latihan ini kita pakai 30 detik.", en:"Pick Off, 10, 20 or 30 seconds to answer. In this practice we use 30 seconds."}},
+    {q:"#catTog", t:{id:"3. Kategori", en:"3. Categories"},
+     d:{id:"Ketuk untuk memilih kategori yang ikut diacak (minimal satu). Putaran sebelumnya tercatat di Riwayat.", en:"Tap to choose which categories get drawn (at least one). Past rounds are listed in History."}},
+    {q:"#goBtn", t:{id:"4. Acak!", en:"4. Spin!"},
+     d:{id:"Ketuk <b>Lanjut</b>, aku yang menekan 🎲 ACAK untukmu.", en:"Tap <b>Next</b> and I'll press 🎲 SPIN for you."},
+     act:function(){ tu.ts = timerSecs; timerSecs = 0; tu.h0 = hist.length; spin(); }, wait:1},
+    {q:".stage", t:{id:"5. Soalnya sudah keluar", en:"5. Here's your question"},
+     d:{id:"Sebutkan jawaban yang berawalan huruf itu dan cocok dengan kategorinya. Pemain lain bergantian menebak secara lisan.", en:"Say an answer that starts with that letter and fits the category. The other players take turns guessing out loud."}},
+    {c:1, t:{id:"Giliranmu! 🎮", en:"Your turn! 🎮"},
+     d:{id:"Waktu 30 detik akan berjalan. Sebutkan satu jawaban, lalu ketuk <b>✔ Sudah ditebak</b>.", en:"A 30-second timer will start. Say one answer, then tap <b>✔ Guessed it</b>."},
+     nl:{id:"Mulai latihan ›", en:"Start practice ›"}, prac:1}
+  ];
+  var TU_FIN = [
+    {c:1, t:{id:"🎉 Latihan selesai!", en:"🎉 Practice complete!"},
+     d:{id:"Begitulah satu putaran: ACAK → sebutkan jawaban → ✔ Sudah ditebak → ACAK LAGI. Putaran sungguhan akan tercatat di Riwayat.", en:"That's one round: SPIN → say an answer → ✔ Guessed it → SPIN AGAIN. Real rounds are saved in History."}},
+    {q:"#modeSeg", t:{id:"Siap main online?", en:"Ready to play online?"},
+     d:{id:"Pindah ke tab <b>Online</b> untuk bermain di HP masing-masing (perlu akun dan internet). Panduan lengkap ada di 📖 Aturan, tempat kamu juga bisa mengulang tutorial ini.", en:"Switch to the <b>Online</b> tab to play on separate phones (needs an account and internet). The full guide is under 📖 Rules, where you can also replay this tutorial."},
+     nl:{id:"Mulai main ▶", en:"Start playing ▶"}}
+  ];
+  function tuMount(){
+    if($("tutO")) return;
+    var o = tuEl("div"), h = tuEl("div"), c = tuEl("div");
+    o.id = "tutO"; h.id = "tutH"; c.id = "tutC"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", tuX(TU_STEPS[0].t));
+    o.appendChild(h); o.appendChild(c); document.body.appendChild(o);
+  }
+  function tuPlace(){
+    if(!tu || tu.wait) return;
+    var s = tu.s[tu.i], o = $("tutO"), h = $("tutH"), c = $("tutC"); if(!o || !h || !c) return;
+    var vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, y, e = s.q ? document.querySelector(s.q) : null;
+    if(s.q && tuVis(e)){
+      var r = e.getBoundingClientRect(), p = 6; o.className = ""; h.style.display = "block";
+      h.style.left = (r.left - p) + "px"; h.style.top = (r.top - p) + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = (r.height + p * 2) + "px";
+      if(vh - (r.bottom + p) - 12 >= ch) y = r.bottom + p + 12; else if(r.top - p - 12 >= ch) y = r.top - p - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function tuRender(){
+    var s = tu.s[tu.i], n = tu.s.length, c = $("tutC"), last = tu.i === n - 1, u = tuU(), f, sm, sk, pv, nx, e;
+    c.style.display = ""; c.innerHTML = "";
+    c.appendChild(tuEl("b", "", tuX(s.t)));
+    var d = tuEl("p"); d.innerHTML = tuX(s.d); c.appendChild(d);
+    f = tuEl("div", "tutf"); sm = tuEl("small", "", (tu.i + 1) + " / " + n);
+    sk = tuEl("button", "tsk", u.skip); sk.type = "button"; sk.onclick = function(){ tuEnd(); };
+    pv = tuEl("button", "", "‹"); pv.type = "button"; pv.setAttribute("aria-label", u.back); pv.hidden = tu.i === 0 || !!s.noBack; pv.onclick = function(){ tuGo(tu.i - 1); };
+    nx = tuEl("button", "tnx", s.nl ? tuX(s.nl) : (last ? u.fin : u.next)); nx.type = "button"; nx.onclick = tuAdv;
+    if(!last || s.prac) f.appendChild(sk);
+    f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    e = s.q ? document.querySelector(s.q) : null; if(e && tuVis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
+    tuPlace(); requestAnimationFrame(tuPlace); setTimeout(tuPlace, 160);
+    try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function tuGo(i){ if(!tu) return; tu.i = Math.max(0, Math.min(tu.s.length - 1, i)); tuRender(); }
+  function tuAdv(){
+    var s = tu.s[tu.i];
+    if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ tuPrac(); return; }
+    if(s.wait){
+      /* tahan layar (transparan) sampai putaran berhenti, supaya pemain melihat reel berputar */
+      tu.wait = 1; var c = $("tutC"), h = $("tutH"), o = $("tutO"); if(c) c.style.display = "none"; if(h) h.style.display = "none"; if(o) o.className = "";
+      var iv = setInterval(function(){
+        if(!tu){ clearInterval(iv); return; }
+        if(!spinning){ clearInterval(iv); if(tu.ts != null){ timerSecs = tu.ts; tu.ts = null; } tu.wait = 0; paint(); tuGo(tu.i + 1); }
+      }, 150);
+      return;
+    }
+    if(tu.i >= tu.s.length - 1) tuEnd(); else tuGo(tu.i + 1);
+  }
+  function tuClr(){ clearInterval(tu.pi); ["tutB", "tutP"].forEach(function(i){ var x = $(i); if(x) x.remove(); }); }
+  /* fase latihan: layar tutorial dilepas, waktu 30 dtk berjalan, tombol Sudah ditebak disorot */
+  function tuPrac(){
+    var o = $("tutO"); if(o) o.remove(); tu.prac = 1;
+    startTimer(30);
+    var b = tuEl("div"), t = tuEl("span", "", tuU().coach), k = tuEl("button", "", tuU().skip), p = tuEl("div");
+    b.id = "tutB"; p.id = "tutP"; k.type = "button"; k.onclick = function(){ tuEnd(); };
+    b.appendChild(t); b.appendChild(k); document.body.appendChild(b); document.body.appendChild(p);
+    try{ $("doneBtn").scrollIntoView({block:"center"}); }catch(e){}
+    tu.pi = setInterval(tuTick, 250); tuTick();
+  }
+  function tuTick(){
+    if(!tu || !tu.prac) return;
+    if(!raf && !spinning){ tuFin(); return; }
+    var p = $("tutP"), b = $("tutB"), d = $("doneBtn"), r, vh = window.innerHeight, bh = b.offsetHeight, top = false;
+    if(tuVis(d)){
+      r = d.getBoundingClientRect();
+      p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+      top = r.bottom > vh - bh - 20;
+    }else p.style.display = "none";
+    if(top){ b.style.top = "8px"; b.style.bottom = "auto"; } else { b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+  }
+  function tuFin(){ tuClr(); tu.prac = 0; tu.s = TU_FIN; tu.i = 0; tuMount(); tuRender(); }
+  function tuKey(e){ if(tu && e.key === "Escape" && !tu.wait){ e.preventDefault(); e.stopPropagation(); tuEnd(); } }
+  function tuEnd(){
+    if(!tu) return;
+    clearInterval(tu.iv); tuClr(); window.removeEventListener("resize", tuPlace); document.removeEventListener("keydown", tuKey, true);
+    var o = $("tutO"); if(o) o.remove();
+    if(tu.ts != null){ timerSecs = tu.ts; tu.ts = null; }
+    /* kembalikan layar permainan ke keadaan sebelum tutorial, dan buang putaran latihan dari Riwayat */
+    if(!spinning){
+      stopTimer(true);
+      if(tu.h0 != null && hist.length > tu.h0){ hist = hist.slice(hist.length - tu.h0); sv("ti_hist", hist); }
+      cur = tu.cur0; ever = tu.ever0; if(cur) setReels(cur); else setReels(null);
+      paint();
+    }
+    tuSave(); var f = tu.f; tu = null;
+    try{ if(f && f.focus) f.focus(); }catch(e){}
+  }
+  function tuStart(force){
+    if(tu || spinning) return;
+    if(!force && tuRd().o) return;
+    if(ON.code) return;
+    if(mode !== "off"){ if(!force) return; mode = "off"; paint(); }
+    tu = { s:TU_STEPS, i:0, f:document.activeElement, iv:0, pi:0, cur0:cur, ever0:ever, h0:null, ts:null, wait:0, prac:0 };
+    tuMount(); window.addEventListener("resize", tuPlace); document.addEventListener("keydown", tuKey, true);
+    tu.iv = setInterval(tuPlace, 400); tuRender();
+  }
+  $("tiRlTut").addEventListener("click", function(){ rlClose(); setTimeout(function(){ tuStart(true); }, 60); });
+  /* otomatis saat pertama kali menu dibuka (kecuali sedang diarahkan ke ruang lewat undangan) */
+  (function auto(n){
+    if(tu || tuRd().o) return;
+    try{ if(localStorage.getItem("st_sync_room_link")) return; }catch(e){}
+    try{ var v = parent.__tiPendingRoom; if(v && v.code) return; }catch(e){}
+    if(!tuVis($("goBtn"))){ if(n < 300) setTimeout(function(){ auto(n + 1); }, 1000); return; }
+    setTimeout(function(){ tuStart(false); }, 700);
+  })(0);
+})();
+</script>
+</body>
+</html>

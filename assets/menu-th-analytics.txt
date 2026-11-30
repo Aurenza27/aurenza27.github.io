@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<!-- patch quick-add v2 -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INSTING DETEKTIF</title>
+<meta name="theme-color" content="#10151c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="INSTING DETEKTIF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<style>
+:root{
+  --bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ecE7da;--muted:#8d93a3;
+  --gold:#d4a94f;--gold2:#f0cf86;--red:#c9483f;--green:#4fa37a;
+  --hdr:0px; /* tanpa ruang kosong di atas */
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ece7da;--muted:#8d93a3}}
+:root[data-theme="dark"]{--bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ece7da;--muted:#8d93a3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1d2b35 0%,var(--bg) 60%) fixed,var(--bg);
+  color:var(--text);font-family:Georgia,"Times New Roman",serif;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:16px 18px 36px;display:flex;flex-direction:column;align-items:center}
+.brand{text-align:center;margin-top:8px}
+.brand .icon{font-size:42px;filter:drop-shadow(0 0 18px rgba(212,169,79,.35))}
+.brand h1{margin:4px 0 0;font-size:25px;letter-spacing:.12em;font-weight:700;line-height:1.1}
+.brand h2{margin:6px 0 0;font-size:12px;letter-spacing:.42em;color:var(--gold);font-weight:400}
+.sub{color:var(--muted);font-style:italic;margin:10px 0 20px;text-align:center;font-size:14px}
+.panel{width:100%;background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px}
+input{width:100%;font:inherit;font-size:17px;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0d1017;color:var(--text);text-align:center;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,169,79,.18)}
+input::placeholder{color:#565d6e}
+.err{color:#e57b72;text-align:center;min-height:22px;margin:10px 0 2px;font-size:15px}
+.btn{width:100%;min-height:50px;border:none;border-radius:13px;font:inherit;font-size:16px;font-weight:700;letter-spacing:.08em;cursor:pointer;
+  color:#1a1408;background:linear-gradient(180deg,var(--gold2),var(--gold));transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);margin-top:10px}
+.btn.ghost:active{border-color:var(--gold)}
+.vipnote{margin-top:10px;padding:10px 12px;text-align:center;border:1px solid var(--gold2,#f0cf86);border-radius:12px;
+  background:linear-gradient(135deg,rgba(212,169,79,.16),rgba(212,169,79,.05));color:var(--gold2,#f0cf86);animation:vipGlow 1.8s ease-in-out infinite}
+.vipnote b{display:block;font-size:14px;letter-spacing:.06em;line-height:1.3}
+.vipnote span{display:block;margin-top:4px;font-size:12px;color:var(--text,#e9e2cf);line-height:1.35}
+@keyframes vipGlow{0%,100%{box-shadow:0 0 0 rgba(240,207,134,0)}50%{box-shadow:0 0 16px rgba(240,207,134,.4)}}
+.loader{display:none;text-align:center;margin:34px 0;width:100%}
+.loader .lens{font-size:64px;display:inline-block;animation:sweep 1.2s ease-in-out infinite}
+.loader .txt{letter-spacing:.35em;color:var(--gold);margin-top:14px;font-size:17px;min-height:26px}
+@keyframes sweep{0%,100%{transform:translateX(-26px) rotate(-12deg)}50%{transform:translateX(26px) rotate(12deg)}}
+.card{display:none;width:100%;margin-top:20px;position:relative;background:linear-gradient(160deg,#1a1f2b,#12151d);
+  border:1px solid var(--gold);border-radius:16px;padding:22px 18px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(212,169,79,.05)}
+.card.show{display:block;animation:rise .7s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.tab{position:absolute;top:-13px;left:20px;background:var(--gold);color:#1a1408;font-size:12px;font-weight:700;letter-spacing:.2em;padding:5px 12px;border-radius:6px 6px 0 0}
+.stamp{position:absolute;top:14px;right:14px;border:2px solid var(--red);color:var(--red);font-size:11px;letter-spacing:.2em;padding:3px 7px;transform:rotate(8deg);opacity:.8;font-weight:700}
+.det{font-size:42px;margin-top:8px}
+.name{font-size:30px;font-weight:700;letter-spacing:.1em;word-break:break-word;margin:4px 0;text-transform:uppercase;line-height:1.1}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px 0}
+.label{color:var(--gold);letter-spacing:.35em;font-size:13px}
+.spec{font-size:20px;font-weight:700;line-height:1.25;margin-top:10px}
+.stat{text-align:left;margin:14px 0}
+.stat .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.stat .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#cfc9ba}
+.stat .v{font-size:22px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums}
+.stat.fail .v{color:#e0665d}
+.bar{height:11px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#9c7a2f,var(--gold2));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.stat.fail .fill{background:linear-gradient(90deg,#7d2a25,#e0665d)}
+.actions{width:100%;margin-top:16px;display:none}
+.actions.show{display:block}
+.toast{position:fixed;left:50%;width:max-content;max-width:calc(100vw - 32px);text-align:center;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#e9e2cf;color:#111;padding:12px 20px;border-radius:30px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;font-family:sans-serif;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:22px;color:#4a5061;font-size:12px;letter-spacing:.2em;text-align:center}
+[hidden]{display:none!important}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.tools{display:flex;gap:8px;width:100%;margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.chip{font:inherit;font-size:14px;padding:9px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip.on,.chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold2)}
+textarea{width:100%;font:inherit;font-size:18px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0d1017;color:var(--text);outline:none;resize:vertical;text-align:center}
+textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,169,79,.18)}
+textarea::placeholder{color:#565d6e}
+.qadd{display:flex;gap:8px}
+.qadd input,.qadd textarea{width:auto;min-width:0;flex:1;font-size:18px;padding:14px}
+.qadd textarea{min-height:52px;max-height:140px;resize:none;overflow-y:auto}
+.qbtn{width:auto;flex:none;padding:0 16px;font-size:15px;min-height:52px}
+.qlist{list-style:none;margin:12px 0 0;padding:0;max-height:220px;overflow:auto}
+.qlist li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:17px}
+.qn{color:var(--gold2);font-weight:700;min-width:46px;text-align:left}
+.qname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.qx{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:6px 10px}
+.qinfo{color:var(--muted);text-align:center;font-size:14px;margin-top:8px}
+.rank{font-size:21px;font-weight:700;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
+.score{color:var(--muted);font-size:15px;margin-top:4px}
+.verdict{font-style:italic;color:#cfc9ba;font-size:15px;line-height:1.4;margin-top:10px}
+.board{width:100%;margin:-6px 0 18px;display:none;text-align:center}
+.board.show{display:block}
+.board ol{margin:10px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.3;text-align:left}
+.board li{display:flex;align-items:center;gap:12px;padding:8px 12px;margin-top:6px;background:linear-gradient(180deg,var(--bg2),var(--card));border:1px solid var(--line);border-radius:12px}
+.board li.m1{border-color:#d4a94f}
+.board li.m2{border-color:#b9bfc9}
+.board li.m3{border-color:#b9773e}
+.board .md{font-size:26px;min-width:32px;text-align:center;font-weight:700;color:var(--muted);font-size:20px}
+.board li.m1 .md,.board li.m2 .md,.board li.m3 .md{font-size:28px}
+.board .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .sc{color:var(--gold2);font-weight:700;font-variant-numeric:tabular-nums}
+.board .btn.ghost{min-height:40px;font-size:14px;margin-top:10px}
+.boards{display:none;width:100%;grid-template-columns:1fr 1fr;gap:10px;margin:-6px 0 18px;align-items:start}
+.boards.show{display:grid}
+.boards .board{display:block;margin:0;min-width:0}
+.boards .label{letter-spacing:.1em;font-size:12px}
+.boards ol{font-size:14px;margin-top:8px}
+.boards li{gap:6px;padding:7px 8px;margin-top:5px}
+.boards .md{min-width:20px;font-size:14px}
+.boards li.m1 .md,.boards li.m2 .md,.boards li.m3 .md{font-size:17px}
+.boards li.empty{justify-content:center;color:var(--muted);font-size:13px;font-style:italic}
+.boards .board .btn.ghost{min-height:34px;font-size:12px;padding:0 6px;margin-top:8px}
+.card::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='150'%3E%3C/svg%3E")}
+.card.vip{border-color:var(--gold2);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 38px rgba(240,207,134,.2),inset 0 0 40px rgba(212,169,79,.08)}
+.card.vip .stamp{color:var(--gold2);border-color:var(--gold2)}
+.alias{color:var(--gold2);font-size:16px;letter-spacing:.1em;margin-top:6px}
+.spec2{color:#cfc9ba;font-size:16px;margin-top:8px;line-height:1.35}
+.vx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.vx .box{border:1px solid var(--line);border-radius:12px;padding:12px 8px;background:rgba(0,0,0,.2);text-align:center}
+.vx .box.full{grid-column:1/-1}
+.vx .box b{display:block;color:var(--gold);font-size:12px;letter-spacing:.2em;font-weight:400}
+.vx .vn{display:block;font-size:15px;font-weight:700;margin-top:6px;line-height:1.25}
+.vx .vp{display:block;color:var(--gold2);font-size:21px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.vx .weak .vp{color:#e0665d}
+.vx .vt{display:block;color:var(--muted);font-size:14px;font-style:italic;margin-top:6px;line-height:1.35}
+.revisit{margin-top:14px;padding:9px 12px;border:1px dashed var(--gold);border-radius:10px;color:var(--gold2);font-style:italic;font-size:13px;line-height:1.4;background:rgba(212,169,79,.07)}
+.revisit{position:relative;overflow:hidden;font-style:normal;font-weight:700;letter-spacing:.02em;border-style:solid;border-width:1.5px;animation:revAlarm 1.1s ease-in-out infinite,revPop 4s ease-in-out infinite}
+.revisit::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,236,170,.38) 50%,transparent 70%);background-size:260% 100%;animation:revShine 2.2s linear infinite}
+@keyframes revAlarm{
+  0%,100%{border-color:#f0cf86;color:#f0cf86;background:rgba(212,169,79,.10);box-shadow:0 0 0 0 rgba(240,207,134,.0),0 0 12px 1px rgba(240,207,134,.35)}
+  50%{border-color:#ff4b3e;color:#fff1c4;background:rgba(201,72,63,.20);box-shadow:0 0 0 3px rgba(255,75,62,.25),0 0 26px 5px rgba(255,75,62,.65)}
+}
+@keyframes revPop{0%,86%,100%{transform:scale(1)}90%{transform:scale(1.045) rotate(-.6deg)}94%{transform:scale(1.045) rotate(.6deg)}97%{transform:scale(1.02)}}
+@keyframes revShine{from{background-position:160% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.revisit,.revisit::before{animation:none}.revisit{border-color:#ff4b3e;box-shadow:0 0 16px 2px rgba(255,75,62,.55)}}
+.wm{color:var(--gold);opacity:.6;font-size:12px;letter-spacing:.4em;margin-top:14px}
+.qreset{min-height:46px;font-size:15px;margin-top:12px}
+.final{margin-top:6px}
+.final .label{font-size:15px;letter-spacing:.45em}
+.final .big{font-size:72px;font-weight:700;line-height:1.05;margin-top:8px;color:var(--gold2);font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(212,169,79,.4)}
+.final .big small{font-size:26px;color:var(--muted);margin-left:6px;font-weight:400;text-shadow:none}
+@media (prefers-reduced-motion:reduce){.loader .lens,.card.show{animation:none}.fill{transition:none}}
+
+.qtag{font-size:11px;letter-spacing:.06em;border:1px solid var(--red);color:#e57b72;border-radius:999px;padding:2px 8px;white-space:nowrap;flex:none}
+.qtag.ok{border-color:var(--green);color:#7fd1a6}
+.qtag.info{border-color:var(--gold);color:var(--gold2)}
+.qsc{color:var(--gold2);font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+.dlabel{font-size:12px;letter-spacing:.2em;text-align:center;margin-top:16px}
+.dlist{max-height:150px;opacity:.85}
+.autobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:452px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:8px 8px 8px 14px;z-index:8;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.autobar span{flex:1;min-width:0;line-height:1.3}
+.autobar .chip{flex:none}
+body.hasbar .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.hasbar .app{padding-bottom:96px}
+.card.legend{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2),0 0 38px rgba(240,207,134,.45),0 20px 60px rgba(0,0,0,.6),inset 0 0 60px rgba(212,169,79,.12)}
+.card.legend.show{animation:rise .7s ease both,glow 2.6s ease-in-out .7s infinite}
+.card.legend::after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,236,170,.22) 50%,transparent 65%);background-size:250% 100%;animation:shine 3.2s linear infinite}
+.card.legend .name{color:var(--gold2);text-shadow:0 0 22px rgba(240,207,134,.55)}
+.card.legend .stamp{color:var(--gold2);border-color:var(--gold2)}
+.card.sial{border-color:var(--red)}
+.card.sial.show{animation:rise .7s ease both,wobble .5s ease .8s 3}
+.card.sial .stamp{color:#e0665d;border-color:#e0665d}
+@keyframes glow{0%,100%{box-shadow:0 0 0 1px var(--gold2),0 0 28px rgba(240,207,134,.35),0 20px 60px rgba(0,0,0,.6)}50%{box-shadow:0 0 0 1px var(--gold2),0 0 64px rgba(240,207,134,.75),0 20px 60px rgba(0,0,0,.6)}}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px;z-index:3}
+.spark{position:absolute;top:-24px;opacity:0;animation:fall 3s linear forwards}
+.spark.drop{animation-duration:2.2s}
+@keyframes fall{0%{top:-24px;opacity:0;transform:rotate(0)}12%{opacity:1}100%{top:100%;opacity:0;transform:rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.card.legend.show,.card.sial.show,.card.legend::after{animation:none}}
+.reading{background:rgba(212,169,79,.10);box-shadow:0 0 0 6px rgba(212,169,79,.10);border-radius:8px;transition:background .3s,box-shadow .3s}
+.scrollchip{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--card);border-color:var(--gold);color:var(--gold2);box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:14px}
+.scrollchip.paused{background:var(--gold);color:#1a1408;font-weight:700}
+.livecall{position:fixed;top:calc(10px + var(--hdr) + env(safe-area-inset-top,0px));right:8px;z-index:7;max-width:200px;text-align:right;
+  background:rgba(22,26,35,.88);border:1px solid var(--gold);border-radius:10px;padding:5px 8px;font-size:11px;line-height:1.25;color:var(--text);
+  box-shadow:0 6px 18px rgba(0,0,0,.45);pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;font-family:Georgia,"Times New Roman",serif}
+.livecall.drag{cursor:grabbing;box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 2px var(--gold2)}
+.livecall b{color:var(--gold2)}
+.livecall{text-align:left;max-width:158px}
+.livecall .pt{display:flex;gap:4px;align-items:baseline}
+.livecall .no{color:var(--gold2);font-weight:700}
+.livecall .coin{margin-top:4px;color:var(--gold2);font-weight:700}
+.livecall .sep{border:0;height:1px;margin:5px 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+/* sirene merah: border + glow berdenyut merah/biru ala lampu polisi, plus lampu sirene kecil di pojok */
+.livecall{border-color:#ff2a2a;animation:siren 0.9s ease-in-out infinite}
+.livecall::before{content:"";position:absolute;top:-7px;left:50%;width:26px;height:9px;margin-left:-13px;border-radius:12px 12px 2px 2px;
+  background:#ff2a2a;box-shadow:0 0 14px 4px rgba(255,42,42,.9);animation:sirenlamp 0.9s ease-in-out infinite;pointer-events:none}
+.livecall::after{content:"";position:absolute;inset:-5px;border-radius:14px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,30,30,.45) 0%,transparent 45%,transparent 55%,rgba(40,90,255,.45) 100%);
+  opacity:0;animation:sirensweep 0.9s linear infinite}
+@keyframes siren{
+  0%,100%{border-color:#ff2a2a;box-shadow:0 0 0 2px rgba(255,42,42,.55),0 0 26px 6px rgba(255,42,42,.85),0 6px 18px rgba(0,0,0,.45);background:rgba(60,10,12,.92)}
+  50%{border-color:#3d6bff;box-shadow:0 0 0 2px rgba(61,107,255,.45),0 0 26px 6px rgba(61,107,255,.7),0 6px 18px rgba(0,0,0,.45);background:rgba(12,18,48,.92)}
+}
+@keyframes sirenlamp{0%,100%{background:#ff2a2a;box-shadow:0 0 16px 5px rgba(255,42,42,.95)}50%{background:#6f1010;box-shadow:0 0 4px 1px rgba(255,42,42,.3)}}
+@keyframes sirensweep{0%,100%{opacity:.9}50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.livecall,.livecall::before,.livecall::after{animation:none}.livecall{border-color:#ff2a2a;box-shadow:0 0 16px 3px rgba(255,42,42,.7)}}
+.livecall .vimg{display:block;width:32px;height:32px;border-radius:50%;object-fit:cover;background:#000;border:1px solid var(--gold);margin:5px 0 0 auto}
+
+.lcmin{position:absolute;top:-8px;right:-8px;width:16px;height:16px;border-radius:50%;border:1px solid var(--gold);background:var(--card);color:var(--gold2);font:700 11px/1 sans-serif;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
+.livecall{padding-right:14px}
+.livecall.mini{max-width:120px;padding:4px 14px 4px 6px;font-size:10px;line-height:1.25;border-radius:10px}
+.lcmin::after{content:"";position:absolute;inset:-8px}
+.livecall.mini .sep,.livecall.mini .vimg{display:none}
+.livecall.mini .pt+.pt{margin-top:3px}
+.say{margin:-6px 0 16px}
+.say .label{display:block;text-align:center;font-size:12px;letter-spacing:.3em;margin-bottom:8px}
+.say textarea{font-size:17px;min-height:64px;max-height:160px;padding:12px}
+.say .srow{display:flex;gap:8px;margin-top:10px}
+.say .srow .btn{min-height:46px;font-size:15px;letter-spacing:.04em}
+.say .srow .btn.ghost{margin-top:0;width:auto;flex:none;padding:0 16px}
+.say .srow #sayTpl{margin-top:0;width:auto;flex:none;padding:0 16px}
+.say .btn.talking{background:linear-gradient(180deg,#e0665d,#a8372f);color:#fff}
+/* tata letak rapi: jarak atas diatur otomatis oleh JS (fitTop) agar overlay tidak menutupi judul */
+.app{padding-top:calc(16px + var(--hdr))}
+.app>*{flex-shrink:0}
+.tools{gap:8px;margin-bottom:12px}
+.tools .chip{font-size:14px;padding:8px 12px;min-height:40px;white-space:nowrap}
+.tools:first-of-type .chip{flex:1 1 auto}
+#minBtn{flex:0 0 auto!important}
+.say{margin:0 0 16px}
+.sub{margin:8px 0 16px}
+.boards{margin:0 0 16px}
+.panel{margin-bottom:0}
+.foot{margin-top:28px}
+body.hasbar .scrollchip{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media (max-width:360px){
+  .tools .chip{font-size:13px;padding:7px 10px}
+  .livecall{max-width:142px;font-size:10.5px}
+  .name{font-size:26px}
+}
+/* v3.33: tampilan aplikasi diperkecil (~15%) */
+.app{max-width:360px;padding-left:14px;padding-right:14px}
+.brand .icon{font-size:34px}
+.brand h1{font-size:21px}
+.brand h2{font-size:10px}
+.sub{font-size:12px;margin:6px 0 12px}
+.panel{padding:11px;border-radius:14px}
+input{font-size:15px;padding:10px;border-radius:10px}
+textarea{font-size:15px;padding:10px;border-radius:10px}
+.qadd input,.qadd textarea{font-size:15px;padding:10px}
+.qadd textarea{min-height:44px}
+.qbtn{font-size:13px;min-height:44px;padding:0 12px}
+.err{font-size:13px;min-height:18px}
+.btn{min-height:42px;font-size:14px;border-radius:11px}
+.say textarea{font-size:15px;min-height:54px;padding:10px}
+.say .srow .btn{min-height:40px;font-size:13px}
+.say .label{font-size:10px}
+.tools .chip,.chip{font-size:12px;padding:6px 10px;min-height:34px}
+.tools:first-of-type .chip{font-size:12px}
+.qlist{max-height:190px}
+.qlist li{font-size:14px;padding:5px 2px}
+.qn{min-width:38px}
+.qinfo{font-size:12px}
+.loader .lens{font-size:52px}
+.loader .txt{font-size:14px}
+.card{padding:18px 14px 14px;border-radius:14px;margin-top:16px}
+.tab{font-size:10px;padding:4px 10px}
+.stamp{font-size:9px;padding:2px 6px}
+.det{font-size:34px}
+.name{font-size:25px}
+.label{font-size:11px}
+.spec{font-size:17px}
+.rule{margin:12px 0}
+.stat .k{font-size:10px}
+.stat .v{font-size:18px}
+.bar{height:9px}
+.rank{font-size:18px}
+.score{font-size:13px}
+.verdict{font-size:13px}
+.alias{font-size:13px}
+.spec2{font-size:13px}
+.vx .box{padding:9px 6px}
+.vx .box b{font-size:10px}
+.vx .vn{font-size:13px}
+.vx .vp{font-size:18px}
+.vx .vt{font-size:12px}
+.wm{font-size:10px}
+.final .label{font-size:12px}
+.final .big{font-size:58px}
+.final .big small{font-size:21px}
+.board ol{font-size:14px}
+.board li{padding:6px 10px}
+.board .md{font-size:17px}
+.board li.m1 .md,.board li.m2 .md,.board li.m3 .md{font-size:23px}
+.board .btn.ghost{min-height:34px;font-size:12px}
+.boards ol{font-size:12px}
+.boards .label{font-size:10px}
+.boards li{padding:6px 7px}
+.boards .md{font-size:12px}
+.boards li.m1 .md,.boards li.m2 .md,.boards li.m3 .md{font-size:15px}
+.boards li.empty{font-size:11px}
+.qtag{font-size:9px;padding:2px 6px}
+.dlabel{font-size:10px}
+.toast{font-size:13px;padding:10px 16px}
+.foot{font-size:10px}
+.scrollchip{font-size:12px}
+.autobar{font-size:12px}
+
+.side{position:fixed;right:6px;top:calc(100px + var(--hdr) + env(safe-area-inset-top,0px));z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-height:calc(100vh - 140px - var(--hdr));max-height:calc(100dvh - 140px - var(--hdr))}
+.side .sidetog{width:40px;min-height:40px;padding:0;font-size:18px;background:var(--card);border-color:var(--gold);color:var(--gold2);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.side .sidebody{display:flex;flex-direction:column;gap:6px;width:168px;padding:8px;overflow-y:auto;background:rgba(22,26,35,.97);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.side .sidebody .chip{width:100%;text-align:left;white-space:normal;flex:none}
+.side{touch-action:auto}
+.side.moved{align-items:flex-start}
+.side .sidetog,.side .grip{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.side.drag .sidetog,.side.drag .grip{cursor:grabbing}
+.side.drag .sidebody{box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 2px var(--gold2)}
+.side .grip{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--gold2);padding:4px 0 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.side .vol{display:block;color:var(--muted);font-size:12px;padding:4px 2px 2px}
+.side .vol input[type=range]{width:100%;padding:0;margin:8px 0 0;height:26px;border:0;background:transparent;box-shadow:none;accent-color:var(--gold);cursor:pointer}
+
+/* kolom tambah-nama cepat (mode antrean), melayang di bawah layar */
+.quickadd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:452px;display:flex;gap:8px;padding:8px;background:var(--card);border:1px solid var(--gold);border-radius:14px;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.quickadd input{flex:1;min-width:0;width:auto;font-size:16px;padding:10px}
+.quickadd .btn{width:auto;flex:none;min-height:44px;padding:0 14px;font-size:14px}
+body.hasqa .app{padding-bottom:168px}
+body.hasqa .autobar{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+body.hasqa .toast{bottom:calc(172px + env(safe-area-inset-bottom,0px))}
+body.hasqa .scrollchip{bottom:calc(216px + env(safe-area-inset-bottom,0px))}
+body.hasqa.hasbar .app{padding-bottom:244px}
+body.hasqa.hasbar .toast{bottom:calc(228px + env(safe-area-inset-bottom,0px))}
+body.hasqa.hasbar .scrollchip{bottom:calc(228px + env(safe-area-inset-bottom,0px))}
+
+/* ===== Tutorial pemula (sorotan ke elemen asli, tanpa data) ===== */
+.rlb{display:block;margin:-8px auto 16px;padding:6px 14px;font:inherit;font-size:12px;font-weight:700;line-height:1.2;border-radius:999px;color:var(--gold2);border:1px solid rgba(212,169,79,.45);background:rgba(212,169,79,.12);cursor:pointer}
+#tutO{position:fixed;inset:0;z-index:90;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5}
+.tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tutf small{flex:1;color:var(--muted);font-size:12px}
+.tutf button{min-height:38px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+.tutf .go{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#1a1405}
+.tutf .sk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:0 12px}
+#tutP{position:fixed;display:none;z-index:80;border:3px solid var(--gold);border-radius:12px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+#tutB{position:fixed;z-index:81;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{pointer-events:auto;flex:none;padding:9px 12px;font:inherit;font-size:12px;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){#tutP{animation:none}#tutH{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="brand">
+    <div class="icon">🔍</div>
+    <h1>INSTING DETEKTIF</h1>
+  </div>
+  <p class="sub" data-i18n="sub">Seberapa hebat kemampuan detektifmu?</p>
+  <button class="rlb" id="tutBtn" type="button" data-i18n="tutBtn">🎓 Cara pakai</button>
+
+  <div class="boards" id="boards">
+    <section class="board" id="vipBoard">
+      <div class="label" data-i18n="vipBoardLbl">👑 VIP TERBARU</div>
+      <ol id="vipList"></ol>
+      <button class="btn ghost" id="resetVip" data-i18n="reset">Reset</button>
+    </section>
+    <section class="board" id="board">
+      <div class="label" data-i18n="topLbl">🏆 SKOR TERTINGGI</div>
+      <ol id="topList"></ol>
+      <button class="btn ghost" id="resetBoard" data-i18n="reset">Reset</button>
+    </section>
+  </div>
+
+  <div class="tools">
+    <button class="chip on" id="tabSingle" data-i18n="tabSingle">👑 Cek Nama VIP</button>
+    <button class="chip" id="tabQueue" data-i18n="tabQueue">Cek Nama</button>
+  </div>
+
+  <section class="panel" id="inputPanel">
+    <div id="singleBox"><input id="nameInput" type="text" maxlength="24" placeholder="Nama detektif VIP" autocomplete="off" aria-label="Masukkan Nama" data-i18n-ph="namePh" data-i18n-aria="nameAria"></div>
+    <div id="queueBox" hidden>
+      <div class="qadd" hidden>
+        <textarea id="queueInput" rows="1" placeholder="Masukkan nama" autocomplete="off" aria-label="Tambah nama ke antrean" data-i18n-ph="queuePh" data-i18n-aria="queueAria"></textarea>
+        <button class="btn qbtn" id="addBtn" data-i18n="addBtn">+ TAMBAH</button>
+      </div>
+      <ol class="qlist" id="qList"></ol>
+      <div class="qinfo" id="qInfo">Antrean kosong</div>
+      <div id="doneBox" hidden>
+        <div class="label dlabel"><span data-i18n="doneLbl">✅ SUDAH DIPROSES</span> (<span id="dCount">0</span>)</div>
+        <ol class="qlist dlist" id="dList"></ol>
+      </div>
+      <button class="btn ghost qreset" id="qReset" data-i18n="qReset">Reset antrean</button>
+    </div>
+    <div class="err" id="err"></div>
+    <button class="btn" id="genBtn">👑 GENERATE VIP</button>
+  </section>
+
+  <section class="loader" id="loader">
+    <div class="lens">🔍</div>
+    <div class="txt" id="loadTxt">ANALYZING...</div>
+  </section>
+
+  <article class="card" id="card" aria-live="polite">
+    <div class="tab" id="rTab">📁 CASE FILE</div>
+    <div class="stamp" id="rStamp">CONFIDENTIAL</div>
+    <div class="det">🕵️</div>
+    <div class="name" id="rName"></div>
+    <div class="alias" id="rAlias" hidden></div>
+    <div class="rank" id="rRank"></div>
+    <div class="score" id="rScore"></div>
+    <div class="verdict" id="rVerdict"></div>
+    <div class="rule"></div>
+    <div class="label" data-i18n="lblSpec">SPESIALISASI</div>
+    <div class="spec" id="rSpec"></div>
+    <div class="spec2" id="rSpec2" hidden></div>
+    <div class="rule"></div>
+    <div id="stats"></div>
+    <div class="vx" id="vipExtra" hidden></div>
+    <div class="rule"></div>
+    <div class="final" id="rFinalBox">
+      <div class="label" data-i18n="lblFinal">SKOR AKHIR</div>
+      <div class="big"><span id="rFinal">0</span><small>/100</small></div>
+    </div>
+    <div class="revisit" data-i18n="revisit">🔄 Cek lagi namamu besok untuk melihat perkembangan statistikmu</div>
+    <div class="ststamp" id="rTime" hidden></div>
+  </article>
+
+  <div class="actions" id="actions">
+    <button class="btn" id="clearBtn" data-i18n="clearBtn">🧹 BERSIHKAN LAYAR</button>
+    
+    <div id="queueFoot" class="panel" hidden>
+      <ol class="qlist" id="qLast" aria-label="Antrean selanjutnya" data-i18n-aria="qLastAria" style="margin:0 0 4px;max-height:none"></ol>
+      <div class="qinfo" id="qInfo2">Antrean kosong</div>
+    </div>
+  </div>
+
+
+  <div class="foot">🔐 CLASSIFIED · 🧩 SOLVE · 📜 CASE CLOSED</div>
+</main>
+<aside class="side" id="side">
+  <button class="chip sidetog" id="minBtn" aria-expanded="false" aria-controls="toolsRow">⚙️</button>
+  <div class="sidebody" id="toolsRow" hidden>
+    <div class="grip" id="sideGrip" data-i18n="gripLbl">⠿ Geser panel</div>
+    <button class="chip" id="soundBtn" aria-pressed="true">🔊 Suara</button>
+    <button class="chip" id="musicBtn" aria-pressed="true" style="display:none">🎵 Musik: nyala</button>
+    <button class="chip" id="autoBtn" aria-pressed="false" hidden>⏭️ Auto-next: mati</button>
+    <button class="chip" id="gapBtn" hidden>⏱️ Jeda: 8 dtk</button>
+    <button class="chip" id="langBtn" aria-label="Bahasa / Language">🌐 Indonesia</button>
+    <label class="vol" style="display:none"><span id="volLbl">🎼 Volume musik: 50%</span><input type="range" id="volRange" min="0" max="100" step="1" value="50" aria-label="Volume musik"></label>
+  </div>
+</aside>
+<button class="chip scrollchip" id="scrollBtn" hidden>⏸ Stop scroll otomatis</button>
+<div class="autobar" id="autoBar" hidden><span id="autoTxt"></span><button class="chip" id="autoStop" data-i18n="autoStop">⏹ Hentikan</button></div>
+<div class="quickadd" id="quickAdd" hidden>
+  <input id="qaInput" type="text" maxlength="24" placeholder="Masukkan nama" autocomplete="off" enterkeyhint="send" aria-label="Tambah nama ke antrean" data-i18n-ph="queuePh" data-i18n-aria="queueAria">
+  <button class="btn qbtn" id="qaBtn" data-i18n="addBtn">+ TAMBAH</button>
+</div>
+<div class="toast" id="toast"></div>
+<audio id="bgm" preload="none" loop></audio>
+
+<script>
+const SPECS_ID = [
+"Investigasi Kasus Orang Hilang","Pemecahan Misteri","Investigasi Kejahatan","Analisis Barang Bukti","Pelacakan Orang Hilang",
+"Investigasi Kasus Lama","Analisis TKP","Membaca Pola Kejahatan","Investigasi Kasus Tak Terpecahkan","Pencarian Petunjuk Tersembunyi",
+"Analisis Dokumen Misterius","Investigasi Identitas","Rekonstruksi Peristiwa","Investigasi Kasus Hilangnya Benda","Analisis Kesaksian",
+"Pelacakan Jejak","Investigasi Misteri Sejarah","Investigasi Kapal Hilang","Investigasi Pesawat Hilang","Investigasi Tempat Misterius",
+"Analisis Sandi dan Kode","Investigasi Foto Misterius","Mencari Hubungan Antarpetunjuk","Investigasi Kasus Tanpa Jawaban","Analisis Kronologi Kejadian",
+"Investigasi Identitas Tersembunyi","Pencarian Bukti yang Terlupakan","Investigasi Peristiwa Aneh","Analisis Motif","Memecahkan Teka-Teki Misterius",
+"Deteksi Kebohongan","Analisis Perilaku","Membaca Bahasa Tubuh","Profiling Pelaku","Menganalisis Motif Tersembunyi",
+"Menghubungkan Bukti yang Terpisah","Menemukan Kontradiksi","Membaca Petunjuk Kecil","Mengurai Misteri Berlapis","Menemukan Bukti Tersembunyi",
+"Misteri Orang Menghilang","Misteri Rumah Kosong","Misteri Foto Lama","Misteri Pesan Rahasia","Misteri Identitas",
+"Misteri Benda Hilang","Misteri Lokasi Terlarang","Misteri Perjalanan Terakhir","Misteri Jejak Terakhir","Misteri Tanpa Saksi",
+"Pemburu Petunjuk","Pembaca Jejak","Pengurai Sandi","Pencari Kebenaran","Pemburu Fakta Tersembunyi",
+"Penelusur Jejak Digital","Pengungkap Identitas","Penyusun Kronologi","Penganalisis Bukti","Pemecah Teka-Teki",
+"Penelusur Titik Terakhir","Pemburu Jejak yang Hilang","Pengungkap Rahasia Lama","Penelusur Kasus Terlupakan","Pemburu Misteri Sejarah",
+"Pengurai Peristiwa Aneh","Penelusur Jejak Masa Lalu","Pengungkap Kisah yang Hilang","Pemburu Petunjuk Terakhir","Penyelidik Kasus Tak Terpecahkan"
+];
+const STATS = [
+  {key:"insting", fail:false},
+  {key:"observasi", fail:false},
+  {key:"keberanian", fail:false},
+  {key:"petunjuk", fail:false},
+  {key:"gagal", fail:true}
+];
+const RANKS = [{min:72},{min:62},{min:48},{min:35},{min:0}];
+const isLegend = r => r.ri === 0, isSial = r => r.ri === RANKS.length - 1;
+/* peluang tiap pangkat (persen), urutan sama dengan RANKS: Legendaris, Elit, Andal, Magang, Sial. Ubah angka ini untuk menyetel peluang */
+const RANK_ODDS = [10,18,29,23,20];
+function pickRank(r){ const sum = RANK_ODDS.reduce((a,b)=>a+b,0); let x = r()*sum; for(let i=0;i<RANK_ODDS.length;i++){ if((x -= RANK_ODDS[i]) < 0) return i; } return RANK_ODDS.length-1; }
+/* ===================== BAHASA / LANGUAGE =====================
+   Tambah bahasa baru: 1) tambahkan ke LANGS, 2) salin blok DATA.en dan I18N.en lalu terjemahkan.
+   Kode "tts" dipakai untuk memilih suara teks-ke-suara (Chrome, Safari, Edge, Android) otomatis. */
+const LANGS = [
+  {code:"id", name:"Indonesia", tts:"id-ID"},
+  {code:"en", name:"English", tts:"en-US"}
+];
+let lang = "id";
+try{ const sl = localStorage.getItem("asd_lang"); if(LANGS.some(l => l.code === sl)) lang = sl; }catch(e){}
+const curLang = () => LANGS.find(l => l.code === lang) || LANGS[0];
+
+const DATA = {
+  id:{
+    specs: SPECS_ID,
+    rankT:["Detektif Legendaris","Detektif Elit","Detektif Andal","Detektif Magang","Detektif Sial"],
+    rankV:[
+      "Kamu jago banget sampai misteri paling rumit pun bisa kamu pecahkan.",
+      "Kamu selalu selangkah lebih maju. Pelaku belum sempat mengelak, kamu sudah tahu jawabannya.",
+      "Kamu bisa diandalkan untuk memecahkan kasus, meski sesekali masih butuh petunjuk tambahan.",
+      "Semangatmu sudah tinggi, tinggal menambah pengalaman dan mengasah kemampuan.",
+      "Petunjuk sudah ada di depan mata, tapi entah bagaimana kamu tetap melewatkannya."
+    ],
+    verdicts:{
+      genius:"Kemampuanmu luar biasa, tapi sesekali kamu salah langkah di saat yang paling genting. Jenius yang agak ceroboh.",
+      coin:"Kasus bisa selesai di tanganmu, bisa juga makin kusut. Semuanya tergantung hari itu.",
+      steady:"Kamu hampir tidak pernah salah langkah. Rekan-rekanmu pasti diam-diam iri."
+    },
+    stat:{
+      insting:{l:"Insting", s:"INSTING"},
+      observasi:{l:"Observasi", s:"OBSERVASI"},
+      keberanian:{l:"Keberanian", s:"KEBERANIAN"},
+      petunjuk:{l:"Keahlian Membaca Petunjuk", s:"MEMBACA PETUNJUK"},
+      gagal:{l:"Tingkat Kegagalan", s:"TINGKAT KEGAGALAN"},
+      ketelitian:{l:"Ketelitian", s:"KETELITIAN"},
+      ketenangan:{l:"Ketenangan", s:"KETENANGAN"},
+      logika:{l:"Analisis Logika", s:"ANALISIS LOGIKA"}
+    },
+    strong:{
+      insting:"Instingmu mencium kejanggalan sebelum orang lain sadar ada yang salah.",
+      observasi:"Matamu menangkap detail kecil yang orang lain lewatkan begitu saja.",
+      keberanian:"Kamu berani masuk ke tempat yang membuat penyelidik lain mundur.",
+      petunjuk:"Petunjuk paling samar pun kamu baca seperti halaman buku yang terbuka.",
+      ketelitian:"Tidak ada satu pun bukti yang lolos dari catatanmu.",
+      ketenangan:"Di situasi paling genting, kepalamu tetap dingin.",
+      logika:"Potongan teka-teki yang terpisah selalu kamu susun menjadi satu cerita utuh."
+    },
+    softStrong:"Ini sisi terkuatmu saat ini, dan masih sangat bisa diasah.",
+    weak:["Masih kuat, tapi ini yang paling bisa diasah","Masih bisa diasah lagi","Perlu dilatih lagi"],
+    aliasA:["Elang","Serigala","Gagak","Rubah","Bayangan","Kabut","Lentera","Kompas"],
+    aliasB:["Senyap","Malam","Tajam","Sunyi","Gelap","Terakhir","Tersembunyi","Pemburu"],
+    aliasRev:false,
+    kasus:[
+      "Orang hilang tanpa jejak terakhir","Rumah kosong dengan pesan rahasia","Foto lama yang menyimpan petunjuk",
+      "Kapal atau pesawat yang lenyap","Sandi dan kode yang belum terpecahkan","Kasus lama yang ditutup terlalu cepat",
+      "Kesaksian yang saling bertentangan","Lokasi terlarang penuh teka-teki"
+    ]
+  },
+  en:{
+    specs:[
+      "Missing Persons Case Investigation","Mystery Solving","Crime Investigation","Evidence Analysis","Missing Person Tracking",
+      "Cold Case Investigation","Crime Scene Analysis","Crime Pattern Reading","Unsolved Case Investigation","Hidden Clue Hunting",
+      "Mysterious Document Analysis","Identity Investigation","Event Reconstruction","Missing Object Case Investigation","Witness Testimony Analysis",
+      "Trail Tracking","Historical Mystery Investigation","Missing Ship Investigation","Missing Aircraft Investigation","Mysterious Place Investigation",
+      "Cipher and Code Analysis","Mysterious Photo Investigation","Connecting the Clues","Unanswered Case Investigation","Incident Timeline Analysis",
+      "Hidden Identity Investigation","Forgotten Evidence Hunting","Strange Event Investigation","Motive Analysis","Solving Mysterious Riddles",
+      "Lie Detection","Behavior Analysis","Body Language Reading","Offender Profiling","Hidden Motive Analysis",
+      "Linking Scattered Evidence","Spotting Contradictions","Reading Small Clues","Unraveling Layered Mysteries","Uncovering Hidden Evidence",
+      "Mystery of Vanishing People","Mystery of the Empty House","Mystery of the Old Photo","Mystery of the Secret Message","Mystery of Identity",
+      "Mystery of the Lost Object","Mystery of the Forbidden Place","Mystery of the Final Journey","Mystery of the Last Trace","Mystery Without Witnesses",
+      "Clue Hunter","Trail Reader","Cipher Decoder","Truth Seeker","Hidden Fact Hunter",
+      "Digital Footprint Tracer","Identity Unmasker","Timeline Builder","Evidence Analyst","Riddle Solver",
+      "Last-Known-Location Tracer","Lost Trail Hunter","Old Secret Unveiler","Forgotten Case Tracer","Historical Mystery Hunter",
+      "Strange Event Unraveler","Past Trail Tracer","Lost Story Unveiler","Last Clue Hunter","Unsolved Case Investigator"
+    ],
+    rankT:["Legendary Detective","Elite Detective","Reliable Detective","Rookie Detective","Unlucky Detective"],
+    rankV:[
+      "You're so good that even the most tangled mystery gives way to you.",
+      "You're always one step ahead. The culprit hasn't even dodged yet, and you already know the answer.",
+      "You can be counted on to crack cases, even if you still need an extra hint now and then.",
+      "Your enthusiasm is already high; you just need more experience and sharper skills.",
+      "The clue is right in front of you, yet somehow you still missed it."
+    ],
+    verdicts:{
+      genius:"Your skill is extraordinary, but now and then you slip at the most critical moment. A slightly careless genius.",
+      coin:"A case can be solved in your hands, or end up even more tangled. It all depends on the day.",
+      steady:"You almost never misstep. Your colleagues must be quietly jealous."
+    },
+    stat:{
+      insting:{l:"Instinct", s:"INSTINCT"},
+      observasi:{l:"Observation", s:"OBSERVATION"},
+      keberanian:{l:"Courage", s:"COURAGE"},
+      petunjuk:{l:"Clue-Reading Skill", s:"CLUE READING"},
+      gagal:{l:"Failure Rate", s:"FAILURE RATE"},
+      ketelitian:{l:"Precision", s:"PRECISION"},
+      ketenangan:{l:"Composure", s:"COMPOSURE"},
+      logika:{l:"Logical Analysis", s:"LOGICAL ANALYSIS"}
+    },
+    strong:{
+      insting:"Your instinct smells something off before anyone else realizes anything is wrong.",
+      observasi:"Your eyes catch small details that everyone else simply overlooks.",
+      keberanian:"You dare to enter places that make other investigators back off.",
+      petunjuk:"Even the faintest clue reads to you like an open page of a book.",
+      ketelitian:"Not a single piece of evidence slips past your notes.",
+      ketenangan:"In the tensest situations, your head stays cool.",
+      logika:"You always assemble scattered puzzle pieces into one complete story."
+    },
+    softStrong:"This is your strongest side right now, and it can still be sharpened a lot.",
+    weak:["Still strong, but this has the most room to improve","Still room to sharpen","Needs more training"],
+    aliasA:["Eagle","Wolf","Raven","Fox","Shadow","Mist","Lantern","Compass"],
+    aliasB:["Silent","Midnight","Sharp","Hushed","Dark","Final","Hidden","Hunting"],
+    aliasRev:true,
+    kasus:[
+      "Missing person with no last trace","Empty house with a secret message","Old photo that hides clues",
+      "A ship or plane that vanished","Unsolved ciphers and codes","Old case closed too quickly",
+      "Conflicting testimonies","Forbidden location full of puzzles"
+    ]
+  }
+};
+const SPEC_N = SPECS_ID.length, ALIAS_N = DATA.id.aliasA.length, KASUS_N = DATA.id.kasus.length;
+const D = () => DATA[lang] || DATA.id;
+const sLabel = k => D().stat[k].l;
+const sShort = k => D().stat[k].s;
+const weakNote = v => { const w = D().weak; return v >= 70 ? w[0] : v >= 50 ? w[1] : w[2]; };
+
+const I18N = {
+id:{
+  sub:"Seberapa hebat kemampuan detektifmu?", tutBtn:"🎓 Cara pakai",
+  lcPt:"👑 Dapatkan <b>VIP</b> untuk hasil yang lebih lengkap", lcCoin:"🪙 10 koin", lcMinAria:"Perkecil papan", lcMaxAria:"Perbesar papan",
+  sayLbl:"💬 BILIK INTERAKSI", sayPh:"Ketik pesan untuk penonton…", sayAria:"Tulisan yang akan dibacakan",
+  sayTplAria:"Isi template sambutan", sayTplTitle:"Template sambutan", sayClearAria:"Hapus tulisan",
+  sayGo:"🗣️ INTERAKSI", sayStop:"⏹ HENTIKAN",
+  sayTpl:"Welcome, silakan komen nama mu untuk cek kemampuan detektif mu",
+  sayNeed:"Ketik tulisan dulu", sayTplToast:"Template sambutan terisi",
+  vipBoardLbl:"👑 VIP TERBARU", topLbl:"🏆 SKOR TERTINGGI", reset:"Reset", empty:"Belum ada",
+  tabSingle:"👑 Cek Nama VIP", tabQueue:"Cek Nama", minClose:"➖ Ciutkan", minOpen:"⚙️ Buka",
+  soundOn:"🔊 Suara", soundOff:"🔇 Senyap", musicOn:"🎵 Musik: nyala", musicHint:"🎵 Ketuk layar sekali untuk menyalakan musik", musicOff:"🚫 Musik: mati", revisit:"🔄 Cek lagi namamu besok untuk melihat perkembangan statistikmu", volLbl:"🎼 Volume musik: {n}%", aiVolLbl:"🗣️ Volume suara AI: {n}%", aiVolAria:"Volume suara AI", sideTitle:"Pengaturan", gripLbl:"⠿ Geser panel", sidePosReset:"Posisi panel dikembalikan",
+  voiceNA:"🗣️ Bacakan: tidak didukung", voiceOn:"🗣️ Bacakan: nyala", voiceOff:"🗣️ Bacakan: mati",
+  autoOn:"⏭️ Auto-next: nyala", autoOff:"⏭️ Auto-next: mati", gap:"⏱️ Jeda: {n} dtk",
+  namePh:"Nama detektif VIP", nameAria:"Masukkan Nama", queuePh:"Masukkan nama", queueAria:"Tambah nama ke antrean",
+  addBtn:"+ TAMBAH", doneLbl:"✅ SUDAH DIPROSES", qReset:"Reset antrean", qResetSure:"Tekan lagi untuk menghapus semua",
+  genVip:"👑 GENERATE VIP", genQ:"▶ GENERATE",
+  twinTag:"kembar", delAria:"Hapus {name}", qEmpty:"Antrean kosong", qLastAria:"Antrean selanjutnya",
+  qInfo:"Sisa antrean: {n} nama. GENERATE akan memproses No. {no}",
+  errName:"Masukkan nama terlebih dahulu.", errQueue:"Antrean kosong. Tambahkan nama dulu.", errAdd:"Ketik nama dulu, lalu tekan Tambah.",
+  qAddedN:"{n} nama masuk antrean", qAdded1:"Masuk antrean No. {no} · {name}", qDup:" ⚠️ {n} nama kembar diberi nomor pembeda",
+  twinToast:"Nama kembar: ditampilkan sebagai {name}",
+  waitGen:"Tunggu proses generate selesai dulu", waitDone:"Tunggu proses selesai dulu",
+  cleared:"Layar dibersihkan ✔", qAlready:"Antrean sudah kosong", qResetDone:"Antrean direset, nomor mulai dari 1",
+  boardReset:"Papan skor direset", vipReset:"Papan VIP direset",
+  autoWaitBar:"⏳ Antrean selesai. Nama baru diproses otomatis", autoWaitToast:"Antrean selesai ✔ Menunggu nama baru",
+  autoNextBar:"⏭️ Berikutnya No. {no} · {name} dalam {n} dtk", autoFin:"Antrean selesai",
+  reading:"🗣️ Membacakan hasil…", autoStop:"⏹ Hentikan", autoStopped:"Dihentikan. Tekan GENERATE untuk lanjut",
+  autoToggleOn:"Auto-next nyala. Tekan GENERATE sekali untuk mulai", autoToggleOff:"Auto-next mati", gapToast:"Jeda antar nomor {n} detik",
+  scrollStop:"⏸ Stop scroll otomatis", scrollGo:"▶ Lanjutkan scroll otomatis", scrollOnToast:"Scroll otomatis dilanjutkan", scrollOffToast:"Scroll otomatis dihentikan",
+  posReset:"Posisi papan dikembalikan", showErr:"Terjadi kesalahan saat menampilkan hasil",
+  noTts:"Browser ini belum mendukung suara. Coba buka file ini di browser lain yang lebih baru.",
+  noVoice:"Suara Indonesia belum terpasang. Pasang lewat Pengaturan > Teks-ke-suara > Bahasa Indonesia",
+  noVoiceMix:"Suara Inggris belum terpasang, kata bahasa Inggris akan dibaca dengan logat Indonesia. Pasang lewat Pengaturan > Teks-ke-suara > English",
+  voiceOnToast:"Hasil akan dibacakan otomatis", voiceOffToast:"Pembacaan otomatis dimatikan",
+  copied:"Hasil disalin ✔", copyFail:"Gagal menyalin, coba lagi",
+  langSet:"Bahasa: {name}",
+  queueNoLbl:"Antrean No. {n}", lblSpec:"SPESIALISASI", lblFinal:"SKOR AKHIR", specSupport:"Spesialisasi pendukung: {s}",
+  lblStrong:"KEKUATAN UTAMA", lblWeak:"TITIK BUTA", lblCase:"KASUS YANG COCOK",
+  stampLegend:"LEGENDARIS ★", stampSial:"SIAL 💀",
+  clearBtn:"🧹 BERSIHKAN LAYAR", vipNoteB:"👑 ID CARD HANYA TERSEDIA UNTUK VIP", vipNoteS:"Mau punya kartu identitas detektif sendiri? Jadilah VIP dan generate namamu!",
+  idcTitle:"KARTU IDENTITAS DETEKTIF", idcVerified:"★ TERVERIFIKASI ★", idcIdLbl:"ID DETEKTIF", idcSupport:"PENDUKUNG",
+  shotMsg:"SILAKAN DI SCREENSHOT TUAN DAN TERIMA KASIH",
+  shotCd:'Layar menutup otomatis dalam <b id="shotCd">10</b> detik',
+  spQueue:"Antrean nomor {n}.", spTwin:"kembar ke-{n}", spAlias:"Julukan, {a}.", spRank:"Pangkat {r}.", spLegend:"Luar biasa!", spSial:"Aduh.",
+  spSpec:"Spesialisasi, {s}.", spSpec2:"Spesialisasi pendukung, {s}.", spStat:"{l}, {v} persen.",
+  spStrong:"Kekuatan utama, {l}, {v} persen. {note}", spWeak:"Titik buta, {l}, {v} persen. {note}.",
+  spCase:"Kasus yang cocok, {k}.", spFinal:"Skor akhir, {s} dari 100.",
+  btName:"Nama", btId:"ID Detektif", btAlias:"Julukan", btRank:"Pangkat", btSpec:"Spesialisasi", btSupport:"Pendukung",
+  btStrong:"Kekuatan utama", btWeak:"Titik buta", btCase:"Kasus yang cocok", btFinal:"SKOR AKHIR"
+},
+en:{
+  sub:"How good is your detective skill?", tutBtn:"🎓 How to use",
+  lcPt:"👑 Get <b>VIP</b> for fuller results", lcCoin:"🪙 10 coins", lcMinAria:"Shrink panel", lcMaxAria:"Enlarge panel",
+  sayLbl:"💬 INTERACTION BOOTH", sayPh:"Type a message for the viewers…", sayAria:"Text to be read aloud",
+  sayTplAria:"Fill in the welcome template", sayTplTitle:"Welcome template", sayClearAria:"Clear text",
+  sayGo:"🗣️ INTERACT", sayStop:"⏹ STOP",
+  sayTpl:"Welcome! Comment your name to check your detective skill.",
+  sayNeed:"Type some text first", sayTplToast:"Welcome template filled in",
+  vipBoardLbl:"👑 LATEST VIP", topLbl:"🏆 TOP SCORES", reset:"Reset", empty:"None yet",
+  tabSingle:"👑 Check VIP Name", tabQueue:"Check Name", minClose:"➖ Collapse", minOpen:"⚙️ Open",
+  soundOn:"🔊 Sound", soundOff:"🔇 Muted", musicOn:"🎵 Music: on", musicHint:"🎵 Tap the screen once to start the music", musicOff:"🚫 Music: off", revisit:"🔄 Check your name again tomorrow to see how your stats progress", volLbl:"🎼 Music volume: {n}%", aiVolLbl:"🗣️ AI voice volume: {n}%", aiVolAria:"AI voice volume", sideTitle:"Settings", gripLbl:"⠿ Drag panel", sidePosReset:"Panel position restored",
+  voiceNA:"🗣️ Read aloud: not supported", voiceOn:"🗣️ Read aloud: on", voiceOff:"🗣️ Read aloud: off",
+  autoOn:"⏭️ Auto-next: on", autoOff:"⏭️ Auto-next: off", gap:"⏱️ Gap: {n} s",
+  namePh:"VIP detective name", nameAria:"Enter name", queuePh:"Enter name", queueAria:"Add name to queue",
+  addBtn:"+ ADD", doneLbl:"✅ PROCESSED", qReset:"Reset queue", qResetSure:"Press again to delete all",
+  genVip:"👑 GENERATE VIP", genQ:"▶ GENERATE",
+  twinTag:"twin", delAria:"Remove {name}", qEmpty:"Queue is empty", qLastAria:"Next in queue",
+  qInfo:"{n} name(s) left in queue. GENERATE will process No. {no}",
+  errName:"Please enter a name first.", errQueue:"The queue is empty. Add a name first.", errAdd:"Type a name first, then press Add.",
+  qAddedN:"{n} names added to the queue", qAdded1:"Added to queue No. {no} · {name}", qDup:" ⚠️ {n} duplicate name(s) given a distinguishing number",
+  twinToast:"Duplicate name: shown as {name}",
+  waitGen:"Please wait for generation to finish", waitDone:"Please wait until it finishes",
+  cleared:"Screen cleared ✔", qAlready:"The queue is already empty", qResetDone:"Queue reset, numbering restarts from 1",
+  boardReset:"Score board reset", vipReset:"VIP board reset",
+  autoWaitBar:"⏳ Queue finished. New names are processed automatically", autoWaitToast:"Queue finished ✔ Waiting for new names",
+  autoNextBar:"⏭️ Next: No. {no} · {name} in {n} s", autoFin:"Queue finished",
+  reading:"🗣️ Reading the result…", autoStop:"⏹ Stop", autoStopped:"Stopped. Press GENERATE to continue",
+  autoToggleOn:"Auto-next on. Press GENERATE once to start", autoToggleOff:"Auto-next off", gapToast:"Gap between numbers: {n} seconds",
+  scrollStop:"⏸ Stop auto scroll", scrollGo:"▶ Resume auto scroll", scrollOnToast:"Auto scroll resumed", scrollOffToast:"Auto scroll stopped",
+  posReset:"Panel position restored", showErr:"An error occurred while showing the result",
+  noTts:"This browser doesn't support speech yet. Try opening this file in a newer browser.",
+  noVoice:"English voice isn't installed. Install it via Settings > Text-to-speech > English",
+  voiceOnToast:"Results will be read aloud automatically", voiceOffToast:"Auto read-aloud turned off",
+  copied:"Result copied ✔", copyFail:"Copy failed, please try again",
+  langSet:"Language: {name}",
+  queueNoLbl:"Queue No. {n}", lblSpec:"SPECIALTY", lblFinal:"FINAL SCORE", specSupport:"Supporting specialty: {s}",
+  lblStrong:"MAIN STRENGTH", lblWeak:"BLIND SPOT", lblCase:"BEST-FIT CASES",
+  stampLegend:"LEGENDARY ★", stampSial:"UNLUCKY 💀",
+  clearBtn:"🧹 CLEAR SCREEN", vipNoteB:"👑 ID CARD IS FOR VIPs ONLY", vipNoteS:"Want your own detective ID card? Become a VIP and generate your name!",
+  idcTitle:"DETECTIVE IDENTITY CARD", idcVerified:"★ VERIFIED ★", idcIdLbl:"DETECTIVE ID", idcSupport:"SUPPORTING",
+  shotMsg:"PLEASE TAKE A SCREENSHOT AND THANK YOU",
+  shotCd:'Screen closes automatically in <b id="shotCd">10</b> seconds',
+  spQueue:"Queue number {n}.", spTwin:"number {n}", spAlias:"Nickname, {a}.", spRank:"Rank, {r}.", spLegend:"Incredible!", spSial:"Ouch.",
+  spSpec:"Specialty, {s}.", spSpec2:"Supporting specialty, {s}.", spStat:"{l}, {v} percent.",
+  spStrong:"Main strength, {l}, {v} percent. {note}", spWeak:"Blind spot, {l}, {v} percent. {note}.",
+  spCase:"Best-fit cases, {k}.", spFinal:"Final score, {s} out of 100.",
+  btName:"Name", btId:"Detective ID", btAlias:"Nickname", btRank:"Rank", btSpec:"Specialty", btSupport:"Supporting",
+  btStrong:"Main strength", btWeak:"Blind spot", btCase:"Best-fit cases", btFinal:"FINAL SCORE"
+}
+};
+/* terjemahan teks: tx("kunci", {n:3}) mengganti {n}. Kunci yang belum diterjemahkan jatuh ke bahasa Indonesia */
+function tx(k, v){
+  let str = I18N[lang] && I18N[lang][k];
+  if(str == null) str = I18N.id[k];
+  if(str == null) return k;
+  return v ? str.replace(/\{(\w+)\}/g, (m, n) => v[n] != null ? v[n] : m) : str;
+}
+/* salinan hasil dengan semua teks sesuai bahasa aktif. Data asli (current) hanya menyimpan nomor/indeks,
+   jadi bahasa bisa diganti kapan saja tanpa generate ulang */
+function loc(r){
+  const d = D(), o = Object.assign({}, r);
+  o.rank = d.rankT[r.ri];
+  o.verdict = r.vk ? d.verdicts[r.vk] : d.rankV[r.ri];
+  o.spec = d.specs[r.si];
+  if(r.vip){
+    o.spec2 = d.specs[r.s2i];
+    const A = d.aliasA[r.ai], B = d.aliasB[r.bi];
+    o.alias = d.aliasRev ? B + " " + A : A + " " + B;
+    o.kasus = d.kasus[r.ki];
+    o.strong = {key:r.strong.key, v:r.strong.v, label:d.stat[r.strong.key].l};
+    o.strongNote = r.strong.v >= 70 ? d.strong[r.strong.key] : d.softStrong;
+    o.weak = {key:r.weak.key, v:r.weak.v, label:d.stat[r.weak.key].l};
+  }
+  return o;
+}
+
+const __nil = {}; const $ = id => document.getElementById(id) || (__nil[id] || (__nil[id] = Object.assign(document.createElement("div"), {value:"", checked:false})));
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mode = "single", sound = true, current = null, busy = false, tickT = null;
+let board = new Map(), vipBoard = [];
+try{ sound = localStorage.getItem("asd_sound") !== "0"; board = new Map(JSON.parse(localStorage.getItem("asd_board") || "[]")); }catch(e){}
+try{ vipBoard = JSON.parse(localStorage.getItem("asd_vip") || "[]"); if(!Array.isArray(vipBoard)) vipBoard = []; }catch(e){ vipBoard = []; }
+
+
+function cryptoRand(){
+  try{ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
+  catch(e){ return Math.random(); }
+}
+
+/* hasil dikunci per nama: nama yang sama (huruf besar/kecil, spasi, @ diabaikan) selalu menghasilkan profil yang sama.
+   Nama lain, misalnya "randi putra", menghasilkan profil yang berbeda. Hasil juga sama di mode VIP maupun antrean, dan di bahasa apa pun. */
+/* kunci hari (tanggal di jam HP). Berganti tepat tengah malam waktu perangkat, sehingga semua hasil nama ikut berubah tiap hari */
+function dayKey(){ const d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function seededRand(key){
+  let h = 1779033703 ^ key.length;
+  const str = "titikhilangs|" + dayKey() + "|" + key;
+  for(let i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+  let a = h >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); a ^= (h ^ (h >>> 16)) >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* suara dan getar */
+let ac;
+function beep(f,d,t,v,type){
+  if(!sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended") ac.resume();
+    const o=ac.createOscillator(), g=ac.createGain(), s=ac.currentTime+(t||0);
+    o.type=type||"triangle"; o.frequency.value=f;
+    g.gain.setValueAtTime(v||.08,s); g.gain.exponentialRampToValueAtTime(.0001,s+d);
+    o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s+d);
+  }catch(e){}
+}
+/* iOS/Safari: AudioContext harus dibuat/dilanjutkan langsung di dalam sentuhan pengguna */
+function unlockAudio(){
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state === "suspended") ac.resume();
+  }catch(e){}
+}
+function buzz(p){
+  if(!sound) return;
+  try{ if(window.parent && window.parent !== window && window.parent.nativeVibrate){ window.parent.nativeVibrate(p); return; } }catch(e){}
+  if(navigator.vibrate){ try{navigator.vibrate(p)}catch(e){} }
+}
+
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2400);
+}
+
+/* suara pembaca hasil (Web Speech API bawaan perangkat, tanpa server) */
+const TTS = false;
+let voiceOn = false, warnedVoice = {};
+try{ voiceOn = localStorage.getItem("asd_voice") === "1"; }catch(e){}
+/* Pilih suara sesuai bahasa yang dipilih. Android sering memakai kode lama "in-ID" untuk Indonesia, jadi dicek juga.
+   Urutan prioritas: locale persis (id-ID / en-US) lalu suara lokal di perangkat (lebih stabil, tidak terpotong). */
+const _pvCache = {};
+function pickVoice(code){
+  try{
+    const n = speechSynthesis.getVoices().length, key = (code || lang) + ":" + n;
+    if(!n) return pickVoiceRaw(code);
+    if(!(key in _pvCache)) _pvCache[key] = pickVoiceRaw(code);
+    return _pvCache[key];
+  }catch(e){ return null; }
+}
+function pickVoiceRaw(code){
+  try{
+    const vs = speechSynthesis.getVoices(), L = (code && LANGS.find(l => l.code === code)) || curLang();
+    const isMine = v => {
+      const l = (v.lang || "").replace("_","-").toLowerCase();
+      if(L.code === "id") return /^(id|in|ind)(-|$)/.test(l) || /indonesia|bahasa/i.test(v.name || "");
+      return l.split("-")[0] === L.code;
+    };
+    const exact = v => {
+      const l = (v.lang || "").replace("_","-").toLowerCase();
+      return L.code === "id" ? /^(id|in)-id$/.test(l) : l === L.tts.toLowerCase();
+    };
+    const c = vs.filter(isMine);
+    if(!c.length) return null;
+    const score = v => (exact(v) ? 4 : 0) + (v.localService ? 2 : 0) + (v.default ? 1 : 0);
+    return c.slice().sort((a,b) => score(b) - score(a))[0];
+  }catch(e){ return null; }
+}
+const ttsCode = () => curLang().tts;
+
+/* ===== kata bahasa Inggris di dalam kalimat Indonesia =====
+   Di mode Indonesia, kata-kata di daftar EN_WORDS dibacakan dengan suara Inggris (jadi "Welcome" dibaca "welkam", bukan "welkom").
+   Tambah kata sendiri ke daftar ini (huruf kecil, pisahkan dengan spasi).
+   Cara cepat: apit kata/frasa dengan tanda bintang, misalnya *good morning*, supaya pasti dibaca Inggris. */
+const EN_WORDS = new Set(("welcome hello hi hey thanks thank you please sorry good morning night bye " +
+  "skill skills generate support screenshot live like share comment follow subscribe gift chat game " +
+  "viewer viewers streamer host vip card profiling digital online offline giveaway challenge detective next").split(/\s+/));
+function mixSegments(text){
+  if(lang !== "id") return [{t:text, code:lang}];
+  const out = []; let cur = null;
+  const push = (t, code) => { if(cur && cur.code === code) cur.t += t; else out.push(cur = {t, code}); };
+  text.split(/(\*[^*]+\*)/).forEach(piece => {
+    if(!piece) return;
+    if(/^\*[^*]+\*$/.test(piece)){ push(piece.slice(1,-1), "en"); return; }
+    piece.split(/(\s+)/).forEach(chunk => {
+      if(!chunk) return;
+      if(/^\s+$/.test(chunk)){ push(chunk, cur ? cur.code : "id"); return; }
+      const core = chunk.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, "");
+      push(chunk, (EN_WORDS.has(core.toLowerCase()) || core === "ID") ? "en" : "id");
+    });
+  });
+  return out;
+}
+/* ubah satu kalimat menjadi beberapa ucapan: tiap bagian memakai suara sesuai bahasanya */
+function mkUtts(text){
+  return mixSegments(text).filter(g => g.t.trim()).map(g => {
+    const L = LANGS.find(l => l.code === g.code) || curLang();
+    const u = new SpeechSynthesisUtterance(g.t.trim());
+    const v = pickVoice(L.code);
+    u.lang = L.tts; u.rate = .95; u.pitch = .9; u.volume = aiVol;
+    if(v){ u.voice = v; u.lang = v.lang; }
+    else if(L.code !== lang && !warnedVoice[L.code]){ warnedVoice[L.code] = true; toast(tx("noVoiceMix")); }
+    return u;
+  });
+}
+/* urutan bacaan sama persis dengan urutan kartu dari atas ke bawah, satu kalimat per bagian */
+const spk = n => String(n).replace(/\s#(\d+)$/, (m, d) => " " + tx("spTwin", {n:d}));
+function speechParts(raw){
+  /* tiap bagian: [kalimat, elemen di kartu yang sedang dibacakan]. Urutan sama dengan kartu dari atas ke bawah */
+  const r = loc(raw);
+  const p = [], st = $("stats").querySelectorAll(".stat"), ex = $("vipExtra").children;
+  const add = (str, el) => p.push([str, el]);
+  if(r.no) add(tx("spQueue", {n:r.no}), $("rScore"));
+  add(spk(r.name) + ".", $("rName"));
+  if(r.vip) add(tx("spAlias", {a:r.alias}), $("rAlias"));
+  add(tx("spRank", {r:r.rank}) + (isLegend(r) ? " " + tx("spLegend") : isSial(r) ? " " + tx("spSial") : ""), $("rRank"));
+  add(r.verdict, $("rVerdict"));
+  add(tx("spSpec", {s:r.spec}), $("rSpec"));
+  if(r.vip) add(tx("spSpec2", {s:r.spec2}), $("rSpec2"));
+  (r.vip ? VSTATS : STATS).forEach((x,i) => add(tx("spStat", {l:sLabel(x.key), v:r[x.key]}), st[i]));
+  if(r.vip){
+    add(tx("spStrong", {l:r.strong.label, v:r.strong.v, note:r.strongNote}), ex[0]);
+    add(tx("spWeak", {l:r.weak.label, v:r.weak.v, note:weakNote(r.weak.v)}), ex[1]);
+    add(tx("spCase", {k:r.kasus}), ex[2]);
+  }
+  add(tx("spFinal", {s:r.score}), $("rFinalBox"));
+  return p;
+}
+/* sorot dan gulir otomatis ke bagian yang sedang dibacakan (hanya bila belum terlihat nyaman) */
+let readEl = null, scrollFollow = true, autoRun = false;
+/* selama nama diketik (kolom aktif + disentuh/diketik < 8 dtk), halaman tidak digulir otomatis; suara tetap jalan */
+let typingAt = 0;
+const TYPING_IDS = ["queueInput","qaInput","nameInput"];
+function isTyping(){
+  const a = document.activeElement;
+  return !!a && TYPING_IDS.includes(a.id) && Date.now() - typingAt < 8000;
+}
+try{ scrollFollow = localStorage.getItem("asd_follow") !== "0"; }catch(e){}
+function scrollToRead(el){
+  try{
+    if(isTyping()) return;
+    const b = el.getBoundingClientRect(), h = window.innerHeight || 700;
+    if(b.top < h*0.15 || b.bottom > h*0.78){
+      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({behavior: calm ? "auto" : "smooth", block:"center"});
+    }
+  }catch(e){}
+}
+function readAt(el){
+  if(readEl){ try{ readEl.classList.remove("reading"); }catch(e){} }
+  readEl = el || null;
+  $("scrollBtn").hidden = !el;   /* tombol stop/lanjutkan scroll hanya muncul saat hasil dibacakan */
+  if(!el) return;
+  try{ el.classList.add("reading"); }catch(e){}
+  if(scrollFollow) scrollToRead(el);
+}
+function paintScroll(){
+  $("scrollBtn").textContent = scrollFollow ? tx("scrollStop") : tx("scrollGo");
+  $("scrollBtn").classList.toggle("paused", !scrollFollow);
+}
+/* dipanggil dari panel ⚙️ Beranda */
+window.__setFollow = v => { scrollFollow = !!v; try{ localStorage.setItem("asd_follow", scrollFollow ? "1" : "0"); }catch(e){} paintScroll(); };
+/* setelah hasil selesai dibacakan, gulir ke bawah sampai tombol/promosi ID CARD VIP terlihat penonton */
+function scrollToPromo(r){
+  try{
+    if(!scrollFollow || current !== r || $("shot") || isTyping()) return;
+    const el = $("clearBtn");
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({behavior: calm ? "auto" : "smooth", block:"center"});
+  }catch(e){}
+}
+function stopSpeak(){ readAt(null); if(TTS){ try{ speechSynthesis.cancel(); }catch(e){} } }
+/* iOS/Safari hanya mengizinkan suara setelah sentuhan pengguna, jadi diaktifkan saat tombol ditekan */
+function primeSpeak(){
+  if(!TTS) return;
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
+}
+function speak(r, tries, onDone){
+  if(!r) return;
+  if(!TTS){ if(onDone) onDone(); return; }
+  tries = tries || 0;
+  try{
+    /* daftar suara kadang baru terisi sesaat setelah halaman dibuka */
+    if(!speechSynthesis.getVoices().length && tries < 4){ setTimeout(()=>speak(r, tries+1, onDone), 300); return; }
+    speechSynthesis.cancel();
+    const v = pickVoice();
+    if(!v && !warnedVoice[lang]){ warnedVoice[lang] = true; toast(tx("noVoice")); }
+    let fin = false, started = false, w1 = null, w2 = null;
+    const finish = () => { if(fin) return; fin = true; clearTimeout(w1); clearTimeout(w2); readAt(null);
+      if(started) setTimeout(()=>scrollToPromo(r), 500);
+      if(onDone) onDone(); };
+    const parts = speechParts(r);
+    /* antrean ucapan berjalan berurutan; kalimat pendek juga mencegah suara terpotong di Android */
+    parts.forEach(([t, el], i) => {
+      const us = mkUtts(t);
+      us.forEach((u, k) => {
+        if(k === 0) u.onstart = () => { if(i === 0) started = true; readAt(el); };
+        if(i === parts.length - 1 && k === us.length - 1){
+          u.onend = finish;
+          u.onerror = e => { if(!e || (e.error !== "canceled" && e.error !== "interrupted")) finish(); };
+        }
+        speechSynthesis.speak(u);
+      });
+    });
+    /* cadangan: kalau suara tidak pernah mulai (diblokir browser) atau macet, lanjut juga */
+    if(onDone){ w1 = setTimeout(()=>{ if(!started) finish(); }, 6000); w2 = setTimeout(finish, 90000); }
+  }catch(e){ if(onDone) onDone(); }
+}
+if(TTS){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }catch(e){} }
+
+/* antrean: nama hanya masuk daftar bernomor, hasil dibuat saat NEXT */
+let queue = [], ticket = 0, done = [];
+try{ const q = JSON.parse(localStorage.getItem("asd_queue") || "null"); if(q){ queue = q.items || []; ticket = q.ticket || 0; done = Array.isArray(q.done) ? q.done : []; } }catch(e){}
+function saveQ(){ try{ localStorage.setItem("asd_queue", JSON.stringify({items:queue, ticket, done})); }catch(e){} }
+const normName = n => String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").trim().replace(/^@+/,"").replace(/\s+/g," ").trim().toLowerCase();
+/* nama kembar diizinkan: nama pertama apa adanya, berikutnya diberi pembeda "#2", "#3", dst. Nomor dicari dari nama yang masih terpakai (antrean, sudah diproses, papan skor) */
+function labelFor(raw){
+  const base = String(raw).trim().replace(/\s+/g," ");
+  const used = new Set([...queue.map(q=>q.name), ...done.map(d=>d.name), ...vipBoard.map(v=>v.name), ...[...board.values()].map(b=>b.name)].map(normName));
+  for(let n=1;;n++){ const label = n===1 ? base : base+" #"+n; if(!used.has(normName(label))) return {label, twin:n>1}; }
+}
+function updateQ(){
+  const n = queue.length;
+  $("qList").innerHTML = queue.map((q,i)=>{
+    const tag = q.twin ? '<span class="qtag info">' + esc(tx("twinTag")) + '</span>' : "";
+    return `<li><span class="qn">No. ${q.no}</span><span class="qname">${esc(q.name)}</span>${tag}<button class="qx" data-i="${i}" aria-label="${esc(tx("delAria", {name:q.name}))}">✕</button></li>`;
+  }).join("");
+  $("qInfo").textContent = $("qInfo2").textContent = n ? tx("qInfo", {n:n, no:queue[0].no}) : tx("qEmpty");
+  /* footer: 3 nama berikutnya yang akan dianalisa (urut dari yang paling dekat giliran) */
+  $("qLast").innerHTML = queue.slice(0,3).map(q =>
+    `<li><span class="qn">No. ${q.no}</span><span class="qname">${esc(q.name)}</span></li>`).join("");
+  $("doneBox").hidden = !done.length;
+  $("dCount").textContent = done.length;
+  $("dList").innerHTML = done.slice().reverse().map(d =>
+    `<li><span class="qn">No. ${d.no}</span><span class="qname">${esc(d.name)}</span><span class="qsc">${d.score}</span></li>`).join("");
+}
+/* hasil antrean sudah tampil: keluarkan dari antrean, catat ke daftar sudah diproses */
+function markDone(r){
+  queue = queue.filter(q => q.no !== r.no);
+  const e = {no:r.no, name:r.name, score:r.score, ri:r.ri};
+  const i = done.findIndex(d => d.no === r.no);
+  if(i >= 0) done[i] = e; else done.push(e);
+  saveQ(); updateQ();
+}
+function addFromInput(id){
+  id = typeof id === "string" ? id : "queueInput";
+  const inp = $(id);
+  const names = inp.value.split("\n").map(s=>s.trim().slice(0,24)).filter(Boolean);
+  if(!names.length){
+    $("err").textContent = tx("errAdd");
+    if(id !== "queueInput") toast(tx("errAdd"));
+    inp.focus(); return;
+  }
+  $("err").textContent = "";
+  let dup = 0, last = "";
+  names.forEach(name => { const l = labelFor(name); if(l.twin) dup++; last = l.label; queue.push({no:++ticket, name:l.label, twin:l.twin}); });
+  saveQ(); updateQ();
+  inp.value = ""; inp.style.height = "auto"; inp.focus();
+  toast((names.length > 1 ? tx("qAddedN", {n:names.length}) : tx("qAdded1", {no:ticket, name:last})) + (dup ? tx("qDup", {n:dup}) : ""));
+  if(autoArmed && autoNext && mode === "queue" && !busy){ autoArmed = false; countdown(autoTok); }
+  $("qList").scrollTop = $("qList").scrollHeight;
+}
+
+/* saat sedang generate, kedua tab dikunci supaya mode tidak bisa dipindah di tengah proses */
+function lockTabs(on){ $("tabSingle").disabled = $("tabQueue").disabled = !!on; }
+function paintGen(){ $("genBtn").textContent = mode === "single" ? tx("genVip") : tx("genQ"); }
+function setMode(m){
+  if(busy && m !== mode){ toast(tx("waitGen")); return; }
+  mode = m;
+  $("tabSingle").classList.toggle("on", m==="single");
+  $("tabQueue").classList.toggle("on", m==="queue");
+  $("singleBox").hidden = m!=="single";
+  $("queueBox").hidden = m!=="queue";
+  paintGen();
+  $("queueFoot").hidden = m !== "queue";
+  $("err").textContent = ""; updateQ(); cancelAuto(); paintAuto(); paintQA();
+}
+
+/* auto-next: setelah hasil (dan suara) selesai, nomor berikutnya diproses otomatis */
+const GAPS = [3,5,8,12,20,30];
+let autoNext = false, autoGap = 8, autoTok = 0, autoTimer = null, autoCd = null, wakeLock = null, autoArmed = false;
+try{ autoNext = localStorage.getItem("asd_auto") === "1"; const g = +localStorage.getItem("asd_gap"); if(GAPS.includes(g)) autoGap = g; }catch(e){}
+function showBar(t){ $("autoTxt").textContent = t; $("autoBar").hidden = false; document.body.classList.add("hasbar"); }
+function cancelAuto(){
+  autoTok++; clearTimeout(autoTimer); clearInterval(autoCd); autoTimer = autoCd = null; autoArmed = false;
+  $("autoBar").hidden = true; document.body.classList.remove("hasbar");
+}
+/* antrean habis tapi rantai belum dihentikan: siaga, nama baru langsung diproses tanpa menekan NEXT lagi */
+function armWait(){
+  clearInterval(autoCd); autoCd = null; autoArmed = true;
+  showBar(tx("autoWaitBar"));
+  toast(tx("autoWaitToast"));
+}
+function countdown(tok){
+  if(tok !== autoTok) return;
+  clearInterval(autoCd);
+  if(!queue.length){ armWait(); return; }
+  let n = autoGap;
+  const upd = () => showBar(queue.length ? tx("autoNextBar", {no:queue[0].no, name:queue[0].name, n:n}) : tx("autoFin"));
+  upd();
+  autoCd = setInterval(()=>{
+    if(tok !== autoTok){ clearInterval(autoCd); return; }
+    n--;
+    if(n <= 0){ clearInterval(autoCd); autoCd = null; autoGo(tok); } else upd();
+  }, 1000);
+}
+function autoGo(tok){
+  if(tok !== autoTok) return;
+  if(busy){ autoTimer = setTimeout(()=>autoGo(tok), 400); return; }
+  if(mode !== "queue"){ cancelAuto(); return; }
+  if(!queue.length){ armWait(); return; }
+  autoRun = true; generate(); autoRun = false;
+}
+async function lockScreen(on){
+  try{
+    if(on && navigator.wakeLock){
+      if(!wakeLock){
+        const wl = await navigator.wakeLock.request("screen");
+        wl.addEventListener("release", () => { if(wakeLock === wl) wakeLock = null; });
+        wakeLock = wl;
+      }
+    }
+    else if(wakeLock){ await wakeLock.release(); wakeLock = null; }
+  }catch(e){ wakeLock = null; }
+}
+function paintAuto(){
+  $("autoBtn").setAttribute("aria-pressed", autoNext);
+  $("autoBtn").textContent = autoNext ? tx("autoOn") : tx("autoOff");
+  $("gapBtn").textContent = tx("gap", {n:autoGap});
+  $("autoBtn").hidden = $("gapBtn").hidden = mode !== "queue";
+}
+
+/* efek pangkat langka */
+function resultSound(r){
+  if(isLegend(r)){
+    [[523,.14,0],[659,.14,.13],[784,.14,.26],[1047,.3,.39]].forEach(a => beep(a[0],a[1],a[2],.09));
+    [1047,1319,1568].forEach(f => beep(f,.9,.75,.06));
+    [2093,2637,3136,2637,3136].forEach((f,i) => beep(f,.12,1.0+i*.09,.04));
+    buzz([80,40,80,40,80,40,260]);
+  } else if(isSial(r)){
+    [[392,.3,0],[370,.3,.32],[349,.3,.64],[311,.9,.96]].forEach(a => beep(a[0],a[1],a[2],.07,"sawtooth"));
+    buzz([350]);
+  } else {
+    beep(523,.15); beep(659,.15,.15); beep(784,.35,.3); buzz([120,60,120]);
+  }
+}
+function fx(r){
+  const card = $("card");
+  card.querySelectorAll(".fx").forEach(e => e.remove());
+  const L = isLegend(r), S = isSial(r);
+  if(!L && !S) return;
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = document.createElement("div"); box.className = "fx";
+  const set = L ? ["✨","⭐","🌟","💛"] : ["💧","💧","🌧️"];
+  for(let i = 0; i < (L ? 28 : 14); i++){
+    const sp = document.createElement("span");
+    sp.className = "spark" + (S ? " drop" : "");
+    sp.textContent = set[Math.floor(cryptoRand()*set.length)];
+    sp.style.left = (cryptoRand()*94) + "%";
+    sp.style.animationDelay = (cryptoRand()*1.6) + "s";
+    sp.style.fontSize = (14 + cryptoRand()*16) + "px";
+    box.appendChild(sp);
+  }
+  card.appendChild(box);
+  setTimeout(()=>box.remove(), 4800);
+}
+
+/* hasil */
+const EXTRA = [
+  {key:"ketelitian"},
+  {key:"ketenangan"},
+  {key:"logika"}
+];
+const VSTATS = [...STATS.slice(0,4), ...EXTRA, STATS[4]];
+/* teks kekuatan, alias, kasus, pangkat dll. kini ada di DATA (per bahasa) */
+const SPEC_GROUPS = [["Investigasi Identitas", "Investigasi Identitas Tersembunyi", "Misteri Identitas", "Pengungkap Identitas"], ["Investigasi Kasus Orang Hilang", "Pelacakan Orang Hilang", "Misteri Orang Menghilang"], ["Analisis Motif", "Menganalisis Motif Tersembunyi"], ["Investigasi Kapal Hilang", "Investigasi Pesawat Hilang"], ["Investigasi Foto Misterius", "Misteri Foto Lama"], ["Analisis Sandi dan Kode", "Pengurai Sandi"], ["Investigasi Kasus Lama", "Penelusur Kasus Terlupakan", "Investigasi Kasus Tak Terpecahkan", "Investigasi Kasus Tanpa Jawaban", "Penyelidik Kasus Tak Terpecahkan"], ["Investigasi Kasus Hilangnya Benda", "Misteri Benda Hilang"], ["Rekonstruksi Peristiwa", "Analisis Kronologi Kejadian", "Penyusun Kronologi"], ["Analisis Barang Bukti", "Penganalisis Bukti", "Menemukan Bukti Tersembunyi", "Pencarian Bukti yang Terlupakan", "Menghubungkan Bukti yang Terpisah"], ["Pencarian Petunjuk Tersembunyi", "Pemburu Petunjuk", "Membaca Petunjuk Kecil", "Pemburu Petunjuk Terakhir", "Mencari Hubungan Antarpetunjuk"], ["Pelacakan Jejak", "Pembaca Jejak", "Pemburu Jejak yang Hilang", "Penelusur Jejak Masa Lalu", "Misteri Jejak Terakhir", "Penelusur Jejak Digital"], ["Penelusur Titik Terakhir", "Misteri Perjalanan Terakhir"], ["Memecahkan Teka-Teki Misterius", "Pemecah Teka-Teki", "Pemecahan Misteri", "Mengurai Misteri Berlapis"], ["Investigasi Peristiwa Aneh", "Pengurai Peristiwa Aneh"], ["Investigasi Misteri Sejarah", "Pemburu Misteri Sejarah"], ["Investigasi Tempat Misterius", "Misteri Lokasi Terlarang"]];
+const SPEC_GROUPS_IX = SPEC_GROUPS.map(g => g.map(x => SPECS_ID.indexOf(x)));
+const specGroup = i => SPEC_GROUPS_IX.findIndex(g => g.includes(i));
+function make(name, vip){
+  const r = seededRand(normName(name).replace(/\s*#\d+$/,""));  /* nomor pembeda "#2", "#3" tidak memengaruhi hasil */
+  const pickI = n => Math.floor(r()*n);
+  const list = vip ? VSTATS : STATS;
+  /* data disimpan sebagai nomor/indeks (bukan teks) supaya bisa ditampilkan dalam bahasa mana pun lewat loc() */
+  const o = {name, vip:!!vip, si: pickI(SPEC_N)};
+  /* pangkat diundi dulu sesuai RANK_ODDS, lalu 5 statistik inti diundi acak sampai skornya masuk rentang pangkat itu.
+     Aturannya sama untuk VIP dan antrean. */
+  const ti = pickRank(r), lo = RANKS[ti].min, hi = ti === 0 ? 101 : RANKS[ti-1].min;
+  let tries = 0;
+  do{
+    STATS.forEach(s => o[s.key] = Math.floor(r()*85)+10);
+    o.score = Math.round((o.insting+o.observasi+o.keberanian+o.petunjuk+(100-o.gagal))/5);
+    tries++;
+  }while((o.score < lo || o.score >= hi) && tries < 5000);
+  /* statistik tambahan VIP hanya tampilan: dekat dengan skor, tidak memengaruhi skor akhir */
+  if(vip) EXTRA.forEach(s => o[s.key] = Math.max(8, Math.min(99, Math.round(o.score + (r()-.5)*56))));
+  o.ri = RANKS.findIndex(x => o.score >= x.min);
+  /* vonis khusus kegagalan hanya dipakai kalau tidak bertabrakan dengan pangkat */
+  o.vk = (o.gagal>=90 && o.score>=62) ? "genius"
+       : (o.gagal>=90) ? "coin"
+       : (o.gagal<=15 && o.score>=48) ? "steady"
+       : null;
+  if(vip){
+    do{ o.s2i = pickI(SPEC_N); }while(o.s2i === o.si || (specGroup(o.si) >= 0 && specGroup(o.s2i) === specGroup(o.si)));
+    o.id = "TH-" + (1000 + Math.floor(r()*9000));
+    o.ai = pickI(ALIAS_N); o.bi = pickI(ALIAS_N);
+    o.ki = pickI(KASUS_N);
+    const sorted = list.filter(s => !s.fail).sort((p,q)=>o[q.key]-o[p.key]);
+    o.strong = {key:sorted[0].key, v:o[sorted[0].key]};
+    const w = sorted[sorted.length-1]; o.weak = {key:w.key, v:o[w.key]};
+  }
+  return o;
+}
+
+function run(name, no, vip){
+  if(busy) return;
+  busy = true; lockTabs(true);
+  const viaAuto = autoRun; autoRun = false;
+  cancelAuto(); readAt(null);
+  const tok = autoTok; /* token diambil di awal: kalau pengguna membatalkan saat ANALYZING, rantai auto-next ikut berhenti */
+  unlockAudio();
+  if(voiceOn) primeSpeak(); else stopSpeak();
+  $("genBtn").disabled = true;
+  $("card").classList.remove("show"); $("card").style.display = "none";
+  $("actions").classList.remove("show");
+  $("loader").style.display = "block"; $("loadTxt").textContent = "ANALYZING...";
+  current = make(name, vip); if(no) current.no = no;
+  current.at = STime.now();
+  current._auto = viaAuto;
+  buzz(40);
+  clearInterval(tickT); tickT = setInterval(()=>beep(520,.06,0,.05), 300);
+  setTimeout(()=>{ $("loadTxt").textContent = "CASE PROFILE GENERATED"; }, 1400);
+  setTimeout(()=>{
+    clearInterval(tickT);
+    $("loader").style.display = "none";
+    try{
+      render(current); addBoard(current);
+      if(current.no) markDone(current);
+      resultSound(current);
+      const rr = current, wantAuto = autoNext && mode === "queue" && !!rr.no;
+      const proceed = () => { if(wantAuto && tok === autoTok) countdown(tok); };
+      if(voiceOn){
+        if(wantAuto) showBar(tx("reading"));
+        const lead = (isLegend(rr) || isSial(rr)) ? 1800 : 700;
+        setTimeout(()=>{ if(current === rr) speak(rr, 0, wantAuto ? proceed : null); }, lead);
+      } else proceed();
+    }catch(e){
+      toast(tx("showErr"));
+    }finally{
+      busy = false; lockTabs(false); $("genBtn").disabled = false;
+    }
+  }, 2300);
+}
+
+function generate(){
+  if(busy) return;
+  let name, no;
+  if(mode==="single"){
+    name = $("nameInput").value.trim();
+    if(!name){ $("err").textContent = tx("errName"); $("nameInput").focus(); return; }
+    const L = labelFor(name); name = L.label;
+    if(L.twin) toast(tx("twinToast", {name:name}));
+  } else {
+    const q = queue[0];
+    if(!q){ $("err").textContent = tx("errQueue"); $("qaInput").focus(); return; }
+    name = q.name; no = q.no;
+  }
+  $("err").textContent = "";
+  run(name, no, mode==="single");
+}
+
+function again(){
+  if(!current || busy) return;
+  run(current.name, current.no, current.vip);
+}
+
+function fillCard(r0, instant){
+  /* mengisi semua teks kartu sesuai bahasa aktif. instant=true: dipakai saat ganti bahasa (tanpa animasi/scroll) */
+  const r = loc(r0);
+  $("rName").textContent = r.name;
+  $("rRank").textContent = r.rank;
+  $("rScore").textContent = r.no ? tx("queueNoLbl", {n:r.no}) : "";
+  $("rScore").hidden = !r.no;
+  $("rFinal").textContent = r.score;
+  $("rVerdict").textContent = r.verdict;
+  STime.paint($("rTime"), r0.at);
+  $("rSpec").textContent = r.spec;
+  const v = !!r.vip;
+  $("card").classList.toggle("vip", v);
+  $("rTab").textContent = v ? "👑 VIP CASE FILE" : "📁 CASE FILE";
+  $("rStamp").textContent = v ? "VIP" : "CONFIDENTIAL";
+  const isL = isLegend(r), isS = isSial(r);
+  if(isL) $("rStamp").textContent = tx("stampLegend");
+  if(isS) $("rStamp").textContent = tx("stampSial");
+  $("card").classList.toggle("legend", isL); $("card").classList.toggle("sial", isS);
+  $("rAlias").hidden = !v; $("rSpec2").hidden = !v; $("vipExtra").hidden = !v;
+  if(v){
+    $("rAlias").textContent = "ID " + r.id + "  ·  " + r.alias;
+    $("rSpec2").textContent = tx("specSupport", {s:r.spec2});
+    $("vipExtra").innerHTML =
+      `<div class="box"><b>${esc(tx("lblStrong"))}</b><span class="vn">${esc(r.strong.label)}</span><span class="vp">${r.strong.v}%</span><span class="vt">${esc(r.strongNote)}</span></div>` +
+      `<div class="box weak"><b>${esc(tx("lblWeak"))}</b><span class="vn">${esc(r.weak.label)}</span><span class="vp">${r.weak.v}%</span><span class="vt">${esc(weakNote(r.weak.v))}</span></div>` +
+      `<div class="box full"><b>${esc(tx("lblCase"))}</b><span class="vn">${esc(r.kasus)}</span></div>`;
+  }
+  $("stats").innerHTML = (r.vip ? VSTATS : STATS).map(s =>
+    `<div class="stat ${s.fail?'fail':''}">
+      <div class="row"><span class="k">${esc(sShort(s.key))}</span><span class="v">${r[s.key]}%</span></div>
+      <div class="bar"><div class="fill" data-w="${r[s.key]}"${instant ? ` style="width:${r[s.key]}%"` : ""}></div></div>
+    </div>`).join("");
+}
+function render(r){
+  fillCard(r, false);
+  const card = $("card"); card.style.display = "block"; card.classList.remove("show"); void card.offsetWidth; card.classList.add("show");
+  $("actions").classList.add("show");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%");
+  }));
+  if((scrollFollow || !r._auto) && !isTyping()) card.scrollIntoView({behavior:"smooth", block:"start"});
+  fx(r);
+}
+
+/* papan peringkat sesi */
+function addBoard(r){
+  if(window.__thDemo) return;   /* hasil latihan tutorial tidak disimpan */
+  const nk = r.name.toLowerCase();
+  const k = r.vip ? "v|" + nk : "q|" + (r.no || 0) + "|" + nk;
+  /* papan skor tertinggi: simpan skor tertinggi per nama (antrean: per nomor) */
+  const prev = board.get(k);
+  if(!prev || r.score > prev.score) board.set(k, {name:r.name, score:r.score, vip:!!r.vip, no:r.no || 0});
+  try{ localStorage.setItem("asd_board", JSON.stringify([...board])); }catch(e){}
+  /* papan VIP: hasil generate VIP terbaru, tanpa syarat skornya harus lebih besar */
+  if(r.vip){
+    vipBoard = vipBoard.filter(x => x.name.toLowerCase() !== nk);
+    vipBoard.unshift({name:r.name, score:r.score, ri:r.ri});
+    vipBoard = vipBoard.slice(0, 3);
+    try{ localStorage.setItem("asd_vip", JSON.stringify(vipBoard)); }catch(e){}
+  }
+  renderBoard();
+}
+function renderVip(){
+  $("vipList").innerHTML = vipBoard.length ? vipBoard.slice(0,3).map((x,i)=>
+    `<li><span class="md">${i+1}</span><span class="nm">${esc(x.name)}</span><span class="sc">${x.score}</span></li>`).join("")
+    : `<li class="empty">${esc(tx("empty"))}</li>`;
+}
+function renderBoard(){
+  const cnt = {}; [...board.values()].forEach(x => { const n = x.name.toLowerCase(); cnt[n] = (cnt[n]||0) + 1; });
+  const lbl = x => esc(x.name) + (x.no && cnt[x.name.toLowerCase()] > 1 ? " (No. " + x.no + ")" : "");
+  const all = [...board.values()].sort((a,b)=>b.score-a.score).slice(0,5);
+  $("boards").classList.toggle("show", all.length>0 || vipBoard.length>0);
+  renderVip();
+  const medal = ["🥇","🥈","🥉"];
+  $("topList").innerHTML = all.length ? all.map((x,i)=>
+    `<li class="${i<3?'m'+(i+1):''}"><span class="md">${i<3?medal[i]:(i+1)}</span><span class="nm">${x.vip?"👑 ":""}${lbl(x)}</span><span class="sc">${x.score}</span></li>`).join("")
+    : `<li class="empty">${esc(tx("empty"))}</li>`;
+}
+
+/* salin, bagikan, gambar */
+function buildText(r0){
+  const r = loc(r0), L = r.vip ? VSTATS : STATS;
+  let s = (r.vip ? "👑 INSTING DETEKTIF (VIP)" : "🕵️ INSTING DETEKTIF") + "\n\n" + tx("btName") + ": " + r.name;
+  if(r.vip) s += "\n" + tx("btId") + ": " + r.id + "\n" + tx("btAlias") + ": " + r.alias;
+  s += "\n" + tx("btRank") + ": " + r.rank + "\n\n" + tx("btSpec") + ": " + r.spec;
+  if(r.vip) s += "\n" + tx("btSupport") + ": " + r.spec2;
+  s += "\n\n" + L.map(x => sLabel(x.key) + ": " + r[x.key] + "%").join("\n");
+  if(r.vip) s += "\n\n" + tx("btStrong") + ": " + r.strong.label + " " + r.strong.v + "%\n" + tx("btWeak") + ": " + r.weak.label + " " + r.weak.v + "%\n" + tx("btCase") + ": " + r.kasus;
+  return s + "\n\n" + tx("btFinal") + ": " + r.score + "/100" + (r0.at ? "\n🕒 " + STime.text(r0.at) : "");
+}
+async function copyText(text){
+  try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok=document.execCommand("copy"); document.body.removeChild(ta); return ok;
+  }catch(e){ return false; }
+}
+async function doCopy(){
+  if(!current) return;
+  toast(await copyText(buildText(current)) ? tx("copied") : tx("copyFail"));
+}
+async function doShare(){
+  if(!current) return;
+  const text = buildText(current);
+  if(navigator.share){
+    try{ await navigator.share({title:"INSTING DETEKTIF", text}); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  doCopy();
+}
+
+/* event */
+$("genBtn").addEventListener("click", generate);
+$("clearBtn").addEventListener("click", ()=>{
+  if(busy){ toast(tx("waitDone")); return; }
+  cancelAuto(); stopSpeak();
+  const c = $("card"); c.classList.remove("show"); c.style.display = "none";
+  c.querySelectorAll(".fx").forEach(e => e.remove());
+  $("actions").classList.remove("show");
+  $("loader").style.display = "none";
+  $("err").textContent = "";
+  /* kosongkan kolom nama di kedua menu */
+  $("nameInput").value = "";
+  const qi = $("queueInput"); qi.value = ""; qi.dispatchEvent(new Event("input"));
+  scrollTo({top:0, behavior:"smooth"});
+  toast(tx("cleared"));
+});
+$("tabSingle").addEventListener("click", ()=>setMode("single"));
+$("tabQueue").addEventListener("click", ()=>setMode("queue"));
+$("addBtn").addEventListener("click", ()=>addFromInput("queueInput"));
+$("queueInput").addEventListener("keydown", e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); addFromInput("queueInput"); } });
+$("queueInput").addEventListener("input", e => {
+  $("err").textContent="";
+  const t = e.target; t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px";
+});
+let resetArm = null;
+function disarmReset(){ clearTimeout(resetArm); resetArm = null; $("qReset").textContent = tx("qReset"); $("qReset").style.borderColor = ""; }
+$("qReset").addEventListener("click", ()=>{
+  if(!queue.length && !ticket){ toast(tx("qAlready")); return; }
+  if(!resetArm){
+    $("qReset").textContent = tx("qResetSure");
+    $("qReset").style.borderColor = "#e0665d";
+    resetArm = setTimeout(disarmReset, 3500);
+    return;
+  }
+  disarmReset();
+  queue = []; ticket = 0; done = []; saveQ(); updateQ();
+  toast(tx("qResetDone"));
+});
+$("qList").addEventListener("click", e => {
+  const b = e.target.closest(".qx"); if(!b) return;
+  queue.splice(+b.dataset.i, 1); saveQ(); updateQ();
+});
+$("soundBtn").addEventListener("click", ()=>{
+  sound = !sound;
+  $("soundBtn").setAttribute("aria-pressed", sound);
+  paintSound();
+  try{ localStorage.setItem("asd_sound", sound?"1":"0"); }catch(e){}
+  if(sound){ beep(660,.12); buzz(40); }
+});
+$("resetBoard").addEventListener("click", ()=>{
+  if(!board.size) return;
+  board = new Map(); try{ localStorage.removeItem("asd_board"); }catch(e){}
+  renderBoard(); toast(tx("boardReset"));
+});
+$("resetVip").addEventListener("click", ()=>{
+  if(!vipBoard.length) return;
+  vipBoard = []; try{ localStorage.removeItem("asd_vip"); }catch(e){}
+  renderBoard(); toast(tx("vipReset"));
+});
+$("nameInput").addEventListener("keydown", e => { if(e.key==="Enter") generate(); });
+$("nameInput").addEventListener("input", () => $("err").textContent="");
+TYPING_IDS.forEach(id => { const el = $(id); ["focus","input","keydown","pointerdown"].forEach(ev => el.addEventListener(ev, () => { typingAt = Date.now(); })); });
+/* kolom tambah-nama melayang: selalu tampil di mode antrean, jadi nama bisa ditambah kapan saja saat suara AI membaca */
+function paintQA(){
+  const show = mode === "queue";
+  $("quickAdd").hidden = !show;
+  document.body.classList.toggle("hasqa", show);
+}
+$("qaBtn").addEventListener("click", () => addFromInput("qaInput"));
+$("qaInput").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); addFromInput("qaInput"); } });
+$("qaInput").addEventListener("input", () => { $("err").textContent = ""; });
+
+$("soundBtn").setAttribute("aria-pressed", sound);
+paintSound();
+function paintSound(){ $("soundBtn").textContent = sound ? tx("soundOn") : tx("soundOff"); }
+function paintVoiceBtn(){
+  $("voiceBtn").setAttribute("aria-pressed", voiceOn);
+  $("voiceBtn").textContent = !TTS ? tx("voiceNA") : voiceOn ? tx("voiceOn") : tx("voiceOff");
+}
+$("voiceBtn").addEventListener("click", ()=>{
+  cancelAuto();
+  if(!TTS){ toast(tx("noTts")); return; }
+  voiceOn = !voiceOn; paintVoiceBtn();
+  try{ localStorage.setItem("asd_voice", voiceOn?"1":"0"); }catch(e){}
+  if(voiceOn){ primeSpeak(); toast(tx("voiceOnToast")); }
+  else { stopSpeak(); toast(tx("voiceOffToast")); }
+});
+paintVoiceBtn();
+/* tulis & bacakan pesan bebas untuk interaksi dengan penonton */
+let sayOn = false;
+function paintSay(){
+  $("sayBtn").textContent = sayOn ? tx("sayStop") : tx("sayGo");
+  $("sayBtn").classList.toggle("talking", sayOn);
+}
+function sayStop(){ sayOn = false; if(TTS){ try{ speechSynthesis.cancel(); }catch(e){} } paintSay(); }
+function sayGo(tries){
+  const text = $("sayInput").value.replace(/\s+/g," ").trim();
+  if(!text){ toast(tx("sayNeed")); $("sayInput").focus(); return; }
+  if(!TTS){ toast(tx("noTts")); return; }
+  tries = tries || 0;
+  try{
+    if(!speechSynthesis.getVoices().length && tries < 3){ setTimeout(()=>sayGo(tries+1), 80); return; }
+    cancelAuto(); stopSpeak();
+    const v = pickVoice();
+    if(!v && !warnedVoice[lang]){ warnedVoice[lang] = true; toast(tx("noVoice")); }
+    /* dipecah per kalimat/potongan pendek supaya tidak terpotong di Android */
+    /* potongan pertama pendek supaya suara cepat keluar; sisanya digabung per kalimat (maks 160 huruf): lebih sedikit jeda antar ucapan */
+    const chunks = [];
+    let rest = text, cut = -1;
+    for(let i = 10; i < Math.min(rest.length, 90); i++){ if(/[.!?,;:\n]/.test(rest[i])){ cut = i + 1; break; } }
+    if(cut < 0){ if(rest.length <= 70) cut = rest.length; else { const k = rest.lastIndexOf(" ", 70); cut = k > 20 ? k : 70; } }
+    chunks.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
+    let buf = "";
+    const flush = () => { if(buf.trim()) chunks.push(buf.trim()); buf = ""; };
+    (rest.match(/[^.!?\n]+[.!?]*/g) || []).forEach(s => {
+      s = s.trim(); if(!s) return;
+      if(s.length > 160){
+        flush();
+        while(s.length > 160){ let k = s.lastIndexOf(" ", 160); if(k < 40) k = 160; chunks.push(s.slice(0,k).trim()); s = s.slice(k).trim(); }
+        if(s) chunks.push(s); return;
+      }
+      if((buf + " " + s).length > 160) flush();
+      buf += (buf ? " " : "") + s;
+    });
+    flush();
+    sayOn = true; paintSay();
+    const end = () => { sayOn = false; paintSay(); };
+    const all = [];
+    chunks.filter(Boolean).forEach(t => mkUtts(t).forEach(u => all.push(u)));
+    if(!all.length){ end(); return; }
+    all.forEach((u, i) => {
+      if(i === all.length - 1){ u.onend = end; u.onerror = end; }
+      speechSynthesis.speak(u);
+    });
+  }catch(e){ sayOn = false; paintSay(); }
+}
+let ttsWarm = false;
+function warmTts(){
+  if(!TTS || ttsWarm) return; ttsWarm = true;
+  try{
+    if(speechSynthesis.speaking || speechSynthesis.pending) return;
+    const u = new SpeechSynthesisUtterance(" "); u.volume = 0;
+    const v = pickVoice(); if(v){ u.voice = v; u.lang = v.lang; }
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+$("sayBtn").addEventListener("pointerdown", warmTts, {passive:true});
+$("sayInput").addEventListener("focus", warmTts);
+$("sayBtn").addEventListener("click", ()=>{ unlockAudio(); if(sayOn){ sayStop(); return; } sayGo(); });
+$("sayTpl").addEventListener("click", ()=>{ sayStop(); $("sayInput").value = tx("sayTpl"); toast(tx("sayTplToast")); });
+$("sayClear").addEventListener("click", ()=>{ sayStop(); $("sayInput").value = ""; $("sayInput").focus(); });
+$("sayInput").addEventListener("keydown", e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("sayBtn").click(); } });
+$("autoBtn").addEventListener("click", ()=>{
+  autoNext = !autoNext;
+  try{ localStorage.setItem("asd_auto", autoNext ? "1" : "0"); }catch(e){}
+  if(!autoNext) cancelAuto();
+  lockScreen(autoNext); paintAuto();
+  toast(autoNext ? tx("autoToggleOn") : tx("autoToggleOff"));
+});
+$("gapBtn").addEventListener("click", ()=>{
+  autoGap = GAPS[(GAPS.indexOf(autoGap) + 1) % GAPS.length];
+  try{ localStorage.setItem("asd_gap", String(autoGap)); }catch(e){}
+  paintAuto(); toast(tx("gapToast", {n:autoGap}));
+});
+$("scrollBtn").addEventListener("click", ()=>{
+  scrollFollow = !scrollFollow;
+  try{ localStorage.setItem("asd_follow", scrollFollow ? "1" : "0"); }catch(e){}
+  paintScroll();
+  toast(scrollFollow ? tx("scrollOnToast") : tx("scrollOffToast"));
+  if(scrollFollow && readEl) scrollToRead(readEl);
+});
+$("autoStop").addEventListener("click", ()=>{ cancelAuto(); toast(tx("autoStopped")); });
+document.addEventListener("visibilitychange", ()=>{ if(autoNext && mode === "queue" && document.visibilityState === "visible") lockScreen(true); });
+/* panel pengaturan di sisi kiri (memanjang ke bawah): tombol ⚙️ membuka/menutup, pilihan diingat */
+let toolsMin = true;
+try{ toolsMin = localStorage.getItem("asd_side") !== "open"; }catch(e){}
+function paintMin(){
+  $("toolsRow").hidden = toolsMin;
+  $("minBtn").textContent = toolsMin ? "⚙️" : "✕";
+  $("minBtn").setAttribute("aria-expanded", String(!toolsMin));
+  $("minBtn").setAttribute("aria-label", tx("sideTitle"));
+}
+$("minBtn").addEventListener("click", ()=>{
+  if(window._sideMoved){ window._sideMoved = false; return; }
+  toolsMin = !toolsMin; paintMin(); if(window._sideFit) window._sideFit();
+  try{ localStorage.setItem("asd_side", toolsMin ? "closed" : "open"); }catch(e){}
+});
+paintMin();
+renderBoard(); updateQ(); paintAuto(); paintScroll();
+/* papan "livecall" bisa digeser dengan jari atau mouse; posisi diingat. Klik dua kali = kembali ke posisi awal */
+(function(){
+  const el = document.querySelector(".livecall"); if(!el) return;
+  const KEY = "asd_livepos";
+  const place = (x,y,fit) => {
+    x = Math.min(Math.max(0,x), Math.max(0, innerWidth - el.offsetWidth));
+    y = Math.min(Math.max(0,y), Math.max(0, innerHeight - el.offsetHeight));
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto";
+    if(fit) fitTop();
+  };
+  /* sisakan ruang di atas hanya bila papan benar-benar berada di atas kolom konten */
+  function fitTop(){
+    try{
+      const app = document.querySelector(".app"), ar = app.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const over = r.top < 220 && r.right > ar.left && r.left < ar.right;
+      /* ruang kosong header (--hdr) selalu dipertahankan, konten tidak pernah naik lebih tinggi dari ini */
+      const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr")) || 0;
+      const base = hdr + 16;
+      app.style.paddingTop = (over ? Math.max(Math.ceil(r.bottom + 14), base) : base) + "px";
+    }catch(_){}
+  }
+  try{ const p = JSON.parse(localStorage.getItem(KEY) || "null"); if(p && isFinite(p.x) && isFinite(p.y)) place(p.x, p.y, true); }catch(e){}
+  let sx = 0, sy = 0, ox = 0, oy = 0, id = null;
+  el.addEventListener("pointerdown", e => {
+    if(e.button || e.target.closest(".lcmin")) return;
+    const r = el.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; id = e.pointerId;
+    try{ el.setPointerCapture(id); }catch(_){}
+    el.classList.add("drag"); e.preventDefault();
+  });
+  el.addEventListener("pointermove", e => { if(e.pointerId === id) place(ox + e.clientX - sx, oy + e.clientY - sy); });
+  const end = e => {
+    if(e.pointerId !== id) return;
+    id = null; el.classList.remove("drag");
+    const r = el.getBoundingClientRect();
+    try{ localStorage.setItem(KEY, JSON.stringify({x:Math.round(r.left), y:Math.round(r.top)})); }catch(_){}
+  };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("dblclick", () => {
+    el.style.left = el.style.top = el.style.right = "";
+    try{ localStorage.removeItem(KEY); }catch(_){}
+    toast(tx("posReset")); fitTop();
+  });
+  addEventListener("load", fitTop); fitTop();
+  /* tombol perkecil/perbesar papan, pilihan diingat */
+  const mb = $("lcMin"), MK = "asd_livemini";
+  const paintMini = on => { el.classList.toggle("mini", on); mb.textContent = on ? "+" : "–"; mb.setAttribute("aria-expanded", String(!on)); mb.setAttribute("aria-label", on ? tx("lcMaxAria") : tx("lcMinAria")); };
+  let mini = false; try{ mini = localStorage.getItem(MK) === "1"; }catch(_){}
+  paintMini(mini);
+  window._asdLive = () => paintMini(mini);
+  mb.addEventListener("click", e => {
+    e.stopPropagation(); mini = !mini; paintMini(mini);
+    try{ localStorage.setItem(MK, mini ? "1" : "0"); }catch(_){}
+    if(el.style.left){ const r = el.getBoundingClientRect(); place(r.left, r.top, true); } else fitTop();
+  });
+  mb.addEventListener("dblclick", e => e.stopPropagation());
+  addEventListener("resize", () => { if(el.style.left){ const r = el.getBoundingClientRect(); place(r.left, r.top); } });
+})();
+
+/* panel pengaturan kiri bisa digeser: tarik tombol ⚙️ atau tulisan "Geser panel". Posisi diingat. Klik dua kali area kosong panel = kembali ke posisi awal */
+(function(){
+  const el = $("side"), KEY = "asd_sidepos";
+  const place = (x,y) => {
+    x = Math.min(Math.max(0,x), Math.max(0, innerWidth - el.offsetWidth));
+    y = Math.min(Math.max(0,y), Math.max(0, innerHeight - el.offsetHeight));
+    el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto"; el.classList.add("moved");
+  };
+  const fit = () => { if(el.style.left){ const r = el.getBoundingClientRect(); place(r.left, r.top); } };
+  window._sideFit = fit;
+  try{ const p = JSON.parse(localStorage.getItem(KEY) || "null"); if(p && isFinite(p.x) && isFinite(p.y)) place(p.x, p.y); }catch(e){}
+  let sx = 0, sy = 0, ox = 0, oy = 0, id = null, moved = false;
+  el.addEventListener("pointerdown", e => {
+    if(e.button || !e.target.closest(".sidetog, .grip")) return;
+    const r = el.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; id = e.pointerId; moved = false;
+  });
+  el.addEventListener("pointermove", e => {
+    if(e.pointerId !== id) return;
+    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+    if(!moved){ try{ el.setPointerCapture(id); }catch(_){} }
+    moved = true; el.classList.add("drag");
+    place(ox + e.clientX - sx, oy + e.clientY - sy);
+  });
+  const end = e => {
+    if(e.pointerId !== id) return;
+    id = null; el.classList.remove("drag");
+    if(moved){
+      window._sideMoved = true; setTimeout(() => { window._sideMoved = false; }, 350);
+      const r = el.getBoundingClientRect();
+      try{ localStorage.setItem(KEY, JSON.stringify({x:Math.round(r.left), y:Math.round(r.top)})); }catch(_){}
+    }
+  };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  $("toolsRow").addEventListener("dblclick", e => {
+    if(e.target !== $("toolsRow") && !e.target.closest(".grip")) return;
+    el.style.left = el.style.top = el.style.right = ""; el.classList.remove("moved");
+    try{ localStorage.removeItem(KEY); }catch(_){}
+    toast(tx("sidePosReset"));
+  });
+  addEventListener("resize", fit);
+})();
+
+/* ===== pemilih bahasa: teks antarmuka + suara teks-ke-suara otomatis menyesuaikan ===== */
+function applyStatic(){
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = tx(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tx(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", tx(el.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = tx(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(el => { el.alt = tx(el.dataset.i18nAlt); });
+}
+function paintLang(){ $("langBtn").textContent = "🌐 " + curLang().name; }
+function buildLangBar(){
+  $("langBtn").addEventListener("click", () => {
+    const i = LANGS.findIndex(l => l.code === lang);
+    setLang(LANGS[(i + 1) % LANGS.length].code);
+  });
+}
+function setLang(code, init){
+  if(!LANGS.some(l => l.code === code)) return;
+  if(!init && code === lang) return;
+  /* kalau sedang membacakan, hentikan dulu supaya tidak tercampur dua bahasa */
+  if(!init){
+    let speaking = false;
+    try{ speaking = TTS && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){}
+    if(speaking || sayOn){ cancelAuto(); stopSpeak(); sayStop(); }
+  }
+  const prev = lang;
+  lang = code;
+  try{ localStorage.setItem("asd_lang", code); }catch(e){}
+  document.documentElement.lang = code;
+  applyStatic();
+  paintLang(); paintMusic();
+  paintGen(); paintSound(); paintVoiceBtn(); paintSay(); paintAuto(); paintScroll(); paintMin(); disarmReset();
+  if(window._asdLive) window._asdLive();
+  updateQ(); renderBoard();
+  /* template sambutan ikut berganti bila kolom masih kosong atau masih berisi template bahasa sebelumnya */
+  const si = $("sayInput");
+  if(!si.value.trim() || Object.keys(I18N).some(k => I18N[k].sayTpl === si.value)) si.value = tx("sayTpl");
+  /* kartu yang sedang tampil langsung diterjemahkan, tanpa animasi ulang */
+  if(current && $("card").style.display === "block") fillCard(current, true);
+  if(!init){
+    let msg = tx("langSet", {name: curLang().name});
+    try{ if(TTS && speechSynthesis.getVoices().length && !pickVoice()) msg += " · " + tx("noVoice"); }catch(e){}
+    toast(msg);
+  }
+}
+/* ===== musik latar: "The Silent Corridor", ditanam langsung di file ini dan berputar terus tanpa henti =====
+   Browser mewajibkan satu sentuhan/klik sebelum audio boleh bunyi, jadi musik mulai saat layar pertama kali disentuh. */
+let music = true;
+try{ music = localStorage.getItem("asd_music") !== "0"; }catch(e){}
+let vol = 0.5, lastSpeak = 0;
+try{ const v = parseFloat(localStorage.getItem("asd_vol")); if(isFinite(v) && v >= 0 && v <= 1) vol = v; }catch(e){}
+const bgm = $("bgm"), duckOf = v => v * 0.12;   /* saat AI bicara, musik turun jadi 12% dari volume pilihan */
+bgm.loop = true; bgm.volume = vol;
+let aiVol = 1;   /* volume suara AI (pembaca hasil dan Bilik Interaksi), terpisah dari musik */
+try{ const v = parseFloat(localStorage.getItem("asd_aivol")); if(isFinite(v) && v >= 0 && v <= 1) aiVol = v; }catch(e){}
+function paintVol(){
+  const p = Math.round(vol*100), q = Math.round(aiVol*100);
+  $("volRange").value = p; $("volLbl").textContent = tx("volLbl", {n:p});
+  $("aiVolRange").value = q; $("aiVolLbl").textContent = tx("aiVolLbl", {n:q});
+  $("volRange").setAttribute("aria-label", tx("volLbl", {n:p})); $("aiVolRange").setAttribute("aria-label", tx("aiVolAria"));
+}
+$("aiVolRange").addEventListener("input", e => {
+  aiVol = e.target.value / 100;
+  try{ localStorage.setItem("asd_aivol", String(aiVol)); }catch(_){}
+  paintVol();
+});
+$("volRange").addEventListener("input", e => {
+  vol = e.target.value / 100;
+  try{ localStorage.setItem("asd_vol", String(vol)); }catch(_){}
+  paintVol();
+});
+let musicHinted = false;
+function musicStart(){
+  return;   /* musik Insting Detektif dihapus */
+  if(!music) return;
+  try{
+    bgm.muted = false;
+    const p = bgm.play();
+    if(p && p.catch) p.catch(() => {
+      /* browser menahan musik bersuara sebelum ada sentuhan pertama: putar dulu tanpa suara (diizinkan),
+         lalu dibunyikan otomatis begitu layar pertama kali disentuh */
+      try{ bgm.muted = true; const q = bgm.play(); if(q && q.catch) q.catch(()=>{}); }catch(e){}
+      if(!musicHinted){ musicHinted = true; try{ toast(tx("musicHint")); }catch(e){} }
+    });
+  }catch(e){}
+}
+function musicStop(){ try{ bgm.pause(); }catch(e){} }
+function paintMusic(){
+  paintVol();
+  $("musicBtn").setAttribute("aria-pressed", music);
+  $("musicBtn").textContent = music ? tx("musicOn") : tx("musicOff");
+}
+$("musicBtn").addEventListener("click", () => {
+  music = !music; paintMusic();
+  try{ localStorage.setItem("asd_music", music ? "1" : "0"); }catch(e){}
+  if(music) musicStart(); else musicStop();
+});
+/* musik mengecil otomatis (halus) selama AI membacakan hasil atau pesan, lalu naik lagi sebentar setelah selesai */
+setInterval(() => {
+  try{
+    const now = Date.now();
+    if((TTS && speechSynthesis.speaking) || sayOn) lastSpeak = now;
+    const t = (now - lastSpeak < 1200) ? duckOf(vol) : vol, d = t - bgm.volume;
+    bgm.volume = Math.abs(d) < 0.01 ? t : Math.min(1, Math.max(0, bgm.volume + d*0.5));
+  }catch(e){}
+}, 100);
+const MUSIC_EVS = ["pointerdown","pointerup","mousedown","touchend","keydown","click"];
+function musicGesture(){
+  if(!music) return;
+  /* sentuhan awal di layar sentuh (pointerdown) belum dihitung browser sebagai interaksi: lewati, tunggu touchend/click */
+  if(navigator.userActivation && !navigator.userActivation.isActive) return;
+  musicStart();
+  /* berhenti mendengarkan hanya kalau musik benar-benar sudah bersuara */
+  setTimeout(() => {
+    if(!bgm.paused && !bgm.muted && bgm.currentTime > 0) MUSIC_EVS.forEach(ev => removeEventListener(ev, musicGesture, true));
+  }, 400);
+}
+MUSIC_EVS.forEach(ev => addEventListener(ev, musicGesture, true));
+/* kalau tab sempat dijeda browser, lanjutkan saat kembali dibuka */
+document.addEventListener("visibilitychange", () => { if(music && document.visibilityState === "visible" && bgm.paused) musicStart(); });
+/* kalau percobaan pertama ditolak browser (audio belum siap), coba lagi saat audio siap dan saat halaman selesai dimuat */
+const musicRetry = () => { if(music && bgm.paused) musicStart(); };
+bgm.addEventListener("canplaythrough", musicRetry, {once:true});
+addEventListener("load", musicRetry, {once:true});
+paintMusic(); musicStart();
+buildLangBar();
+setLang(lang, true);
+
+/* ===== TUTORIAL PEMULA (gaya Arisan): penjelasan -> latihan GENERATE sungguhan -> penjelasan hasil =====
+   Selama tutorial, hasil tidak masuk papan skor (window.__thDemo) dan kartu contoh dibersihkan saat selesai.
+   Otomatis hanya untuk pengguna baru (belum ada papan skor, antrean, atau tutorial selesai). Penanda selesai: kunci th_tut.
+   Tombol "Cara pakai" di bawah subjudul mengulang tutorial. */
+(function(){
+  const TK = "th_tut", DEMO_NAME = "Sherlock"; let T = null, M0 = "single", F0 = null;
+  const Lx = (a, b) => lang === "en" ? b : a;
+  const tdone = () => { try{ return !!localStorage.getItem(TK); }catch(e){ return false; } };
+  const tmark = () => { try{ localStorage.setItem(TK, "1"); }catch(e){} };
+  const vis = e => !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight);
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; };
+  const byId = id => document.getElementById(id);
+  const fillDemo = () => { const ni = byId("nameInput"); if(!ni.value.trim()){ ni.value = DEMO_NAME; T.filled = true; } };
+  /* bersihkan kartu contoh. Bila generate sedang berjalan, tunggu selesai dulu supaya tidak tersimpan */
+  function demoOff(){
+    if(!window.__thDemo) return;
+    const filled = !!(T && T.filled), base = T ? T.base : null;
+    const wipe = () => {
+      if(current && current !== base){
+        const c = byId("card"); c.classList.remove("show"); c.style.display = "none"; c.querySelectorAll(".fx").forEach(e => e.remove());
+        byId("actions").classList.remove("show"); byId("loader").style.display = "none"; current = null;
+      }
+      if(filled && byId("nameInput").value === DEMO_NAME) byId("nameInput").value = "";
+      byId("err").textContent = ""; window.__thDemo = false;
+    };
+    if(!busy) wipe(); else { const w = setInterval(() => { if(!busy){ clearInterval(w); wipe(); } }, 150); }
+  }
+  const stepsA = () => [
+    {c:1, t:Lx("🔍 Selamat datang!", "🔍 Welcome!"), d:Lx("Di sini kamu mengecek insting detektif dari sebuah nama dan mendapat <b>berkas kasus</b> lengkap dengan pangkat dan skor. Kita latihan dulu, hasil latihan <b>tidak disimpan</b>. Sekitar satu menit.", "Check the detective instinct behind a name and get a <b>case file</b> with a rank and score. Let's practice first, and the practice result is <b>not saved</b>. About one minute.")},
+    {scr:"single", q:".tools", t:Lx("1. Dua mode", "1. Two modes"), d:Lx("<b>👑 Cek Nama VIP</b>: satu nama dengan hasil lengkap. <b>Cek Nama</b>: antrean banyak nama dengan hasil standar. Kita mulai dari mode VIP.", "<b>👑 VIP Name Check</b>: one name with a full result. <b>Name Check</b>: a queue of many names with a standard result. We start with VIP.")},
+    {scr:"single", q:"#nameInput", t:Lx("2. Isi nama", "2. Enter a name"), d:Lx("Ketik nama, maksimal 24 huruf. Nama yang sama memberi hasil yang sama pada hari yang sama, dan berubah keesokan harinya. Ketuk Lanjut, aku isikan nama contoh.", "Type a name, up to 24 characters. The same name gives the same result on the same day, and changes the next day. Tap Next and I'll fill in a sample name."), act:fillDemo},
+    {scr:"single", q:"#genBtn", t:Lx("3. GENERATE", "3. GENERATE"), d:Lx("Ketuk tombol ini untuk menganalisis. Beberapa detik kemudian muncul <b>kartu kasus</b>. Sekarang giliranmu mencoba.", "Tap this to run the analysis. A few seconds later a <b>case card</b> appears. Now it's your turn to try.")},
+    {c:1, scr:"single", prac:1, t:Lx("Giliranmu! 🔍", "Your turn! 🔍"), d:Lx("Ketuk <b>👑 GENERATE VIP</b> dan lihat berkas kasus nama contoh. Hasilnya tidak masuk papan skor.", "Tap <b>👑 GENERATE VIP</b> and see the sample name's case file. It won't go on the scoreboard."), nl:Lx("Mulai latihan ›", "Start practice ›")}];
+  const stepsF = () => [
+    {c:1, q:"#rRank", t:Lx("🎉 Berkas kasus jadi!", "🎉 Case file ready!"), d:Lx("Ini <b>pangkat</b> dan vonisnya. Pangkat <b>Legendaris</b> dan <b>Sial</b> itu langka dan punya efek khusus.", "This is the <b>rank</b> and verdict. The <b>Legendary</b> and <b>Unlucky</b> ranks are rare and have special effects.")},
+    {q:"#stats", t:Lx("4. Statistik", "4. Stats"), d:Lx("Kemampuan detektif dalam persen. Skor akhir 0 sampai 100 dihitung dari statistik inti ini.", "The detective's abilities in percent. The final score from 0 to 100 comes from these core stats.")},
+    {q:"#vipExtra", t:Lx("5. Khusus VIP", "5. VIP only"), d:Lx("Mode VIP menambah <b>kekuatan utama</b>, <b>titik buta</b>, dan <b>kasus yang cocok</b>, plus ID detektif.", "VIP mode adds a <b>main strength</b>, a <b>blind spot</b>, and a <b>fitting case</b>, plus a detective ID.")},
+    {scr:"queue", q:"#quickAdd", t:Lx("6. Mode antrean", "6. Queue mode"), d:Lx("Tambahkan banyak nama lewat kolom di bawah layar, lalu ketuk <b>▶ GENERATE</b> untuk memproses dari nomor pertama. Nama yang selesai pindah ke daftar <b>Sudah diproses</b>.", "Add many names with the box at the bottom, then tap <b>▶ GENERATE</b> to process from number 1. Finished names move to the <b>Already processed</b> list.")},
+    {c:1, scr:"single", pre:demoOff, q:"#nameInput", t:Lx("Sekarang namamu sendiri", "Now your own name"), d:Lx("Kartu contoh sudah dibersihkan dan tidak tersimpan. Ketik nama lalu ketuk GENERATE. Papan <b>VIP terbaru</b> dan <b>Skor tertinggi</b> muncul di atas setelah ada hasil. Tutorial bisa diulang dari tombol <b>🎓 Cara pakai</b>.", "The sample card is cleared and was never saved. Type a name and tap GENERATE. The <b>Latest VIP</b> and <b>Top score</b> boards appear above once there are results. Replay this tutorial any time from <b>🎓 How to use</b>."), nl:Lx("Mulai ▶", "Start ▶")}];
+  function clr(){
+    if(T){ clearInterval(T.pi); clearInterval(T.iv); }
+    ["tutO", "tutB", "tutP"].forEach(i => { const x = byId(i); if(x) x.remove(); });
+  }
+  function end(){
+    if(!T) return;
+    clr(); window.removeEventListener("resize", place); document.removeEventListener("keydown", kh, true);
+    demoOff();
+    if(!busy && mode !== M0) setMode(M0);
+    try{ if(F0 && F0.focus) F0.focus({preventScroll:true}); }catch(e){}
+    T = null; F0 = null; window.scrollTo(0, 0);
+  }
+  function done(){ if(!T) return; tmark(); end(); }
+  function kh(e){ if(T && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } }
+  function place(){
+    if(!T) return; const s = T.s[T.i], o = byId("tutO"), h = byId("tutH"), c = byId("tutC"); if(!o || !h || !c) return;
+    const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = s.q ? document.querySelector(s.q) : null; let y;
+    if(s.q && vis(e)){
+      const r = e.getBoundingClientRect(), p = 6; o.className = ""; h.style.display = "block";
+      h.style.left = (r.left - p) + "px"; h.style.top = (r.top - p) + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = (r.height + p * 2) + "px";
+      if(vh - (r.bottom + p) - 12 >= ch) y = r.bottom + p + 12; else if(r.top - p - 12 >= ch) y = r.top - p - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function mount(){
+    if(byId("tutO")) return; const o = mk("div"), h = mk("div"), c = mk("div"); o.id = "tutO"; h.id = "tutH"; c.id = "tutC";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", Lx("Tutorial Insting Detektif", "Detective Instinct tutorial")); o.append(h, c); document.body.appendChild(o);
+  }
+  function render(){
+    const s = T.s[T.i], n = T.s.length, c = byId("tutC"), last = T.i === n - 1; c.textContent = "";
+    c.appendChild(mk("b", "", s.t));
+    if(s.d){ const p = mk("p"); p.innerHTML = s.d; c.appendChild(p); }
+    const f = mk("div", "tutf"), sm = mk("small", "", (T.i + 1) + " / " + n), sk = mk("button", "sk", Lx("Lewati", "Skip")), pv = mk("button", "", "‹"), nx = mk("button", "go", s.nl || (last ? Lx("Selesai ✓", "Done ✓") : Lx("Lanjut ›", "Next ›")));
+    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", Lx("Kembali", "Back")); pv.hidden = T.i === 0 || !!s.pre || !!s.prac || !!T.s[T.i - 1].prac; pv.onclick = () => go(T.i - 1); nx.onclick = adv;
+    if(!last || s.prac) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    const e = s.q ? document.querySelector(s.q) : null; if(s.q && vis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
+    place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function go(i){
+    if(!T) return; T.i = Math.max(0, Math.min(T.s.length - 1, i)); const s = T.s[T.i];
+    if(s.scr && mode !== s.scr && !busy) setMode(s.scr);
+    if(s.pre){ try{ s.pre(); }catch(e){} }
+    if(!s.q) window.scrollTo(0, 0);
+    render();
+  }
+  function adv(){
+    const s = T.s[T.i]; if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ prac(); return; }
+    if(T.i >= T.s.length - 1) done(); else go(T.i + 1);
+  }
+  /* latihan: layar tutorial dilepas, kolom nama atau tombol GENERATE disorot sampai kartu hasil muncul */
+  function prac(){
+    const o = byId("tutO"); if(o) o.remove(); T.prac = 1; T.base = current; T.lq = ""; window.__thDemo = true; fillDemo();
+    const b = mk("div"), t = mk("span"), sk = mk("button", "", Lx("Lewati latihan ›", "Skip practice ›")), p = mk("div"); b.id = "tutB"; p.id = "tutP"; sk.type = "button"; sk.onclick = fin;
+    b.append(t, sk); document.body.append(b, p); T.pi = setInterval(tick, 250); tick();
+  }
+  function tick(){
+    if(!T || !T.prac) return;
+    if(!busy && current && current !== T.base && byId("card").classList.contains("show")){ fin(); return; }
+    if(!busy && mode !== "single") setMode("single");
+    const p = byId("tutP"), b = byId("tutB"); if(!p || !b) return;
+    const ni = byId("nameInput"); let e = null, txt = "";
+    if(busy){ txt = Lx("Menganalisis… tunggu sebentar.", "Analyzing… one moment."); }
+    else if(!ni.value.trim()){ e = ni; txt = Lx("Ketik sebuah nama dulu.", "Type a name first."); }
+    else{ e = byId("genBtn"); txt = Lx("Ketuk <b>👑 GENERATE VIP</b> dan lihat berkas kasusnya.", "Tap <b>👑 GENERATE VIP</b> and see the case file."); }
+    if(T.lq !== txt){ T.lq = txt; b.firstChild.innerHTML = txt; if(vis(e)){ try{ e.scrollIntoView({block:"center"}); }catch(x){} } }
+    if(vis(e)){
+      const r = e.getBoundingClientRect(); p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+      if(r.top > window.innerHeight / 2){ b.style.top = "8px"; b.style.bottom = "auto"; } else{ b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+    }else{ p.style.display = "none"; b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+  }
+  function fin(){
+    clearInterval(T.pi); ["tutB", "tutP"].forEach(i => { const x = byId(i); if(x) x.remove(); });
+    T.prac = 0;
+    if(busy || current === T.base){   /* dilewati sebelum ada hasil: langsung ke langkah penutup */
+      T.s = stepsF().slice(3); T.i = 0;
+    }else{ T.s = stepsF(); T.i = 0; }
+    mount(); go(0);
+  }
+  function start(force){
+    if(T) return; if(!force && tdone()) return;
+    if(busy){ if(force) toast(tx("waitGen")); return; }
+    M0 = mode; F0 = document.activeElement;
+    T = {s:stepsA(), i:0, iv:0, pi:0, base:null, filled:false, prac:0, lq:""}; mount();
+    window.addEventListener("resize", place); document.addEventListener("keydown", kh, true); T.iv = setInterval(place, 400);
+    go(0);
+  }
+  byId("tutBtn").addEventListener("click", () => start(true));
+  /* otomatis hanya untuk pengguna baru: belum pernah melihat tutorial dan belum punya papan skor atau antrean */
+  setTimeout(() => {
+    if(tdone()) return;
+    let used = false; try{ used = !!(localStorage.getItem("asd_board") || localStorage.getItem("asd_vip") || localStorage.getItem("asd_queue")); }catch(e){}
+    if(used){ tmark(); return; }
+    start(false);
+  }, 700);
+})();
+
+
+
+
+
+</script>
+<script>
+if("serviceWorker" in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())){ addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); }
+</script>
+</body>
+</html>

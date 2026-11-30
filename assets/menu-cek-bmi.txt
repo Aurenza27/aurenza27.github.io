@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CEK BMI &amp; KALORI</title>
+<style>
+:root{--bg:#0b0d12;--bg2:#141821;--card:#161a23;--line:#2a3040;--text:#ece7da;--muted:#8d93a3;--gold:#d4a94f;--gold2:#f0cf86}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1d2b35 0%,var(--bg) 60%) fixed,var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;padding:22px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.app{padding-bottom:40px}
+.app{padding-top:14px}
+.clr{width:100%;display:flex}.clr button{margin-top:0}
+#out.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:translateY(8px);opacity:.3}100%{transform:none;opacity:1}}
+#inPanel{padding:16px;margin:0}
+#inPanel .label{margin:0 0 14px;font-size:11px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.fld{min-width:0}.fld.full{grid-column:1/-1}
+.fl{display:block;margin:0 0 5px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+#inPanel input,#inPanel select{display:block;width:100%;min-width:0;min-height:44px;margin:0;padding:0 12px;font:inherit;font-size:15px;color:var(--text);background:#0d1017;border:1px solid var(--line);border-radius:10px}
+#inPanel select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat}
+#inPanel input:focus,#inPanel select:focus{outline:0;border-color:var(--gold)}
+#inPanel select option{background:#161a23;color:var(--text)}
+#inPanel #actHint{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+#inPanel .err{margin:10px 0 0;font-size:12.5px}
+#inPanel #add{display:block;width:100%;min-height:46px;margin:16px 0 0;padding:0 12px;font-size:14px}
+.brand{text-align:center;margin-top:0}.brand .icon{font-size:32px}.brand h1{margin:6px 0 0;font-size:19px;letter-spacing:.14em;font-family:Georgia,"Times New Roman",serif}
+.sub{color:var(--muted);text-align:center;font-size:13px;line-height:1.5;margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.label{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;color:var(--gold);margin:0 0 8px}
+input{width:100%;min-height:46px;padding:0 14px;font:inherit;font-size:16px;color:var(--text);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+input:focus{outline:2px solid var(--gold2);outline-offset:1px}
+.hint,.err{font-size:12.5px;line-height:1.5;margin:0 0 10px}.hint{color:var(--muted)}.err{color:#e0453a}.err:empty{display:none}
+button{width:100%;min-height:46px;font:inherit;font-size:14px;font-weight:700;letter-spacing:.06em;color:#1a1405;background:var(--gold);border:0;border-radius:12px;cursor:pointer}
+.inwrap{position:relative;background:#0d1017;border-radius:12px;margin-bottom:12px}
+.inwrap .hl,.inwrap input{font:inherit;font-size:17px;padding:13px;border:1px solid transparent;border-radius:12px;text-align:center;line-height:1.25}
+.inwrap .hl{position:absolute;inset:0;white-space:pre;overflow:hidden;pointer-events:none;color:var(--text);display:flex;align-items:center;justify-content:center}
+.inwrap input{position:relative;margin:0;min-height:0;background:transparent;color:transparent;caret-color:var(--text);-webkit-text-fill-color:transparent;border-color:var(--line)}
+.inwrap input::placeholder{-webkit-text-fill-color:#565d6e;color:#565d6e}
+.inwrap input:focus{border-color:var(--gold);outline:0}
+.dt{color:#5fd0c5;font-weight:700}
+.score{text-align:center}.big{font-size:56px;font-weight:700;color:var(--gold2);line-height:1.1}.vd{font-size:18px;margin:6px 0 12px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+h3{margin:0 0 8px;font-size:11.5px;font-weight:600;letter-spacing:.14em;color:var(--gold);overflow-wrap:anywhere}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:9px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0;padding-bottom:0}.row span{color:var(--muted);overflow-wrap:anywhere}.row b{text-align:right;font-weight:600}
+.res{font-size:14px;line-height:1.5;margin:10px 0 0}.tiny{color:var(--muted);font-size:12px;text-align:center;line-height:1.5;margin:0}
+.ghost{margin-top:10px;background:transparent;color:var(--gold2);border:1px solid var(--line);font-weight:600;letter-spacing:.04em}
+.ghost:active{background:rgba(255,255,255,.06)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;margin-bottom:10px}
+.hd .label{margin:0;flex:1 0 auto;white-space:nowrap}.hd .grp{display:flex;gap:5px;flex:none}
+.hd button{width:auto;min-height:28px;margin:0;padding:0 10px;font-size:11px;border-radius:9px;white-space:nowrap;letter-spacing:.06em}
+#qList{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto}
+.li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.li:first-child{border-top:none}
+.li .qn{flex:1;min-width:0;overflow-wrap:anywhere}.li .qn .dt{font-weight:400}
+.li .x{flex:none;width:26px;height:26px;min-height:0;padding:0;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);letter-spacing:0;font-weight:400}
+.empty{color:var(--muted);font-style:italic;font-size:12px;text-align:center;padding:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--gold);color:#1a1405;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.side{position:fixed;right:6px;top:calc(10px + env(safe-area-inset-top,0px));z-index:10;display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-height:calc(100dvh - 24px)}
+.sidetog{width:40px;min-height:40px;padding:0;font-size:18px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold2);cursor:grab;box-shadow:0 6px 20px rgba(0,0,0,.5);touch-action:none;user-select:none;-webkit-user-select:none}
+.sidebody{display:flex;flex-direction:column;gap:6px;width:168px;padding:8px;overflow-y:auto;background:rgba(22,26,35,.97);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.sc{width:100%;text-align:left;min-height:34px;font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
+.sc[aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}
+.grip{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--gold2);padding:4px 0 6px;border-bottom:1px solid var(--line);margin-bottom:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.side.moved{align-items:flex-start}
+.side.drag .sidetog,.side.drag .grip{cursor:grabbing}
+.autobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:336px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:8px 8px 8px 14px;z-index:8;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.autobar span{flex:1;min-width:0}
+.autobar button{width:auto;margin:0;flex:none;min-height:28px;padding:0 10px;font-size:11px}
+.sv{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted);margin-top:2px}
+.sv input{width:100%;min-height:28px;accent-color:var(--gold);touch-action:pan-x}
+.sc,.sidetog{font-weight:400;letter-spacing:0}
+.sv input{padding:0;margin:0;min-height:28px;border:0;background:none;border-radius:0}
+.sc{margin:0}.sidetog{margin:0;width:40px}
+.tiny.src{text-align:left;margin-top:4px}
+/* ===== tampilan hasil: datar, satu gaya kartu, tanpa ornamen ===== */
+.hero{text-align:center;padding:22px 16px 18px}
+.hero .who{font-size:12px;letter-spacing:.12em;color:var(--muted);overflow-wrap:anywhere}
+.hero .big{margin:6px 0 0;line-height:1;font-family:Georgia,"Times New Roman",serif;font-size:60px;font-weight:700;color:var(--text)}
+.hero .unit{font-size:11px;letter-spacing:.18em;color:var(--muted);margin-top:8px}
+.chip{display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--cc);background:color-mix(in srgb,var(--cc) 16%,transparent)}
+.gauge{position:relative;margin:30px 6px 0;padding-bottom:24px}
+.gauge .seg{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:0}
+.gauge .seg i{display:block;height:100%}
+.gauge .pin{position:absolute;top:-13px;width:0;height:0;margin-left:-6px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--text)}
+.gauge .tk{position:absolute;top:15px;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+.meta span{font-size:12px;color:var(--muted);padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.05)}
+.sec{display:block;margin:0 0 4px}
+.sec-sub{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl{padding:12px;border-radius:12px;background:rgba(255,255,255,.04);min-width:0}
+.tl small{display:block;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.tl b{display:block;margin-top:6px;font-size:15px;line-height:1.3;color:var(--cc,var(--text));overflow-wrap:anywhere}
+.delta{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;border-left:3px solid var(--cc);background:rgba(255,255,255,.04);margin-bottom:6px}
+.delta .dv{flex:none;font-size:24px;font-weight:700;line-height:1;color:var(--cc);min-width:74px;text-align:center}
+.delta .dx{font-size:13px;line-height:1.5}
+.wtk{position:relative;height:8px;margin:40px 8px 32px;border-radius:99px;background:var(--line)}
+.wtk .ok{position:absolute;top:0;bottom:0;border-radius:99px;background:#4cc38a}
+.wtk .me{position:absolute;top:-7px;width:4px;height:22px;margin-left:-2px;border-radius:3px;background:var(--gold2);box-shadow:0 0 0 3px var(--card)}
+.wtk .mt{position:absolute;top:-28px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--gold2);white-space:nowrap}
+.wtk .ed{position:absolute;top:18px;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{padding:12px 4px;text-align:center;border-radius:12px;background:rgba(255,255,255,.04);min-width:0}
+.tile small{display:block;font-size:10px;letter-spacing:.06em;color:var(--muted);line-height:1.3;min-height:26px}
+.tile b{display:block;font-size:19px;margin-top:2px}
+.tile em{font-style:normal;font-size:11px;color:var(--muted)}
+.tile.hl{background:rgba(212,169,79,.12);box-shadow:inset 0 0 0 1px rgba(212,169,79,.5)}
+.tile.hl b{color:var(--gold2)}
+.goal{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.04)}
+.goal.rec{background:rgba(212,169,79,.12);box-shadow:inset 0 0 0 1px rgba(212,169,79,.5)}
+.goal .gi{display:none}
+.goal .gt{flex:1;min-width:0}
+.goal .gt b{display:block;font-size:14px}
+.goal .gt>span{display:block;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
+.goal .gk{flex:none;text-align:right}
+.goal .gk b{display:block;font-size:20px;line-height:1.1}
+.goal.rec .gk b{color:var(--gold2)}
+.goal .gk small{font-size:11px;color:var(--muted)}
+.badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:9px;letter-spacing:.08em;background:var(--gold);color:#1a1405;vertical-align:2px}
+.eta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;padding:12px 2px 0;border-top:1px solid var(--line);font-size:13px}
+.eta span{color:var(--muted)}.eta b{text-align:right;font-weight:600}
+.fine{font-size:12px;line-height:1.55;color:var(--muted);margin:12px 0 0}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:10px;border-left:3px solid #e8b04a;background:rgba(232,176,74,.10);font-size:12px;line-height:1.55}
+
+/* auto-next dihapus (tidak ada antrean lagi) */
+.autobar,#autoBar,#autoBtn,#gapBtn{display:none!important}
+/* tutorial pemula (tombol global button{width:100%} ditimpa lewat selektor ber-ID/kelas) */
+button.rlb{align-self:center;display:block;width:auto;min-height:0;margin:-2px auto 0;padding:6px 14px;font-size:12px;font-weight:700;line-height:1.2;letter-spacing:0;border-radius:999px;color:var(--gold2);border:1px solid rgba(212,169,79,.45);background:rgba(212,169,79,.12)}
+#tutO{position:fixed;inset:0;z-index:90;touch-action:none}
+#tutO.dim{background:rgba(5,7,12,.8)}
+#tutH{position:fixed;display:none;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 100vmax rgba(5,7,12,.8);pointer-events:none;transition:left .22s,top .22s,width .22s,height .22s}
+#tutC{position:fixed;width:min(320px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#tutC b{font-size:15px;color:var(--gold2)}
+#tutC p{margin:0;font-size:13.5px;line-height:1.5}
+#tutC p b{font-size:inherit}
+.tutf{display:flex;align-items:center;gap:8px;margin-top:4px}
+.tutf small{flex:1;color:var(--muted);font-size:12px}
+#tutC .tutf button{width:auto;min-height:38px;margin:0;padding:0 14px;font:inherit;font-size:13px;font-weight:700;letter-spacing:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text)}
+#tutC .tutf button.tgo{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#1a1405}
+#tutC .tutf button.sk{border-color:rgba(240,207,134,.6);color:var(--gold2);font-weight:500;padding:0 12px}
+#tutP{position:fixed;display:none;z-index:80;border:3px solid var(--gold);border-radius:12px;pointer-events:none;animation:tutp 1.1s ease-in-out infinite}
+@keyframes tutp{0%,100%{box-shadow:0 0 0 0 rgba(212,169,79,.75)}50%{box-shadow:0 0 0 9px rgba(212,169,79,0)}}
+#tutB{position:fixed;z-index:81;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none}
+#tutB span{flex:1}
+#tutB button{width:auto;min-height:0;margin:0;pointer-events:auto;flex:none;padding:9px 12px;font:inherit;font-size:12px;font-weight:400;letter-spacing:0;background:transparent;border:1px solid rgba(240,207,134,.6);border-radius:10px;color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){#tutP{animation:none}#tutH{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="brand"><div class="icon">⚖️</div><h1 id="t">CEK BMI &amp; KALORI</h1></div>
+<p class="sub" id="sub"></p>
+<p class="hint" id="hint"></p>
+<button class="rlb" id="tutBtn" type="button"></button>
+<div class="panel" id="inPanel">
+<label class="label" id="inLbl" for="nm"></label>
+<div class="fg">
+<div class="fld full"><label class="fl" id="lNm" for="nm"></label><input id="nm" autocomplete="off" maxlength="40" spellcheck="false" enterkeyhint="next"></div>
+<div class="fld"><label class="fl" id="lSx" for="sx"></label><select id="sx"><option value="L"></option><option value="P"></option></select></div>
+<div class="fld"><label class="fl" id="lAg" for="ag"></label><input id="ag" inputmode="numeric" autocomplete="off" maxlength="3" enterkeyhint="next"></div>
+<div class="fld"><label class="fl" id="lHt" for="ht"></label><input id="ht" inputmode="decimal" autocomplete="off" maxlength="6" enterkeyhint="next"></div>
+<div class="fld"><label class="fl" id="lWt" for="wt"></label><input id="wt" inputmode="decimal" autocomplete="off" maxlength="6" enterkeyhint="send"></div>
+<div class="fld full"><label class="fl" id="lAct" for="act"></label><select id="act"><option value="0"></option><option value="1"></option><option value="2"></option></select></div>
+</div>
+<p class="hint" id="actHint"></p>
+<p class="err" id="err" role="alert"></p>
+<button id="add" type="button"></button>
+</div>
+<div id="out" hidden aria-live="polite"></div>
+<div class="clr" id="clrWrap" hidden><button id="clr" class="ghost" type="button"></button></div>
+<div class="panel" id="hist" hidden></div>
+<p class="tiny" id="note"></p>
+<aside class="side" id="side">
+  <button class="sidetog" id="sideTog" type="button" aria-controls="sbody" aria-expanded="false">⚙️</button>
+  <div class="sidebody" id="sbody" hidden>
+    <div class="grip" id="grip"></div>
+    <button class="sc" id="soundBtn" type="button"></button>
+    <button class="sc" id="musicBtn" type="button"></button>
+    <label class="sv"><span id="mvolLbl"></span><input type="range" id="mvol" min="0" max="100" step="5"></label>
+    <button class="sc" id="autoBtn" type="button"></button>
+    <button class="sc" id="gapBtn" type="button"></button>
+    <button class="sc" id="langBtn" type="button"></button>
+  </div>
+</aside>
+<div class="autobar" id="autoBar" hidden><span id="autoTxt"></span><button class="ghost" id="autoStop" type="button"></button></div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+const __nil = {}; const $ = id => document.getElementById(id) || (__nil[id] || (__nil[id] = Object.assign(document.createElement("div"), {value:"", checked:false})));
+const QMAX = 200, NAMEMAX = 40;
+const clean = n => String(n || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NAMEMAX);
+const LS = k => "tb_" + k;
+function load(k, d){ try{ const v = localStorage.getItem(LS(k)); return v === null ? d : JSON.parse(v); }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(LS(k), JSON.stringify(v)); }catch(e){} }
+let lang = load("lang", "id") === "en" ? "en" : "id";
+/* scroll otomatis: diatur dari panel ⚙️ Beranda (kunci tb_follow) */
+let scrollFollow = load("follow", true) !== false, cur = null;
+window.__setFollow = v => { scrollFollow = !!v; save("follow", scrollFollow); };
+const L = (i, e) => lang === "en" ? e : i;
+const el = (t, c, x) => { const e = document.createElement(t); if(c) e.className = c; if(x !== undefined) e.textContent = x; return e; };
+const row = (k, v) => { const r = el("div", "row"); r.append(el("span", "", k), el("b", "", v)); return r; };
+const card = (t, rows, res) => { const c = el("div", "panel"); c.append(el("h3", "", t), ...rows); if(res) c.append(el("p", "res", res)); return c; };
+const fx = (n, d) => { const t = (+n).toFixed(d); return lang === "en" ? t : t.replace(".", ","); };
+
+/* ===== rumus resmi =====
+   IMT (BB kg / TB m²). Kategori Kemenkes RI: KMK No. HK.01.07/MENKES/509/2025 (PNPK Obesitas Dewasa, Tabel 3.1, kriteria Asia-Pasifik), dewasa >18 tahun.
+   Kategori WHO: WHO Technical Report Series 894 (2000) / WHO Europe BMI classification.
+   Energi basal (BMR): persamaan Schofield 1985 yang dipakai FAO/WHO/UNU (Human Energy Requirements, 2001, Tabel 5.2).
+   Kebutuhan energi total = BMR x PAL; PAL ringan 1,53, sedang 1,76, berat 2,25 (FAO/WHO/UNU 2001, contoh Tabel 5.3 / bagian 5.3). */
+const KEM = [   /* batas atas (termasuk), label id, label en, saran id, saran en */
+  [18.4, "Berat badan kurang", "Underweight", 0], [22.9, "Normal", "Normal", 1], [24.9, "Berat badan lebih", "Overweight", 2], [29.9, "Obesitas I", "Obese class I", 2], [Infinity, "Obesitas II", "Obese class II", 2]];
+const WHO = [
+  [18.4, "Berat badan kurang (underweight)", "Underweight"], [24.9, "Normal", "Normal range"], [29.9, "Berat badan lebih (pre-obesitas)", "Pre-obese"],
+  [34.9, "Obesitas kelas I", "Obese class I"], [39.9, "Obesitas kelas II", "Obese class II"], [Infinity, "Obesitas kelas III", "Obese class III"]];
+const ADV = [
+  ["Berat badan di bawah rentang normal. Perhatikan asupan gizi seimbang, dan periksakan ke tenaga kesehatan bila berat badan turun tanpa sebab atau ada keluhan.",
+   "Body weight is below the normal range. Pay attention to balanced nutrition, and see a health professional if weight drops without a reason or you have symptoms."],
+  ["Berat badan dalam rentang normal. Pertahankan dengan gizi seimbang, aktivitas fisik teratur, dan cukup istirahat.",
+   "Body weight is within the normal range. Keep it up with balanced nutrition, regular physical activity, and enough rest."],
+  ["Berat badan di atas rentang normal. Atur pola makan gizi seimbang dan perbanyak aktivitas fisik; konsultasikan ke tenaga kesehatan untuk penilaian lebih lanjut.",
+   "Body weight is above the normal range. Follow balanced nutrition and be more physically active; talk to a health professional for further assessment."]];
+const PAL = [1.53, 1.76, 2.25];
+/* kkal/hari: [kemiringan, konstanta, galat baku] per kelompok usia 18-<30, 30-<60, >=60 */
+const SCH = {L:[[15.057, 692.2, 153], [11.472, 873.1, 167], [11.711, 587.7, 164]], P:[[14.818, 486.6, 119], [8.126, 845.6, 111], [9.082, 658.5, 108]]};
+const pick = (tbl, b) => tbl.find(r => b <= r[0] + 1e-9);
+
+function readForm(){
+  const num = v => { const x = parseFloat(String(v).replace(",", ".").trim()); return /\d/.test(String(v)) && isFinite(x) ? x : NaN; };
+  return {nm:clean($("nm").value), sx:$("sx").value === "P" ? "P" : "L", ag:num($("ag").value), ht:num($("ht").value), wt:num($("wt").value), act:Math.min(2, Math.max(0, +$("act").value || 0))};
+}
+function errOf(p){
+  if(!(p.ag >= 0)) return L("Isi usia dengan angka (tahun).", "Enter age as a number (years).");
+  if(p.ag < 18) return L("Menu ini untuk dewasa (18 tahun ke atas). Anak dan remaja dinilai tenaga kesehatan dengan kurva pertumbuhan WHO (z-score).", "This menu is for adults (18 and over). Children and teens are assessed with WHO growth charts (z-score) by a health professional.");
+  if(p.ag > 120 || p.ag !== Math.round(p.ag)) return L("Usia tidak wajar. Isi bilangan bulat 18 sampai 120.", "Age looks off. Enter a whole number from 18 to 120.");
+  if(!(p.ht >= 100 && p.ht <= 250)) return L("Tinggi badan harus 100 sampai 250 cm.", "Height must be 100 to 250 cm.");
+  if(!(p.wt >= 25 && p.wt <= 300)) return L("Berat badan harus 25 sampai 300 kg.", "Weight must be 25 to 300 kg.");
+  return "";
+}
+function calc(p){
+  const m = p.ht / 100, bmi = p.wt / (m * m), b = Math.round(bmi * 10) / 10;   /* penggolongan memakai nilai yang tampil (1 desimal) */
+  const k = pick(KEM, b), w = pick(WHO, b), g = p.ag < 30 ? 0 : p.ag < 60 ? 1 : 2, e = SCH[p.sx][g];
+  const bmr = e[0] * p.wt + e[1], tee = bmr * PAL[p.act];
+  return {bmi, b, k, w, bmr, tee, see:e[2], lo:18.5 * m * m, hi:22.9 * m * m, whoHi:24.9 * m * m};
+}
+const r10 = n => Math.round(n / 10) * 10;
+const kc = n => r10(n).toLocaleString(lang === "en" ? "en-US" : "id-ID") + " kkal";
+const ACT = [["Ringan (kerja duduk, sedikit gerak)", "Light (seated work, little movement)"], ["Sedang (aktif bergerak)", "Moderate (on your feet, active)"], ["Berat (aktivitas fisik berat)", "Heavy (vigorous physical activity)"]];
+/* ===== target berat & target kalori =====
+   Target berat: rentang IMT normal 18,5 sampai 22,9 (KMK 509/2025, Asia-Pasifik; WHO 18,5 sampai 24,9). Batas dibulatkan ke dalam (0,1 kg) supaya berat target pasti masuk "Normal".
+   Target kalori: PANDUAN UMUM, bukan standar resmi Kemenkes/WHO. Defisit atau surplus 500 kkal/hari, 1 kg jaringan tubuh setara kira-kira 7.700 kkal
+   (jadi sekitar 0,45 kg per minggu). Asupan tidak diturunkan di bawah BMR dan minimal 1.200 kkal (perempuan) atau 1.500 kkal (laki-laki). */
+const KCAL_KG = 7700, STEP = 500;
+const COL = ["#6fb7e8", "#4cc38a", "#e8b04a", "#e2644f", "#d1483a"], WCOL = ["#6fb7e8", "#4cc38a", "#e8b04a", "#e2644f", "#e2644f", "#d1483a"];
+function plan(p, c){
+  const cat = c.k[3], lo = Math.ceil(c.lo * 10) / 10, hi = Math.floor(c.hi * 10) / 10;
+  const goal = cat === 0 ? "gain" : cat === 2 ? "lose" : "hold";
+  const tgt = goal === "gain" ? lo : goal === "lose" ? hi : p.wt;
+  const gap = goal === "hold" ? 0 : Math.max(0.1, Math.round(Math.abs(tgt - p.wt) * 10) / 10);
+  const floor = Math.max(c.bmr, p.sx === "P" ? 1200 : 1500), hold = c.tee, cut = Math.min(hold, Math.max(floor, hold - STEP)), add = hold + STEP;
+  const used = goal === "lose" ? hold - cut : goal === "gain" ? STEP : 0, wk = used * 7 / KCAL_KG;
+  return {cat, lo, hi, goal, tgt, gap, hold, cut, add, floor, used, wk, weeks: wk > 0 && gap > 0 ? Math.ceil(gap / wk) : 0,
+    limited: goal === "lose" && hold - STEP < floor, none: goal === "lose" && used < 1,
+    down: Math.max(0, Math.round((p.wt - lo) * 10) / 10), up: Math.max(0, Math.round((hi - p.wt) * 10) / 10)};
+}
+const kg = n => fx(n, 1) + " kg", dec = v => String(v).replace(".", lang === "en" ? "." : ",");
+const dur = w => { const mo = Math.max(1, Math.round(w / 4.345)); return L("± " + w + " minggu", "~ " + w + (w === 1 ? " week" : " weeks")) + (w > 8 ? L(" (≈ " + mo + " bulan)", " (≈ " + mo + " months)") : ""); };
+const sec = (ic, t, sub) => { const f = document.createDocumentFragment(), h = el("h3", "sec", t); f.append(h); if(sub) f.append(el("p", "sec-sub", sub)); return f; };
+const tile = (lbl, val, unit, hl) => { const t = el("div", "tile" + (hl ? " hl" : "")); t.append(el("small", "", lbl), el("b", "", val), el("em", "", unit)); return t; };
+function show(p, at0){
+  const at = at0 || STime.now();
+  const o = $("out"), c = calc(p), pl = plan(p, c), nm = p.nm || L("Kamu", "You"), ki = KEM.indexOf(c.k), wi = WHO.indexOf(c.w), kl = L(c.k[1], c.k[2]);
+  /* 1. hero: angka IMT, status Kemenkes, dan batang skala berwarna (batas Kemenkes 18,5; 23; 25; 30) */
+  const hero = el("div", "panel hero"), cc = COL[ki];
+  hero.style.setProperty("--cc", cc);
+  const B = [15, 18.5, 23, 25, 30, 35], pos = v => Math.max(0, Math.min(100, (v - 15) / 20 * 100)), g = el("div", "gauge"), seg = el("div", "seg");
+  for(let i = 0; i < 5; i++){ const s = el("i"); s.style.width = (B[i + 1] - B[i]) / 20 * 100 + "%"; s.style.background = COL[i]; s.style.flex = "none"; seg.append(s); }
+  seg.style.gap = "0"; g.append(seg);
+  const pin = el("div", "pin"); pin.style.left = pos(c.b) + "%"; g.append(pin);
+  [18.5, 23, 25, 30].forEach(v => { const t = el("span", "tk", dec(v)); t.style.left = pos(v) + "%"; g.append(t); });
+  const meta = el("div", "meta");
+  meta.append(el("span", "", (p.sx === "P" ? L("Perempuan", "Female") : L("Laki-laki", "Male")) + " · " + p.ag + L(" th", " y")), el("span", "", fx(p.ht, p.ht % 1 ? 1 : 0) + " cm"), el("span", "", fx(p.wt, p.wt % 1 ? 1 : 0) + " kg"));
+  hero.append(el("div", "who", nm), el("div", "big", fx(c.b, 1)), el("div", "unit", L("IMT · kg/m²", "BMI · kg/m²")), el("div", "chip", kl), g, meta, STime.el(at));
+  /* 2. klasifikasi */
+  const cls = el("div", "panel"), duo = el("div", "duo"), t1 = el("div", "tl"), t2 = el("div", "tl");
+  t1.style.setProperty("--cc", cc); t2.style.setProperty("--cc", WCOL[wi]);
+  t1.append(el("small", "", L("KEMENKES RI", "INDONESIAN MOH")), el("b", "", kl));
+  t2.append(el("small", "", "WHO"), el("b", "", L(c.w[1], c.w[2])));
+  duo.append(t1, t2); cls.append(sec("📏", L("KLASIFIKASI", "CLASSIFICATION")), duo, el("p", "fine", L(ADV[c.k[3]][0], ADV[c.k[3]][1])));
+  /* 3. target berat badan */
+  const wc = pl.goal === "hold" ? COL[1] : pl.goal === "gain" ? COL[0] : COL[2], wcard = el("div", "panel");
+  const dl = el("div", "delta"); dl.style.setProperty("--cc", wc);
+  const dv = el("div", "dv", pl.goal === "hold" ? "✓" : (pl.goal === "gain" ? "+" : "−") + fx(pl.gap, 1) + " kg"), dx = el("div", "dx");
+  dx.textContent = pl.goal === "hold"
+    ? L("Berat badan sudah normal. Tetap normal bila turun hingga " + fx(pl.down, 1) + " kg atau naik hingga " + fx(pl.up, 1) + " kg.", "Your weight is already in the normal range. You can lose up to " + fx(pl.down, 1) + " kg or gain up to " + fx(pl.up, 1) + " kg and still stay in the normal range.")
+    : pl.goal === "gain"
+      ? L("Naik sekitar " + fx(pl.gap, 1) + " kg untuk masuk rentang normal (target minimal " + kg(pl.tgt) + ").", "Gain about " + fx(pl.gap, 1) + " kg to reach the normal range (minimum target " + kg(pl.tgt) + ").")
+      : L("Turun sekitar " + fx(pl.gap, 1) + " kg untuk masuk rentang normal (target maksimal " + kg(pl.tgt) + ").", "Lose about " + fx(pl.gap, 1) + " kg to reach the normal range (maximum target " + kg(pl.tgt) + ").");
+  dl.append(dv, dx);
+  const mn = Math.min(p.wt, pl.lo), mx = Math.max(p.wt, pl.hi), pad = Math.max(2, (mx - mn) * 0.18), d0 = mn - pad, d1 = mx + pad, wp = v => (v - d0) / (d1 - d0) * 100;
+  const tk = el("div", "wtk"), ok = el("div", "ok"), me = el("div", "me"), mt = el("div", "mt", L("Kamu ", "You ") + fx(p.wt, p.wt % 1 ? 1 : 0) + " kg");
+  ok.style.left = wp(pl.lo) + "%"; ok.style.width = (wp(pl.hi) - wp(pl.lo)) + "%"; me.style.left = mt.style.left = wp(p.wt) + "%";
+  const e1 = el("div", "ed", fx(pl.lo, 1)), e2 = el("div", "ed", fx(pl.hi, 1)); e1.style.left = wp(pl.lo) + "%"; e2.style.left = wp(pl.hi) + "%";
+  tk.append(ok, me, mt, e1, e2);
+  wcard.append(sec("🎯", L("TARGET BERAT BADAN", "WEIGHT TARGET"), L("Rentang normal IMT 18,5 sampai 22,9 untuk tinggi " + fx(p.ht, p.ht % 1 ? 1 : 0) + " cm.", "Normal BMI range 18.5 to 22.9 for a height of " + fx(p.ht, p.ht % 1 ? 1 : 0) + " cm.")), dl, tk,
+    row(L("Rentang berat normal", "Normal weight range"), fx(pl.lo, 1) + " – " + fx(pl.hi, 1) + " kg"), row(L("Berat sekarang", "Current weight"), kg(p.wt)));
+  /* 4. kebutuhan energi */
+  const ecard = el("div", "panel"), tl = el("div", "tiles");
+  tl.append(tile(L("ENERGI BASAL (BMR)", "BASAL ENERGY (BMR)"), r10(c.bmr).toLocaleString(lang === "en" ? "en-US" : "id-ID"), L("kkal", "kcal")),
+    tile(L("AKTIVITAS (PAL)", "ACTIVITY (PAL)"), fx(PAL[p.act], 2), L(ACT[p.act][0], ACT[p.act][1]).split(" (")[0]),
+    tile(L("KEBUTUHAN / HARI", "NEED / DAY"), r10(c.tee).toLocaleString(lang === "en" ? "en-US" : "id-ID"), L("kkal", "kcal"), true));
+  ecard.append(sec("🔥", L("KEBUTUHAN ENERGI", "ENERGY NEEDS"), L("Persamaan Schofield (FAO/WHO/UNU) × faktor aktivitas.", "Schofield equation (FAO/WHO/UNU) × activity factor.")), tl,
+    el("p", "fine", L("Energi untuk mempertahankan berat badan saat ini. Galat baku BMR sekitar ±" + c.see + " kkal, jadi ini hanya perkiraan.", "Estimated energy to keep your current weight. The BMR equation's standard error is about ±" + c.see + " kcal, so treat this as an estimate, not an exact figure.")));
+  /* 5. target kalori harian */
+  const kcard = el("div", "panel");
+  const goal = (ic, name, sub, val, rec) => {
+    const r = el("div", "goal" + (rec ? " rec" : "")), gt = el("div", "gt"), b = el("b", "", name), gk = el("div", "gk");
+    if(rec) b.append(el("span", "badge", L("DISARANKAN", "SUGGESTED")));
+    gt.append(b, el("span", "", sub)); gk.append(el("b", "", r10(val).toLocaleString(lang === "en" ? "en-US" : "id-ID")), el("small", "", L("kkal / hari", "kcal / day")));
+    r.append(el("div", "gi", ic), gt, gk); return r;
+  };
+  kcard.append(sec("🍽️", L("TARGET KALORI HARIAN", "DAILY CALORIE TARGET"), L("Panduan umum berdasarkan kebutuhan energi di atas.", "General guidance based on the energy need above.")));
+  kcard.append(goal("⚖️", L("Pertahankan berat", "Maintain weight"), L("Sesuai kebutuhan energi", "Matches your energy need"), pl.hold, pl.goal === "hold"));
+  if(pl.goal === "lose") kcard.append(goal("📉", L("Turun berat badan", "Lose weight"), pl.none ? L("Tidak ada ruang defisit yang aman", "No safe room for a deficit") : L("Defisit " + r10(pl.used) + " kkal · ≈ " + fx(pl.wk, 2) + " kg/minggu", "Deficit " + r10(pl.used) + " kcal · ≈ " + fx(pl.wk, 2) + " kg/week"), pl.cut, true));
+  if(pl.goal === "gain") kcard.append(goal("📈", L("Naik berat badan", "Gain weight"), L("Surplus " + STEP + " kkal · ≈ " + fx(pl.wk, 2) + " kg/minggu", "Surplus " + STEP + " kcal · ≈ " + fx(pl.wk, 2) + " kg/week"), pl.add, true));
+  if(pl.weeks){ const e = el("div", "eta"); e.append(el("span", "", L("Perkiraan waktu mencapai " + kg(pl.tgt), "Estimated time to reach " + kg(pl.tgt))), el("b", "", dur(pl.weeks))); kcard.append(e); }
+  if(pl.limited || pl.none) kcard.append(el("p", "warn", pl.none
+    ? L("Kebutuhan energi sudah mendekati batas bawah asupan aman (tidak di bawah BMR dan minimal " + (p.sx === "P" ? "1.200" : "1.500") + " kkal). Jangan turunkan asupan lagi; konsultasikan ke dokter atau ahli gizi.", "Your energy need is already near the safe minimum intake (not below BMR and at least " + (p.sx === "P" ? "1,200" : "1,500") + " kcal). Do not cut intake further; consult a doctor or dietitian.")
+    : L("Target dibatasi asupan minimal yang aman (tidak di bawah BMR dan minimal " + (p.sx === "P" ? "1.200" : "1.500") + " kkal), sehingga defisit kurang dari 500 kkal dan waktu lebih lama.", "The target is held at the safe minimum (not below BMR and at least " + (p.sx === "P" ? "1,200" : "1,500") + " kcal), so the deficit is under 500 kcal and it takes longer.")));
+  kcard.append(el("p", "fine", L("Panduan umum, bukan standar resmi Kemenkes atau WHO. Selisih 500 kkal per hari ≈ 0,45 kg per minggu (1 kg ≈ 7.700 kkal). Hasil tiap orang berbeda. Konsultasikan ke dokter atau ahli gizi sebelum mengubah pola makan, terutama bila memiliki penyakit, hamil, atau menyusui.",
+    "General guidance, not an official Indonesian MoH or WHO standard: a 500 kcal daily gap ≈ 0.45 kg per week (1 kg ≈ 7,700 kcal). Real results vary. Talk to a doctor or dietitian before changing your diet, especially with a medical condition, pregnancy or breastfeeding.")));
+  cur = {p, c, nm, pl, at};
+  o.textContent = ""; const chg = chgCard(p, c, pl, at); o.append(hero); if(chg) o.append(chg); o.append(cls, wcard, ecard, kcard); o.hidden = false; $("clrWrap").hidden = false; document.body.classList.add("hascard");
+  o.classList.remove("pop"); void o.offsetWidth; o.classList.add("pop");
+  if(scrollFollow){ try{ o.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
+}
+/* ===== riwayat hasil: tiap pengecekan disimpan (tanggal, nama, berat, tinggi, IMT) dan dibandingkan dengan pengecekan sebelumnya atas nama yang sama.
+   Satu catatan per orang per hari (cek ulang di hari yang sama menimpa catatan hari itu). Kunci: tb_hist. ===== */
+const DAYMS = 86400000;
+const HMAX = QMAX;
+const pkey = nm => clean(nm).toLowerCase();
+const r1 = n => Math.round(n * 10) / 10;
+const sgn = n => n > 0 ? "+" + fx(n, 1) : n < 0 ? "−" + fx(-n, 1) : fx(0, 1);
+const dshort = ms => new Date(+ms).toLocaleDateString(lang === "en" ? "en-GB" : "id-ID", {day:"numeric", month:"short", year:"numeric"});
+function agoOf(n){
+  if(n <= 0) return L("hari ini", "today");
+  if(n === 1) return L("kemarin", "yesterday");
+  if(n < 7) return L(n + " hari lalu", n + " days ago");
+  if(n < 30){ const w = Math.max(1, Math.round(n / 7)); return w === 1 ? L("seminggu lalu", "a week ago") : L(w + " minggu lalu", w + " weeks ago"); }
+  if(n < 548){ const m = Math.max(1, Math.round(n / 30.44)); return m === 1 ? L("bulan lalu", "a month ago") : L(m + " bulan lalu", m + " months ago"); }
+  const y = Math.round(n / 365.25); return y === 1 ? L("setahun lalu", "a year ago") : L(y + " tahun lalu", y + " years ago");
+}
+const wmsg = (d, ag) => d === 0
+  ? L("Berat badan tidak berubah sejak " + ag, "Weight is unchanged compared with " + ag)
+  : L("Berat " + (d < 0 ? "turun " : "naik ") + fx(Math.abs(d), 1) + " kg sejak " + ag, "Weight is " + (d < 0 ? "down " : "up ") + fx(Math.abs(d), 1) + " kg compared with " + ag);
+let histClr = 0;
+const dnum = ms => { const d = new Date(+ms); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAYMS); };
+const okH = x => x && typeof x === "object" && typeof x.nm === "string" && isFinite(x.t) && x.t > 0 && x.ht >= 100 && x.ht <= 250 && x.wt >= 25 && x.wt <= 300 && isFinite(x.b);
+function loadH(){ const v = load("hist", []); return Array.isArray(v) ? v.filter(okH).sort((a, b) => a.t - b.t).slice(-HMAX) : []; }
+function recordH(p, at){
+  const h = loadH(), k = pkey(p.nm), d = dnum(at), m = p.ht / 100;
+  const e = {t:at, nm:p.nm, sx:p.sx, ag:p.ag, ht:p.ht, wt:p.wt, b:Math.round(p.wt / (m * m) * 10) / 10};
+  const i = h.findIndex(x => pkey(x.nm) === k && dnum(x.t) === d);
+  if(i >= 0) h[i] = e; else h.push(e);
+  h.sort((a, b) => a.t - b.t); save("hist", h.slice(-HMAX));
+}
+function chgCard(p, c, pl, at){
+  const k = pkey(p.nm), d0 = dnum(at), pr = window.__tbDemo ? [] : loadH().filter(x => pkey(x.nm) === k && dnum(x.t) < d0), nm = p.nm || L("tanpa nama", "no name");
+  const cd = el("div", "panel");
+  cd.append(sec("📈", L("PERUBAHAN", "CHANGES"), L("Dibanding pengecekan sebelumnya atas nama yang sama.", "Compared with your earlier checks under the same name.")));
+  if(!pr.length){
+    cd.append(el("p", "fine", window.__tbDemo ? L("Ini pengecekan latihan, jadi tidak disimpan. Pada pengecekan asli, hasilnya masuk Riwayat, dan perubahan berat badan akan tampil di sini tiap kali kamu cek lagi dengan nama yang sama.", "This is a practice check, so it is not saved. On a real check the result goes into History, and your weight change shows here each time you check again under the same name.") : L("Ini pengecekan pertama untuk nama “" + nm + "”. Hasilnya sudah disimpan di Riwayat. Cek lagi nanti, dan perubahan berat badan akan tampil di sini.", "This is the first check for the name “" + nm + "”. The result is saved in History. Check again later and your weight change will show here.")));
+    return cd;
+  }
+  const prev = pr[pr.length - 1], first = pr[0], dw = r1(p.wt - prev.wt), n = d0 - dnum(prev.t);
+  const col = dw === 0 || pl.goal === "hold" ? "#6fb7e8" : (pl.goal === "lose" ? dw < 0 : dw > 0) ? "#4cc38a" : "#e8b04a";
+  const dl = el("div", "delta"); dl.style.setProperty("--cc", col);
+  dl.append(el("div", "dv", dw === 0 ? "=" : sgn(dw) + " kg"), el("div", "dx", wmsg(dw, agoOf(n)) + " (" + dshort(prev.t) + ")."));
+  cd.append(dl);
+  cd.append(row(L("IMT sebelumnya → sekarang", "BMI then → now"), fx(prev.b, 1) + " → " + fx(c.b, 1) + " (" + sgn(r1(c.b - prev.b)) + ")"));
+  const k0 = KEM.indexOf(pick(KEM, prev.b));
+  if(KEM[k0] !== c.k) cd.append(row(L("Kategori IMT", "BMI category"), L(KEM[k0][1], KEM[k0][2]) + " → " + L(c.k[1], c.k[2])));
+  const near = pr.filter(x => { const g = d0 - dnum(x.t); return g >= 21 && g <= 45; }).sort((a, b) => Math.abs(d0 - dnum(a.t) - 30) - Math.abs(d0 - dnum(b.t) - 30))[0];
+  const add = (lbl, x) => cd.append(row(lbl + " · " + dshort(x.t), sgn(r1(p.wt - x.wt)) + " kg"));
+  if(near && near !== prev) add(L("± sebulan lalu", "About a month ago"), near);
+  if(first !== prev && first !== near) add(L("Pencatatan pertama", "First record"), first);
+  return cd;
+}
+function renderHist(){
+  clearTimeout(histClr); histClr = 0;
+  const box = $("hist"), h = loadH();
+  box.textContent = "";
+  if(!h.length){ box.hidden = true; return; }
+  box.hidden = false;
+  const hd = el("div", "hd"), g = el("div", "grp"), bc = el("button", "ghost", L("Hapus semua", "Clear all"));
+  bc.type = "button";
+  bc.addEventListener("click", () => {
+    if(!histClr){ bc.textContent = L("Ketuk lagi", "Tap again"); histClr = setTimeout(() => { histClr = 0; bc.textContent = L("Hapus semua", "Clear all"); }, 3000); return; }
+    clearTimeout(histClr); histClr = 0; save("hist", []); renderHist(); toast(L("Riwayat dihapus", "History cleared"));
+  });
+  g.append(bc); hd.append(el("span", "label", L("📜 RIWAYAT (" + h.length + ")", "📜 HISTORY (" + h.length + ")")), g);
+  const ul = el("ul"); ul.id = "qList"; const last = {};
+  h.map(x => { const k = pkey(x.nm), pv = last[k]; last[k] = x; return {x, pv}; }).reverse().forEach(it => {
+    const x = it.x, li = el("li", "li"), qn = el("div", "qn"), del = el("button", "x", "✕");
+    del.type = "button"; del.setAttribute("aria-label", L("Hapus catatan ini", "Delete this record"));
+    qn.append(el("b", "", dshort(x.t)), document.createTextNode(x.nm ? " · " + x.nm : ""), document.createElement("br"), el("span", "dt", fx(x.wt, 1) + " kg · " + L("IMT ", "BMI ") + fx(x.b, 1)));
+    if(it.pv) qn.append(el("span", "", "  (" + sgn(r1(x.wt - it.pv.wt)) + " kg)"));
+    del.addEventListener("click", () => { save("hist", loadH().filter(y => !(y.t === x.t && pkey(y.nm) === pkey(x.nm)))); renderHist(); });
+    li.append(qn, del); ul.append(li);
+  });
+  box.append(hd, ul);
+}
+/* ===== antrean: tiap item = satu orang (nama, jenis kelamin, usia, tinggi, berat, aktivitas) ===== */
+const LSQ = "tb_queue";
+const okItem = x => x && typeof x === "object" && (x.sx === "L" || x.sx === "P") && typeof x.nm === "string" && !errOf(x);
+function loadQ(){ try{ const v = JSON.parse(localStorage.getItem(LSQ)); return Array.isArray(v) ? v.filter(okItem).slice(0, QMAX) : []; }catch(e){ return []; } }
+let queue = [], toastT = 0;  /* antrean dihapus: data langsung dicek */
+function saveQ(){ try{ localStorage.setItem(LSQ, JSON.stringify(queue)); }catch(e){} }
+function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2000); }
+const who = p => p.nm || L("Tanpa nama", "No name");
+function renderQueue(){}
+function addQueue(){
+  const p = readForm(), e = errOf(p);
+  if(e){ $("err").textContent = e; return; }
+  clearAuto(); $("err").textContent = ""; const at = STime.now(); if(!window.__tbDemo) recordH(p, at); show(p, at); renderHist();
+  if(window.__tbRan) window.__tbRan();
+  speak(false);
+}
+function checkNow(){
+  clearAuto();
+  if(!queue.length){ toast(L("Antrean kosong", "Queue is empty")); return; }
+  const q = queue.shift(); saveQ(); renderQueue(); $("err").textContent = ""; show(q);
+  speak(false);
+  if(autoOn && queue.length) startNext();
+}
+function clearQueue(){ if(!queue.length){ toast(L("Antrean sudah kosong", "Queue is already empty")); return; } queue = []; saveQ(); clearAuto(); renderQueue(); toast(L("Antrean dikosongkan", "Queue cleared")); }
+/* ===== pengaturan universal (dikendalikan panel ⚙️ Beranda): suara AI, musik, auto-next ===== */
+let soundOn = load("sound", true) !== false, autoOn = false, gapI = Math.min(5, Math.max(0, +load("gap", 1) || 0));
+let aiVol = Math.min(1, Math.max(0, +load("vol", 1))); if(isNaN(aiVol)) aiVol = 1;
+const GAPS = [3, 5, 8, 12, 20, 30];
+let timer = 0, tick = 0;
+function clearAuto(){ clearTimeout(timer); clearInterval(tick); timer = tick = 0; $("autoBar").hidden = true; }
+function startNext(){
+  clearAuto(); let n = GAPS[gapI];
+  const upd = () => { $("autoTxt").textContent = L("⏭️ Berikutnya: ", "⏭️ Next: ") + who(queue[0]) + L(" dalam ", " in ") + n + L(" dtk", " s"); };
+  $("autoBar").hidden = false; upd();
+  tick = setInterval(() => { n = Math.max(0, n - 1); if(queue.length) upd(); }, 1000);
+  timer = setTimeout(checkNow, GAPS[gapI] * 1000);
+}
+function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function speak(){}
+/* ===== musik latar menu medis: diputar oleh halaman Home, bukan oleh menu ini =====
+   "measured_recovery.mp3" ditanam satu kali di Home dan hanya diputar selama menu berkategori "medis" terbuka.
+   Menu ini hanya menyimpan status tombol Musik dan volumenya (music, mVol); Home membacanya lewat #musicBtn dan #mvol. */
+let music = load("music", true) !== false, mVol = +load("mvol", .7), mT = 0;
+if(!(mVol >= 0 && mVol <= 1)) mVol = .5;
+function applyMusicVol(){}
+function musicStart(){}
+function musicStop(){}
+function paint(){
+  document.documentElement.lang = lang;
+  $("sub").textContent = L("Indeks massa tubuh dan perkiraan kebutuhan kalori harian untuk dewasa.", "Body mass index and estimated daily calorie needs for adults.");
+  $("hint").textContent = L("Isi jenis kelamin, usia, tinggi (cm), berat (kg), dan tingkat aktivitas. Nama opsional. Khusus dewasa 18 tahun ke atas.", "Fill in sex, age, height (cm) and weight (kg), then pick an activity level. The name is optional. Adults aged 18 and over only.");
+  $("inLbl").textContent = L("⚖️ MASUKKAN DATA", "⚖️ ENTER DATA");
+  $("lNm").textContent = L("Nama (opsional)", "Name (optional)"); $("lSx").textContent = L("Jenis kelamin", "Sex"); $("lAg").textContent = L("Usia (tahun)", "Age (years)"); $("lHt").textContent = L("Tinggi badan (cm)", "Height (cm)"); $("lWt").textContent = L("Berat badan (kg)", "Weight (kg)"); $("lAct").textContent = L("Tingkat aktivitas", "Activity level");
+  $("nm").placeholder = L("Nama (opsional)", "Name (optional)");
+  const sx = $("sx"); sx.options[0].textContent = L("Pria", "Male"); sx.options[1].textContent = L("Wanita", "Female"); sx.setAttribute("aria-label", L("Jenis kelamin", "Sex"));
+  $("ag").placeholder = L("mis. 30", "e.g. 30"); $("ag").setAttribute("aria-label", L("Usia (tahun)", "Age (years)"));
+  $("ht").placeholder = L("mis. 165", "e.g. 165"); $("ht").setAttribute("aria-label", L("Tinggi badan (cm)", "Height (cm)"));
+  $("wt").placeholder = L("mis. 60", "e.g. 60"); $("wt").setAttribute("aria-label", L("Berat badan (kg)", "Weight (kg)"));
+  const ac = $("act"); ACT.forEach((a, i) => { ac.options[i].textContent = L("Aktivitas " + a[0].split(" (")[0].toLowerCase(), "Activity: " + a[1].split(" (")[0].toLowerCase()); ac.options[i].title = L(a[0], a[1]); }); ac.setAttribute("aria-label", L("Tingkat aktivitas", "Activity level")); const ah = () => { const a = ACT[+ac.value || 0]; $("actHint").textContent = L("Aktivitas harian: " + a[0], "Daily activity: " + a[1]); }; ah(); ac.onchange = ah;
+  $("tutBtn").textContent = L("🎓 Cara pakai", "🎓 How to use");
+  $("clr").textContent = L("🧹 BERSIHKAN LAYAR", "🧹 CLEAR SCREEN");
+  $("add").textContent = L("⚖️ CEK SEKARANG", "⚖️ CHECK NOW");
+  $("autoStop").textContent = L("Stop", "Stop"); $("grip").textContent = L("↕ Geser panel", "↕ Drag panel");
+  $("sideTog").setAttribute("aria-label", L("Pengaturan", "Settings"));
+  $("soundBtn").textContent = soundOn ? L("🔊 Suara", "🔊 Sound") : L("🔇 Senyap", "🔇 Muted"); $("soundBtn").setAttribute("aria-pressed", String(soundOn));
+  $("musicBtn").textContent = music ? L("🎵 Musik: nyala", "🎵 Music: on") : L("🎵 Musik: mati", "🎵 Music: off"); $("musicBtn").setAttribute("aria-pressed", String(music));
+  $("mvol").value = Math.round(mVol * 100); $("mvolLbl").textContent = L("🎼 Volume musik: ", "🎼 Music volume: ") + Math.round(mVol * 100) + "%";
+  $("vol").value = Math.round(aiVol * 100); $("volLbl").textContent = L("🗣️ Volume suara AI: ", "🗣️ AI voice volume: ") + Math.round(aiVol * 100) + "%";
+  $("autoBtn").textContent = autoOn ? L("⏭️ Auto-next: nyala", "⏭️ Auto-next: on") : L("⏭️ Auto-next: mati", "⏭️ Auto-next: off"); $("autoBtn").setAttribute("aria-pressed", String(autoOn));
+  $("gapBtn").textContent = L("⏱️ Jeda: ", "⏱️ Delay: ") + GAPS[gapI] + L(" dtk", " s");
+  $("langBtn").textContent = "🌐 " + (lang === "en" ? "English" : "Indonesia");
+  renderQueue(); renderHist();
+  $("note").textContent = L("IMT tidak mengukur lemak tubuh maupun sebaran lemaknya. Tidak berlaku untuk ibu hamil atau menyusui, atlet, dan orang dengan kondisi medis tertentu. Kategori Kemenkes memakai kriteria Asia-Pasifik, sehingga batas berat badan lebih (23,0) lebih rendah daripada WHO (25,0). Sumber: Kemenkes RI, KMK No. HK.01.07/MENKES/509/2025 (PNPK Obesitas Dewasa, kategori IMT dewasa); WHO (klasifikasi IMT dewasa); FAO/WHO/UNU 2001, Human Energy Requirements (persamaan Schofield dan nilai PAL).",
+    "BMI does not measure body fat or where it is carried. Not valid for pregnant or breastfeeding women, athletes, or people with certain medical conditions. The Ministry of Health categories use Asia-Pacific criteria, so its overweight threshold (23.0) is lower than WHO (25.0). Sources: Indonesian Ministry of Health, KMK No. HK.01.07/MENKES/509/2025 (adult obesity national guideline, BMI categories); WHO (adult BMI classification); FAO/WHO/UNU 2001, Human Energy Requirements (Schofield equations and PAL values).");
+}
+function clearScreen(){
+  clearAuto(); stopSpeak(); cur = null;
+  const o = $("out"); o.hidden = true; o.textContent = "";
+  $("clrWrap").hidden = true; document.body.classList.remove("hascard");
+  toast(L("Layar dibersihkan", "Screen cleared"));
+  try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){}
+}
+$("clr").addEventListener("click", clearScreen);
+$("add").addEventListener("click", addQueue);
+$("autoStop").addEventListener("click", clearAuto);
+$("soundBtn").addEventListener("click", () => { soundOn = !soundOn; save("sound", soundOn); if(!soundOn) stopSpeak(); paint(); toast(soundOn ? L("Suara menyala", "Sound on") : L("Mode senyap", "Muted")); });
+$("musicBtn").addEventListener("click", () => { music = !music; save("music", music); music ? musicStart() : musicStop(); paint(); });
+const onMvol = e => { mVol = Math.max(0, Math.min(1, e.target.value / 100)); save("mvol", mVol); $("mvolLbl").textContent = L("🎼 Volume musik: ", "🎼 Music volume: ") + Math.round(mVol * 100) + "%"; if(music && !mT) musicStart(); applyMusicVol(true); };
+$("mvol").addEventListener("input", onMvol); $("mvol").addEventListener("change", onMvol);
+const onVol = e => { aiVol = Math.max(0, Math.min(1, e.target.value / 100)); save("vol", aiVol); $("volLbl").textContent = L("🗣️ Volume suara AI: ", "🗣️ AI voice volume: ") + Math.round(aiVol * 100) + "%"; };
+$("vol").addEventListener("input", onVol);
+$("autoBtn").addEventListener("click", () => { autoOn = !autoOn; save("auto", autoOn); paint(); if(!autoOn) clearAuto(); else if(queue.length && cur) startNext(); });
+$("gapBtn").addEventListener("click", () => { gapI = (gapI + 1) % GAPS.length; save("gap", gapI); paint(); if(timer) startNext(); });
+$("langBtn").addEventListener("click", () => { lang = lang === "id" ? "en" : "id"; save("lang", lang); stopSpeak(); paint(); if(cur) show(cur.p, cur.at); toast(L("Bahasa: Indonesia", "Language: English")); });
+/* panel pengaturan: ketuk ⚙️ buka/tutup, tarik ⚙️ atau "Geser panel" untuk memindah (diingat), klik dua kali area kosong panel = posisi awal */
+(function(){
+  const el_ = $("side"), tog = $("sideTog"), body = $("sbody");
+  let min = load("sideopen", "closed") !== "open";
+  const paintMin = () => { body.hidden = min; tog.textContent = min ? "⚙️" : "✕"; tog.setAttribute("aria-expanded", String(!min)); tog.setAttribute("aria-label", L("Pengaturan", "Settings")); };
+  const place = (x, y) => {
+    x = Math.min(Math.max(0, x), Math.max(0, innerWidth - el_.offsetWidth)); y = Math.min(Math.max(0, y), Math.max(0, innerHeight - el_.offsetHeight));
+    el_.style.left = x + "px"; el_.style.top = y + "px"; el_.style.right = "auto"; el_.classList.add("moved");
+  };
+  const fit = () => { if(el_.style.left){ const r = el_.getBoundingClientRect(); place(r.left, r.top); } };
+  paintMin();
+  const pp = load("side", null); if(pp && isFinite(pp.x) && isFinite(pp.y)) place(pp.x, pp.y);
+  let sx = 0, sy = 0, ox = 0, oy = 0, id = null, moved = false, justMoved = false;
+  el_.addEventListener("pointerdown", e => { if(e.button || !e.target.closest(".sidetog, .grip")) return; const r = el_.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; id = e.pointerId; moved = false; });
+  el_.addEventListener("pointermove", e => {
+    if(e.pointerId !== id) return;
+    if(!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+    if(!moved){ try{ el_.setPointerCapture(id); }catch(_){} }
+    moved = true; el_.classList.add("drag"); place(ox + e.clientX - sx, oy + e.clientY - sy);
+  });
+  const end = e => { if(e.pointerId !== id) return; id = null; el_.classList.remove("drag"); if(moved){ justMoved = true; setTimeout(() => { justMoved = false; }, 350); const r = el_.getBoundingClientRect(); save("side", {x:Math.round(r.left), y:Math.round(r.top)}); } };
+  el_.addEventListener("pointerup", end); el_.addEventListener("pointercancel", end);
+  tog.addEventListener("click", () => { if(justMoved){ justMoved = false; return; } min = !min; paintMin(); fit(); save("sideopen", min ? "closed" : "open"); });
+  body.addEventListener("dblclick", e => { if(e.target !== body && !e.target.closest(".grip")) return; el_.style.left = el_.style.top = el_.style.right = ""; el_.classList.remove("moved"); try{ localStorage.removeItem(LS("side")); }catch(_){} toast(L("Posisi panel dikembalikan", "Panel position reset")); });
+  addEventListener("resize", fit);
+})();
+addEventListener("pointerdown", () => { if(music && !mT) musicStart(); }, {once:true, capture:true});
+["nm", "ag", "ht"].forEach((i, n) => $(i).addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); $(["ag", "ht", "wt"][n]).focus(); } }));
+$("wt").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); addQueue(); } });
+["nm", "ag", "ht", "wt", "sx", "act"].forEach(i => $(i).addEventListener("input", () => { $("err").textContent = ""; }));
+(function(){
+  const pn = $("inPanel"), set = () => document.documentElement.style.setProperty("--inH", pn.offsetHeight + "px");
+  set(); try{ new ResizeObserver(set).observe(pn); }catch(e){ addEventListener("resize", set); }
+})();
+paint();
+/* ===== TUTORIAL PEMULA (gaya Versus dan Arisan): penjelasan -> latihan CEK SEKARANG sungguhan -> penjelasan hasil =====
+   Selama tutorial, hasil tidak masuk Riwayat (window.__tbDemo) dan layar dikembalikan seperti semula saat selesai.
+   Otomatis hanya untuk pengguna baru (belum ada riwayat dan tutorial belum pernah selesai). Penanda selesai: kunci tb_tut.
+   Tombol "Cara pakai" di bawah petunjuk mengulang tutorial. */
+(function(){
+  const g = id => document.getElementById(id), mk = el;
+  const DEMO = {nm:"Ani", sx:"P", ag:"30", ht:"160", wt:"62", act:"0"}, FLD = ["nm", "ag", "ht", "wt"];
+  let TU = null, F0 = null;
+  const tdone = () => load("tut", null) !== null, tmark = () => save("tut", 1);
+  const vis = e => !!e && !e.hidden && !!(e.offsetWidth || e.offsetHeight);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;"}[c]));
+  const actSync = () => { const a = g("act"); if(a && typeof a.onchange === "function") a.onchange(); };
+  /* isi data contoh hanya bila keempat kolom masih kosong, supaya ketikan pengguna tidak tertimpa */
+  function fillDemo(){
+    if(TU.filled || FLD.some(i => g(i).value.trim())) return;
+    TU.snap = {sx:g("sx").value, act:g("act").value};
+    FLD.forEach(i => { g(i).value = DEMO[i]; });
+    g("sx").value = DEMO.sx; g("act").value = DEMO.act; actSync();
+    g("err").textContent = ""; TU.filled = true;
+  }
+  /* kembalikan layar: hasil latihan dibuang (kartu asli dipulihkan bila ada), kolom contoh dikosongkan */
+  function demoOff(){
+    if(!window.__tbDemo) return;
+    window.__tbDemo = false; window.__tbRan = null;
+    const base = TU ? TU.base : null;
+    if(cur && cur !== base){
+      if(base) show(base.p, base.at);
+      else{ cur = null; const o = g("out"); o.hidden = true; o.textContent = ""; g("clrWrap").hidden = true; document.body.classList.remove("hascard"); }
+    }
+    if(TU && TU.filled && TU.snap && FLD.every(i => g(i).value === DEMO[i])){
+      FLD.forEach(i => { g(i).value = ""; });
+      g("sx").value = TU.snap.sx; g("act").value = TU.snap.act; actSync();
+    }
+    g("err").textContent = "";
+  }
+  const stepsA = () => [
+    {t:L("⚖️ Selamat datang!", "⚖️ Welcome!"),
+     d:L("Menu ini menghitung <b>IMT</b> (indeks massa tubuh), target berat badan, dan perkiraan kebutuhan kalori harian untuk dewasa 18 tahun ke atas. Kita latihan dulu dengan data contoh, hasil latihan <b>tidak disimpan</b>. Sekitar satu menit.",
+         "This menu works out your <b>BMI</b> (body mass index), a weight target, and an estimate of your daily calorie needs for adults aged 18 and over. Let's practise with sample data first, and the practice result is <b>not saved</b>. About a minute.")},
+    {q:".fg", t:L("1. Isi datamu", "1. Enter your data"),
+     d:L("Pilih jenis kelamin, isi usia (18 tahun ke atas), tinggi (cm), dan berat (kg). Nama boleh kosong, tapi bila diisi, pengecekan berikutnya dengan nama yang sama bisa dibandingkan. Ketuk Lanjut, aku isikan data contoh.",
+         "Pick your sex, then enter age (18 or over), height (cm) and weight (kg). The name is optional, but if you fill it in, later checks under the same name can be compared. Tap Next and I'll fill in sample data."),
+     act:fillDemo},
+    {q:".fg > .fld:last-child", t:L("2. Tingkat aktivitas", "2. Activity level"),
+     d:L("<b>Ringan</b>: kerja duduk, sedikit gerak. <b>Sedang</b>: banyak berdiri atau berjalan. <b>Berat</b>: kerja fisik berat. Pilihan ini mengalikan energi basal menjadi kebutuhan kalori harian, jadi pilih yang paling jujur dengan kebiasaanmu.",
+         "<b>Light</b>: seated work, little movement. <b>Moderate</b>: often on your feet. <b>Heavy</b>: vigorous physical work. This scales your basal energy into a daily calorie need, so pick the most honest match for your routine.")},
+    {q:"#add", t:L("3. ⚖️ CEK SEKARANG", "3. ⚖️ CHECK NOW"),
+     d:L("Ketuk untuk menghitung IMT, target berat, dan kebutuhan kalori sekaligus. Sekarang giliranmu mencoba.",
+         "Tap to work out BMI, weight target and calorie needs in one go. Now it's your turn to try.")},
+    {prac:1, t:L("Giliranmu! ⚖️", "Your turn! ⚖️"),
+     d:L("Kolom sudah terisi. Ketuk <b>⚖️ CEK SEKARANG</b> dan lihat hasilnya. Boleh juga ganti dengan datamu sendiri. Hasilnya tidak masuk Riwayat.",
+         "The fields are filled in. Tap <b>⚖️ CHECK NOW</b> and see the result. You can also swap in your own data. It won't go into History."),
+     nl:L("Mulai latihan ›", "Start practice ›")}
+  ];
+  const stepsF = () => [
+    {q:"#out > .hero", t:L("🎉 Hasil: IMT", "🎉 Result: BMI"),
+     d:L("Angka besar adalah <b>IMT</b> (berat dibagi tinggi kuadrat) beserta kategorinya menurut Kemenkes RI. Penanda pada batang warna menunjukkan posisimu: biru berarti kurang, hijau normal, lalu kuning sampai merah makin berlebih.",
+         "The big number is your <b>BMI</b> (weight divided by height squared) with its Indonesian Ministry of Health category. The marker on the colour bar shows where you sit: blue is low, green is normal, then yellow to red is increasingly high.")},
+    {q:"#out > div:nth-child(2)", t:L("📈 Perubahan", "📈 Changes"),
+     d:L("Tiap pengecekan asli disimpan di <b>Riwayat</b> (satu catatan per nama per hari). Cek lagi nanti dengan nama yang sama, dan kartu ini menunjukkan berat badanmu naik atau turun berapa kg. Pengecekan latihan ini tidak disimpan.",
+         "Every real check is saved in <b>History</b> (one record per name per day). Check again later under the same name and this card shows how many kg you have gained or lost. This practice check is not saved.")},
+    {q:"#out > div:nth-child(3)", t:L("📏 Klasifikasi", "📏 Classification"),
+     d:L("Dua kategori ditampilkan berdampingan: <b>Kemenkes RI</b> (kriteria Asia-Pasifik, berat badan lebih mulai IMT 23,0) dan <b>WHO</b> (mulai 25,0). Karena batasnya berbeda, label keduanya bisa tidak sama. Di bawahnya ada saran singkat.",
+         "Two categories sit side by side: the <b>Indonesian MoH</b> (Asia-Pacific criteria, overweight starts at BMI 23.0) and <b>WHO</b> (starts at 25.0). Because the cut-offs differ, the two labels can differ too. A short tip follows below.")},
+    {q:"#out > div:nth-child(4)", t:L("🎯 Target berat badan", "🎯 Weight target"),
+     d:L("Menunjukkan berapa kg yang perlu turun atau naik agar IMT masuk rentang normal 18,5 sampai 22,9. Batang hijau adalah rentang berat normal untuk tinggimu, penanda emas adalah berat kamu sekarang.",
+         "Shows how many kg to lose or gain to reach the normal BMI range of 18.5 to 22.9. The green bar is the normal weight range for your height, and the gold marker is your weight now.")},
+    {q:"#out > div:nth-child(5)", t:L("🔥 Kebutuhan energi", "🔥 Energy needs"),
+     d:L("<b>BMR</b> adalah energi tubuh saat istirahat. Dikalikan faktor aktivitas (<b>PAL</b>), hasilnya kebutuhan kalori per hari untuk mempertahankan berat sekarang. Ini perkiraan, bukan angka pasti.",
+         "<b>BMR</b> is the energy your body uses at rest. Multiplied by the activity factor (<b>PAL</b>), it gives the calories per day to keep your current weight. It is an estimate, not an exact figure.")},
+    {q:"#out > div:nth-child(6) .goal.rec", t:L("🍽️ Target kalori harian", "🍽️ Daily calorie target"),
+     d:L("Kartu bertanda <b>DISARANKAN</b> adalah target sesuai tujuanmu: turun, naik, atau pertahankan berat. Selisihnya sekitar 500 kkal per hari (kira-kira 0,45 kg per minggu) dan tidak melewati batas bawah yang aman. Ini panduan umum, bukan resep diet.",
+         "The card marked <b>SUGGESTED</b> is the target for your goal: lose, gain or maintain. The gap is about 500 kcal a day (roughly 0.45 kg a week) and never goes below a safe minimum. It is general guidance, not a diet plan.")},
+    {pre:demoOff, q:"#inPanel", t:L("Sekarang datamu sendiri", "Now your own data"),
+     d:L("Hasil contoh sudah dibersihkan dan tidak tersimpan. Isi datamu lalu ketuk CEK SEKARANG. Ingat, IMT tidak berlaku untuk ibu hamil atau menyusui dan atlet. Tutorial bisa diulang dari tombol <b>🎓 Cara pakai</b>.",
+         "The sample result is cleared and was never saved. Enter your own data and tap CHECK NOW. Remember, BMI does not apply to pregnant or breastfeeding women and athletes. Replay this tutorial any time from <b>🎓 How to use</b>."),
+     nl:L("Mulai ▶", "Start ▶")}
+  ];
+  function clr(){
+    if(TU){ clearInterval(TU.pi); clearInterval(TU.iv); }
+    ["tutO", "tutB", "tutP"].forEach(i => { const x = g(i); if(x) x.remove(); });
+  }
+  function end(){
+    if(!TU) return;
+    clr(); window.removeEventListener("resize", place); document.removeEventListener("keydown", kh, true);
+    demoOff();
+    try{ if(F0 && F0.focus) F0.focus({preventScroll:true}); }catch(e){}
+    TU = null; F0 = null; window.scrollTo(0, 0);
+  }
+  function done(){ if(!TU) return; tmark(); end(); }
+  function kh(e){ if(TU && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(); } }
+  function place(){
+    if(!TU) return; const s = TU.s[TU.i], o = g("tutO"), h = g("tutH"), c = g("tutC"); if(!o || !h || !c) return;
+    const vw = window.innerWidth, vh = window.innerHeight, cw = c.offsetWidth, ch = c.offsetHeight, e = s.q ? document.querySelector(s.q) : null; let y;
+    if(s.q && vis(e)){
+      const r = e.getBoundingClientRect(), p = 6; o.className = "";
+      const top = Math.max(6, r.top - p); let hh = Math.min(r.bottom + p, vh - 6) - top, cap = vh - ch - 36;   /* kartu yang sangat tinggi: sorot bagian atasnya saja */
+      if(hh > cap) hh = Math.max(60, cap);
+      h.style.display = "block"; h.style.left = (r.left - p) + "px"; h.style.top = top + "px"; h.style.width = (r.width + p * 2) + "px"; h.style.height = hh + "px";
+      if(vh - (top + hh) - 12 >= ch) y = top + hh + 12; else if(top - 12 >= ch) y = top - 12 - ch; else y = Math.max(8, vh - ch - 8);
+    }else{ o.className = "dim"; h.style.display = "none"; y = Math.max(8, (vh - ch) / 2); }
+    c.style.left = Math.max(12, (vw - cw) / 2) + "px"; c.style.top = y + "px";
+  }
+  function mount(){
+    if(g("tutO")) return; const o = mk("div"), h = mk("div"), c = mk("div"); o.id = "tutO"; h.id = "tutH"; c.id = "tutC";
+    o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", L("Tutorial Cek BMI & Kalori", "BMI & Calories tutorial")); o.append(h, c); document.body.appendChild(o);
+  }
+  function render(){
+    const s = TU.s[TU.i], n = TU.s.length, c = g("tutC"), isLast = TU.i === n - 1; c.textContent = "";
+    c.appendChild(mk("b", "", s.t));
+    if(s.d){ const p = mk("p"); p.innerHTML = s.d; c.appendChild(p); }
+    const f = mk("div", "tutf"), sm = mk("small", "", (TU.i + 1) + " / " + n), sk = mk("button", "sk", L("Lewati", "Skip")), pv = mk("button", "", "‹"), nx = mk("button", "tgo", s.nl || (isLast ? L("Selesai ✓", "Done ✓") : L("Lanjut ›", "Next ›")));
+    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back"));
+    pv.hidden = TU.i === 0 || !!s.pre || !!s.prac || !!TU.s[TU.i - 1].prac; pv.onclick = () => go(TU.i - 1); nx.onclick = adv;
+    if(!isLast || s.prac) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
+    const e = s.q ? document.querySelector(s.q) : null; if(s.q && vis(e)){ try{ e.scrollIntoView({block:e.getBoundingClientRect().height > window.innerHeight * 0.5 ? "start" : "center", inline:"nearest"}); }catch(x){} }
+    place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
+  }
+  function go(i){
+    if(!TU) return; TU.i = Math.max(0, Math.min(TU.s.length - 1, i)); const s = TU.s[TU.i];
+    if(s.pre){ try{ s.pre(); }catch(e){} }
+    if(!s.q) window.scrollTo(0, 0);
+    render();
+  }
+  function adv(){
+    const s = TU.s[TU.i]; if(s.act){ try{ s.act(); }catch(e){} }
+    if(s.prac){ prac(); return; }
+    if(TU.i >= TU.s.length - 1) done(); else go(TU.i + 1);
+  }
+  /* latihan: layar tutorial dilepas, kolom atau tombol CEK SEKARANG disorot sampai hasil muncul */
+  function prac(){
+    const o = g("tutO"); if(o) o.remove();
+    TU.prac = 1; TU.ran = false; TU.lq = ""; window.__tbRan = () => { if(TU) TU.ran = true; }; fillDemo();
+    const b = mk("div"), t = mk("span"), sk = mk("button", "", L("Lewati latihan ›", "Skip practice ›")), p = mk("div"); b.id = "tutB"; p.id = "tutP"; sk.type = "button"; sk.onclick = fin;
+    b.appendChild(t); b.appendChild(sk); document.body.appendChild(b); document.body.appendChild(p); TU.pi = setInterval(tick, 250); tick();
+  }
+  function tick(){
+    if(!TU || !TU.prac) return;
+    if(TU.ran){ fin(); return; }
+    const p = g("tutP"), b = g("tutB"); if(!p || !b) return;
+    const er = g("err").textContent.trim(); let e = null, txt = "";
+    if(!g("ag").value.trim()){ e = g("ag"); txt = L("Isi usia dulu (angka, 18 ke atas).", "Enter the age first (a number, 18 or over)."); }
+    else if(!g("ht").value.trim()){ e = g("ht"); txt = L("Isi tinggi badan dulu (cm).", "Enter the height first (cm)."); }
+    else if(!g("wt").value.trim()){ e = g("wt"); txt = L("Isi berat badan dulu (kg).", "Enter the weight first (kg)."); }
+    else if(er){ e = g("add"); txt = esc(er); }
+    else{ e = g("add"); txt = L("Ketuk <b>⚖️ CEK SEKARANG</b> dan lihat hasilnya.", "Tap <b>⚖️ CHECK NOW</b> and see the result."); }
+    if(TU.lq !== txt){ TU.lq = txt; b.firstChild.innerHTML = txt; if(vis(e)){ try{ e.scrollIntoView({block:"center"}); }catch(x){} } }
+    if(vis(e)){
+      const r = e.getBoundingClientRect(); p.style.left = (r.left - 4) + "px"; p.style.top = (r.top - 4) + "px"; p.style.width = (r.width + 8) + "px"; p.style.height = (r.height + 8) + "px"; p.style.display = "block";
+      if(r.top > window.innerHeight / 2){ b.style.top = "calc(8px + env(safe-area-inset-top,0px))"; b.style.bottom = "auto"; } else{ b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+    }else{ p.style.display = "none"; b.style.top = "auto"; b.style.bottom = "calc(8px + env(safe-area-inset-bottom,0px))"; }
+  }
+  function fin(){
+    clearInterval(TU.pi); ["tutB", "tutP"].forEach(i => { const x = g(i); if(x) x.remove(); });
+    TU.prac = 0; TU.s = TU.ran ? stepsF() : stepsF().slice(-1); TU.i = 0;   /* dilewati sebelum ada hasil: langsung ke penutup */
+    mount(); go(0);
+  }
+  function start(force){
+    if(TU) return; if(!force && tdone()) return;
+    F0 = document.activeElement;
+    TU = {s:stepsA(), i:0, iv:0, pi:0, base:cur, snap:null, filled:false, prac:0, ran:false, lq:""};
+    window.__tbDemo = true; mount();
+    window.addEventListener("resize", place); document.addEventListener("keydown", kh, true); TU.iv = setInterval(place, 400);
+    go(0);
+  }
+  g("tutBtn").addEventListener("click", () => start(true));
+  /* otomatis hanya untuk pengguna baru: belum pernah melihat tutorial dan belum punya riwayat pengecekan */
+  setTimeout(() => {
+    if(tdone()) return;
+    if(loadH().length){ tmark(); return; }
+    start(false);
+  }, 700);
+})();
+</script>
+</body>
+</html>
