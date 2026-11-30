@@ -1637,9 +1637,9 @@ const Net = {
   },
   async sync(){
     if(!this.on()){ refreshBadges(); return; }
-    const get = async (url, ms) => {
+    const get = async (url, ms, method) => {
       const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-      try{ return await fetch(url, {cache:"no-store", signal:c.signal}); } finally { clearTimeout(t); }
+      try{ return await fetch(url, {method:method || "GET", cache:"no-store", signal:c.signal}); } finally { clearTimeout(t); }
     };
     try{
       let t = 0;
@@ -1649,9 +1649,9 @@ const Net = {
       if(native){
         try{
           const H = cap.Plugins && cap.Plugins.CapacitorHttp;
-          if(H && H.get){
+          if(H && H.request){
             const t0 = Date.now();
-            const r = await Promise.race([H.get({url:"https://aurenza27.github.io/?_st=" + t0, connectTimeout:4000, readTimeout:4000}), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 5000))]);
+            const r = await Promise.race([H.request({method:"HEAD", url:"https://aurenza27.github.io/?_st=" + t0, connectTimeout:4000, readTimeout:4000}), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 5000))]);
             const rtt = Date.now() - t0, hs = (r && r.headers) || {}, hv = k => { for(const x in hs){ if(x.toLowerCase() === k) return hs[x]; } return null; };
             const d = Date.parse(hv("date")), age = Math.max(0, +hv("age") || 0);
             if(d) t = d + age * 1000 + 500 + rtt / 2;
@@ -1661,7 +1661,8 @@ const Net = {
       if(!native && /^https?:$/.test(location.protocol)){
         try{
           const u0 = location.href.split("#")[0], t0 = Date.now();
-          const r = await get(u0 + (u0.indexOf("?") < 0 ? "?" : "&") + "_st=" + t0, 4000), rtt = Date.now() - t0;
+          /* HEAD: cukup kepala jawaban (header Date), isi halaman tidak ikut diunduh */
+          const r = await get(u0 + (u0.indexOf("?") < 0 ? "?" : "&") + "_st=" + t0, 4000, "HEAD"), rtt = Date.now() - t0;
           const d = Date.parse(r.headers.get("date")), age = Math.max(0, +r.headers.get("age") || 0);
           /* header Date dibulatkan ke detik (rata-rata hilang 0,5 dtk) dan tiba setelah setengah RTT */
           if(d) t = d + age * 1000 + 500 + rtt / 2;
@@ -21574,7 +21575,7 @@ const SRD = {"bc-1":4833,"bc-2":7236,"bc-berikutnya":2508,"bc-otot":5408,"bk-1":
 const tvOn = () => FITM && lang !== "en";
 /* nama rekaman tutorial lama (assets/tutorial) -> daftar rekaman saran tutor untuk gerakan yang sama; null = belum ada, pakai rekaman lama */
 function tvMove(file){
-  const c = Object.keys(SRN).find(x => GTV[x] === file) || Object.keys(SRN).find(x => FXA[fxKey(GFX[x])] === file);
+  const c = SRN[file] ? file : Object.keys(SRN).find(x => GTV[x] === file) || Object.keys(SRN).find(x => FXA[fxKey(GFX[x])] === file);
   return c ? SRN[c].s.map(k => "s:" + k) : null;
 }
 /* dBFS RMS bagian berbunyi: jendela 50 ms, gerbang mutlak -55 dB, lalu gerbang relatif -15 dB dari rata-ratanya */
