@@ -21661,6 +21661,7 @@ function gdSayStep(n){
   const sp = gd && gd.sp; if(!sp) return;
   if(sp.id !== vxSeq){ gd.sp = null; gd.vb = n; return; }   /* disela aba-aba lain */
   if(n < sp.until && !(sp.a && (sp.a.ended || vxBad[sp.k]))) return;
+  if(sp.a && !sp.a.ended && !sp.a.paused && !vxBad[sp.k] && n < sp.until + 5000) return;
   if(sp.a){ try{ sp.a.pause(); }catch(e){} sp.a = null; }
   const it = sp.q.shift();
   if(!it){ gd.sp = null; gd.vb = n; if(sp.hold){ gd.tut = 0; gd.end = Math.max(gd.end, n + 5000); } return; }
@@ -21783,7 +21784,7 @@ function gdSave(){
 function gdAdvance(skip){
   if(skip){ gd.skd = gd.skd || {}; gd.skd[gd.p] = 1; }   /* fase yang dilewati tidak dihitung sebagai gerakan selesai */
   gd.p++; gd.tut = 0;
-  if(gd.p >= gd.seq.length){ cue("done", [200, 80, 200], "done"); gdSave(); gdEnd(); if(tab === "fit" && view === "tab") renderFit(); return; }
+  if(gd.p >= gd.seq.length){ gdSave(); gdEnd(); cue("done", [200, 80, 200], "done"); if(tab === "fit" && view === "tab") renderFit(); return; }
   gd.end = Date.now() + gd.seq[gd.p].sec * 1000; gd.bp = -1; gd.cd = gd.t10 = gd.hf = gd.sg = 0; gd.ck = 0; gd.sp = null;
   const work = gd.seq[gd.p].ph === "work";
   if(tvOn()){ try{ if(navigator.vibrate) navigator.vibrate(work ? [200, 80, 200] : 80); }catch(e){} if(work) gdBegin(); else gdIntro(skip); }
