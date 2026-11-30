@@ -20885,7 +20885,7 @@ function thStart(day, lv, pl){
   fitEx = p.ex.map(e => ({n:e.n, s:[], tg:{s:e.sets, r:e.reps, h:e.hold, a:TH_EQ[e.eq][0] + (e.side ? " · per sisi" : ""), b:TH_EQ[e.eq][1] + (e.side ? " · per side" : "")}})); fitDraft();
   drop("fitpd");   /* sesi tantangan tidak boleh menandai Program 30 Hari */
   fitRest = p.rest; fitRestEnd = 0; fitSum = null; fit = {st:"run", acc:0, t0:Date.now(), ts:Date.now()}; fitSecO.log = 1; save("fitsec", fitSecO);
-  thUi = null; warmCue(); renderFit(); gsFocus();
+  thUi = null; warmCue(); renderFit(); gsFocus(); setTimeout(() => { if(fit.st !== "idle" && !gsHold && !fitEx.some(e => e.s.length)) gsVoice(gsCur()); }, 3500);
 }
 function thPage(v){
   const en = lang === "en", i = en ? 1 : 0, day = thDay(), lv = thUi.lv, pp = thUi.pl == null ? (day.g === "pulih" ? null : (thUi.pl = eqOn ? 1 : 0)) : thUi.pl, done = thDone(day, fitListV()),
@@ -21551,7 +21551,7 @@ function vxEl(k){
   let a = vxEls[k];
   if(a){ delete vxEls[k]; vxEls[k] = a; return a; }   /* pindah ke urutan paling baru */
   Object.keys(vxEls).forEach(o => { const x = vxEls[o]; if(Object.keys(vxEls).length >= VX_MAX && (x.paused || x.ended)) vxFree(o); });
-  a = new Audio(vxUrl(k)); a.preload = "auto"; a.addEventListener("error", () => { if(vxEls[k] === a) vxFail(k); }); vxEls[k] = a;
+  a = new Audio(vxUrl(k)); a.preload = "auto"; a.addEventListener("error", () => { setTimeout(() => { if(vxEls[k] === a) vxFail(k); }, 0); }); vxEls[k] = a;
   return a;
 }
 /* ===== RATA VOLUME OTOMATIS: semua rekaman suara (pelatih, saran tutor, tutorial gerakan) disamakan kerasnya. =====
