@@ -21499,7 +21499,7 @@ function sfx(kind, vib){
     try{
       const t0 = c.currentTime + n[2], o = c.createOscillator(), g = c.createGain();
       o.type = "sine"; o.frequency.value = n[0];
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(SFX_G[sfxLv], t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] / 1000);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(SFX_G[sfxLv] * vxRef(), t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] / 1000);
       o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + n[1] / 1000 + 0.03);
     }catch(e){}
   });
@@ -21514,7 +21514,7 @@ function clockTick(odd){
     const t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
     o.type = "triangle"; o.frequency.setValueAtTime(odd ? 1500 : 1000, t0); o.frequency.exponentialRampToValueAtTime(odd ? 900 : 600, t0 + 0.04);
     f.type = "bandpass"; f.frequency.value = odd ? 1500 : 1000; f.Q.value = 1.2;
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(VX_G[sfxLv] * 0.85, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(VX_G[sfxLv] * vxRef() * 0.85, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.06);
     o.connect(f); f.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.08);
   }catch(e){}
 }
@@ -21540,9 +21540,67 @@ const VX_G = [0, 0.4, 0.75, 1], vxEls = {}, vxBad = {};
 let vxSeq = 0;
 function vxEl(k){
   let a = vxEls[k];
-  if(!a){ a = new Audio(k.indexOf("t:") === 0 ? "assets/tutorial/" + (GTV[k.slice(2)] || k.slice(2)) + ".mp3" : "assets/sfx/" + k + ".mp3"); a.preload = "auto"; a.addEventListener("error", () => { vxBad[k] = 1; }); vxEls[k] = a; }
+  if(!a){ a = new Audio(vxUrl(k)); a.preload = "auto"; a.addEventListener("error", () => { vxBad[k] = 1; }); vxEls[k] = a; }
   return a;
 }
+/* ===== RATA VOLUME OTOMATIS: semua rekaman suara (pelatih, saran tutor, tutorial gerakan) disamakan kerasnya. =====
+   Tiap berkas punya kekerasan asli yang berbeda-beda, terutama rekaman yang baru ditambahkan. Berkas diukur sekali di latar belakang
+   (RMS bagian yang berbunyi; jeda dan napas diabaikan), lalu volumenya diturunkan ke level acuan yang sama. Volume elemen audio maksimal 1,
+   jadi hanya bisa menurunkan: acuan = kelompok rekaman paling pelan (persentil VX_PCT, dibatasi -30 s.d. -16 dBFS), sehingga rekaman yang
+   terlalu keras ditarik turun dan tidak ada lagi yang mencolok. Satu-dua rekaman yang menyimpang tidak menggeser acuan; kelompok baru ≥ 10% ikut diperhitungkan. Nada sintesis dan detak detik ikut turun sebesar turunan khas rekaman (vxRef)
+   supaya jaraknya ke suara pelatih tetap seperti rancangan. Gagal ukur (berkas hilang, tanpa decode) = volume lama, tidak ada yang rusak.
+   Hasil ukur disimpan di window.parent (tidak diukur ulang tiap menu dibuka) dan tidak ditulis ke localStorage, jadi tidak ikut cadangan/sinkron.
+   Bahasa Inggris tidak memakai rekaman, jadi tidak diukur. Berkas baru otomatis ikut terukur saat pertama dibunyikan. */
+const VX_PCT = 0.10, VX_MIN_N = 6, VX_FLOOR = 0.15, vxIn = {};
+const vxDb = (() => { try{ const P = window.parent; if(P && P !== window){ P.__stVxDb = P.__stVxDb || {}; return P.__stVxDb; } }catch(e){} return {}; })();
+let vxQ = Promise.resolve(), vxSt = null, vxStN = -1;
+function vxUrl(k){ return k.indexOf("t:") === 0 ? "assets/tutorial/" + (GTV[k.slice(2)] || k.slice(2)) + ".mp3" : "assets/sfx/" + k + ".mp3"; }
+/* dBFS RMS bagian berbunyi: jendela 50 ms, gerbang mutlak -55 dB, lalu gerbang relatif -15 dB dari rata-ratanya */
+function vxLevel(buf){
+  const nc = buf.numberOfChannels, w = Math.max(1, Math.round(buf.sampleRate * 0.05)), ch = [], pw = [];
+  for(let c = 0; c < nc; c++) ch.push(buf.getChannelData(c));
+  for(let i = 0; i + w <= buf.length; i += w){ let t = 0; for(let c = 0; c < nc; c++){ const d = ch[c]; for(let j = i, e = i + w; j < e; j++) t += d[j] * d[j]; } pw.push(t / (w * nc)); }
+  if(!pw.length){ let t = 0, n = 0; for(let c = 0; c < nc; c++){ const d = ch[c]; for(let j = 0; j < d.length; j++){ t += d[j] * d[j]; n++; } } return n ? 10 * Math.log10(t / n + 1e-12) : -Infinity; }
+  const a1 = pw.filter(p => p > 3.16e-6); if(!a1.length) return -Infinity;
+  const g2 = a1.reduce((x, y) => x + y, 0) / a1.length * 0.0316, a2 = a1.filter(p => p >= g2);
+  return 10 * Math.log10(a2.reduce((x, y) => x + y, 0) / a2.length);
+}
+function vxGet(u){
+  return new Promise((ok, no) => { try{
+    const x = new XMLHttpRequest(); x.open("GET", u); x.responseType = "arraybuffer";
+    x.onload = () => ((x.status >= 200 && x.status < 300) || (x.status === 0 && x.response && x.response.byteLength)) ? ok(x.response) : no(new Error("http"));
+    x.onerror = () => no(new Error("net")); x.send();
+  }catch(e){ no(e); } });
+}
+function vxCal(u){
+  if(vxDb[u] != null || vxIn[u]) return; vxIn[u] = 1;
+  vxQ = vxQ.then(() => new Promise(r => setTimeout(r, 25))).then(async () => {
+    try{
+      const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if(!O) return;
+      const ab = await vxGet(u);
+      const buf = await new Promise((ok, no) => { const p = new O(1, 1, 44100).decodeAudioData(ab, ok, no); if(p && p.then) p.then(ok, no); });
+      const db = vxLevel(buf);
+      if(isFinite(db)){ vxDb[u] = db; vxSt = null; Object.keys(vxEls).forEach(k => { try{ const a = vxEls[k]; if(vxUrl(k) === u && !a.paused && !a.ended) a.volume = vxVol(k); }catch(e){} }); }
+    }catch(e){}
+  });
+}
+function vxStat(){
+  const ks = Object.keys(vxDb); if(vxSt && vxStN === ks.length) return vxSt; vxStN = ks.length;
+  const v = ks.map(k => vxDb[k]).filter(isFinite).sort((a, b) => a - b);
+  return vxSt = v.length < VX_MIN_N ? null : {t: Math.max(-30, Math.min(-16, v[Math.floor((v.length - 1) * VX_PCT)])), m: v[Math.floor((v.length - 1) / 2)]};
+}
+const vxGain = d => Math.max(VX_FLOOR, Math.min(1, Math.pow(10, d / 20)));
+function vxVol(k){ const u = vxUrl(k), s = vxStat(), db = vxDb[u]; if(db == null) vxCal(u); return VX_G[sfxLv] * (s && db != null ? vxGain(s.t - db) : 1); }
+function vxRef(){ const s = vxStat(); return s ? vxGain(s.t - s.m) : 1; }
+function vxCalAll(){
+  if(!FITM || lang === "en") return;
+  try{
+    const ks = ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "perut-kencang", "rileks-bahu", "jeda"];
+    Object.keys(GTV).forEach(c => ks.push("t:" + GTV[c])); Object.keys(FXA).forEach(c => ks.push("t:" + FXA[c]));
+    ks.forEach(k => vxCal(vxUrl(k)));
+  }catch(e){}
+}
+setTimeout(vxCalAll, 1500);
 function vxLoad(){ ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "perut-kencang", "rileks-bahu", "jeda"].forEach(k => { try{ vxEl(k); }catch(e){} }); }
 function vxStop(){ vxSeq++; Object.keys(vxEls).forEach(k => { try{ vxEls[k].pause(); vxEls[k].onended = null; }catch(e){} }); }
 /* cue: getar + suara (daftar berkas diputar berurutan). Tanpa suara (Mati / berkas hilang): nada lama dipakai. */
@@ -21555,7 +21613,7 @@ function cue(kind, vib, keys, fin){
     if(id !== vxSeq) return;
     if(!ks.length){ if(fin) fin(); return; }
     const k = ks.shift(), a = vxEl(k);
-    try{ a.pause(); a.currentTime = 0; a.volume = VX_G[sfxLv]; a.onended = next; a.onerror = () => { vxBad[k] = 1; if(id === vxSeq) next(); };
+    try{ a.pause(); a.currentTime = 0; a.volume = vxVol(k); a.onended = next; a.onerror = () => { vxBad[k] = 1; if(id === vxSeq) next(); };
       const q = a.play(); if(q && q.catch) q.catch(() => {}); }catch(e){ next(); }
   };
   next();
@@ -21578,7 +21636,7 @@ const TIP_REST = ["atur-napas", "minum"], TIP_WORK = ["perut-kencang", "rileks-b
 function tipMs(k){ try{ const d = vxEls[k] && vxEls[k].duration; return d && isFinite(d) ? Math.ceil(d * 1000) : (TIPD[k] || 3000); }catch(e){ return TIPD[k] || 3000; } }
 const tipOk = k => !vxBad[k];
 function tipPlay(k){
-  try{ const a = vxEl(k); a.pause(); a.currentTime = 0; a.volume = VX_G[sfxLv]; a.onended = null; const q = a.play(); if(q && q.catch) q.catch(() => {}); return true; }catch(e){ return false; }
+  try{ const a = vxEl(k); a.pause(); a.currentTime = 0; a.volume = vxVol(k); a.onended = null; const q = a.play(); if(q && q.catch) q.catch(() => {}); return true; }catch(e){ return false; }
 }
 /* muat tidak? d = lama tip (ms), left = sisa waktu fase (ms). Dihitung terhadap semua aba-aba terjadwal di gdTick. */
 function gdFits(sq, left, d){
@@ -22376,7 +22434,7 @@ function fxVoiceBtn(key, d){
     vxStop(); const id = vxSeq, a = vxEl(k);
     fxPlaying = {b:b, reset:idle};
     try{
-      a.pause(); a.currentTime = 0; a.volume = VX_G[sfxLv];
+      a.pause(); a.currentTime = 0; a.volume = vxVol(k);
       a.onended = () => { if(id === vxSeq) done(); };
       a.onerror = () => { vxBad[k] = 1; if(id === vxSeq){ done(); toast(L("Suara tutorial gerakan ini belum tersedia.", "The voice tutorial for this move is not available yet.")); } };
       const q = a.play(); if(q && q.catch) q.catch(() => { if(id === vxSeq) done(); });
@@ -29033,8 +29091,8 @@ textarea:focus,input:focus{outline:2px solid var(--gold2);outline-offset:1px}
         var P = window.parent, cfg = (P && P.stAlarmCfg) ? P.stAlarmCfg() : {snd:"classic", vol:100};
         if(cfg.snd !== "off"){
           ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume();
-          var g = ac.createGain(); g.gain.value = Math.max(.1, Math.min(1, cfg.vol / 100)); g.connect(ac.destination);
-          if(P && P.stAlarmSynth) P.stAlarmSynth(ac, g, cfg.snd, ac.currentTime + .05);
+          var g = ac.createGain(), cp = ac.createDynamicsCompressor(); g.gain.value = Math.max(.1, Math.min(1, cfg.vol / 100)); cp.connect(g); g.connect(ac.destination);   /* kompresor sama seperti alarm Timer, supaya satu pilihan nada sama kerasnya di semua menu */
+          if(P && P.stAlarmSynth) P.stAlarmSynth(ac, cp, cfg.snd, ac.currentTime + .05);
         }
       }catch(e){}
       try{ if(navigator.vibrate && (!(P && P.stAlarmCfg) || P.stAlarmCfg().vib !== false)) navigator.vibrate([400, 200, 400]); }catch(e){}
