@@ -21273,7 +21273,7 @@ function gsStartTip(e){ const b = String(e.tg && e.tg.b || "").toLowerCase();
 function gsDayInfo(){ try{ const l = load("fitpd", null); if(!l || !(l.d >= 1 && l.d <= 30)) return null; const pl = p30Gym(l.d); if(pl.rest) return null;
   const tgl = fitEx.filter(e => e.tg), need = Math.ceil(pl.ex.length * 0.6), done = tgl.filter(e => fitSets(e.n, e.s).length > 0).length;
   return {need:need, done:done, tgl:tgl}; }catch(x){ return null; } }
-const gsVoiceOn = () => Object.keys(vxEls).some(k => k.indexOf("t:") === 0 && !vxEls[k].paused && !vxEls[k].ended);
+const gsVoiceOn = () => Object.keys(vxEls).some(k => /^(t:|s:(?!umum))/.test(k) && !vxEls[k].paused && !vxEls[k].ended);
 function gsVoice(c){
   try{
     if(!c || !tutOn || !sfxLv || !soundOn() || lang === "en") return;
@@ -21306,7 +21306,7 @@ function gsTick(){
   if(t && rem > 0) t.textContent = fmtDur(rem);
   if(l3ok() && gsHold.r >= 10){ if(!gsHold.l3 && gsHold.end - n <= 3900){ gsHold.l3 = 1; cue("tick", 40, "last3"); } }
   else if(rem > 0 && rem <= 3 && gsHold.tk !== rem){ gsHold.tk = rem; sfx("tick", 40); }
-  if(gsHold.r >= 20 && !gsHold.br && gsHold.r - rem >= gsHold.r * 0.4){ gsHold.br = 1; if(rem > 8 && !vxBusy()) cueId("tick", 0, "breathe"); }
+  if(gsHold.r >= 20 && !gsHold.br && gsHold.r - rem >= gsHold.r * 0.4){ gsHold.br = 1; if(rem > 8 && !vxBusy()) cueId("tick", 0, "s:umum-napas-teratur"); }
   if(n >= gsHold.end){ const h = gsHold; gsHold = null; const e = fitEx[h.i]; if(e) gsCommit(e, h.r, h.kg); else renderFit(); }
 }
 /* kolom angka dengan tombol − dan +: bisa ditekan tanpa keyboard, dan angkanya tetap bisa diketik */
@@ -21551,10 +21551,21 @@ function vxEl(k){
    supaya jaraknya ke suara pelatih tetap seperti rancangan. Gagal ukur (berkas hilang, tanpa decode) = volume lama, tidak ada yang rusak.
    Hasil ukur disimpan di window.parent (tidak diukur ulang tiap menu dibuka) dan tidak ditulis ke localStorage, jadi tidak ikut cadangan/sinkron.
    Bahasa Inggris tidak memakai rekaman, jadi tidak diukur. Berkas baru otomatis ikut terukur saat pertama dibunyikan. */
+const VX_KEYS = ["count", "rest", "ten", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip"];
 const VX_PCT = 0.10, VX_MIN_N = 6, VX_FLOOR = 0.15, vxIn = {};
 const vxDb = (() => { try{ const P = window.parent; if(P && P !== window){ P.__stVxDb = P.__stVxDb || {}; return P.__stVxDb; } }catch(e){} return {}; })();
 let vxQ = Promise.resolve(), vxSt = null, vxStN = -1;
-function vxUrl(k){ return k.indexOf("t:") === 0 ? "assets/tutorial/" + (GTV[k.slice(2)] || k.slice(2)) + ".mp3" : "assets/sfx/" + k + ".mp3"; }
+function vxUrl(k){ if(k.indexOf("s:") === 0) return "assets/saran/" + k.slice(2) + ".mp3"; return k.indexOf("t:") === 0 ? "assets/tutorial/" + (GTV[k.slice(2)] || k.slice(2)) + ".mp3" : "assets/sfx/" + k + ".mp3"; }
+/* ===== REKAMAN SARAN TUTOR: assets/saran/<nama>.mp3. s = kalimat "Cara melakukan" tiap gerakan (urut sama dengan teks FXI), o = "Otot yang bekerja".
+   Kalimat yang sama di beberapa gerakan memakai satu berkas. SRD = lama tiap berkas (ms), dipakai untuk menghitung muat tidaknya sebelum aba-aba berikutnya. */
+const SRN = {"pu":{"s":["pu-1","pu-2","pu-3"],"o":"pu-otot"},"sq":{"s":["sq-1","sq-2","sq-3"],"o":"sq-otot"},"pl":{"s":["pl-1","pl-2","pl-3"],"o":"pl-otot"},"lu":{"s":["lu-1","lu-2","lu-3"],"o":"lu-otot"},"bc":{"s":["bc-1","bc-2","cr-3"],"o":"bc-otot"},"cr":{"s":["cr-1","cr-2","cr-3"],"o":"cr-otot"},"mc":{"s":["mc-1","mc-2","mc-3","mc-4"],"o":"mc-otot"},"jj":{"s":["jj-1","jj-2","jj-3","jj-4"],"o":"jj-otot"},"hk":{"s":["hk-1","hk-2","hk-3"],"o":"hk-otot"},"wi":{"s":["wi-1","wi-2","wi-3","wi-4"],"o":"wi-otot"},"tr":{"s":["tr-1","tr-2","tr-3","tr-4","tr-5"],"o":"tr-otot"},"bk":{"s":["bk-1","bk-2","bk-3","jj-3","bk-4"],"o":null},"js":{"s":["js-1","js-2","js-3","js-4"],"o":"js-otot"},"lg":{"s":["lg-1","lg-2","lg-3","lg-4"],"o":"lg-otot"},"sr":{"s":["sr-1","sr-2","sr-3","sr-4"],"o":"sr-otot"},"nk":{"s":["nk-1","nk-2","nk-3","nk-4"],"o":"nk-otot"},"cs":{"s":["cs-1","cs-2","cs-3","cs-4"],"o":"cs-otot"},"qd":{"s":["qd-1","qd-2","qd-3","qd-4"],"o":"qd-otot"},"hs":{"s":["hs-1","hs-2","hs-3","hs-4"],"o":"hs-otot"},"cc":{"s":["cc-1","cc-2","cc-3"],"o":"cc-otot"},"cp":{"s":["cp-1","cp-2","cp-3","cp-4"],"o":"cp-otot"},"bp":{"s":["bp-1","bp-2","bp-3"],"o":"bp-otot"},"br":{"s":["br-1","br-2"],"o":"br-otot"},"lp":{"s":["lp-1","lp-2","lp-3"],"o":"lp-otot"},"op":{"s":["op-1","op-2","op-3"],"o":"op-otot"},"dd":{"s":["dd-1","dd-2","dd-3"],"o":"dd-otot"},"cu":{"s":["cu-1","cu-2","cu-3"],"o":"cu-otot"},"tp":{"s":["cu-1","tp-2"],"o":"tp-otot"},"lq":{"s":["lq-1","lq-2"],"o":"sq-otot"},"pk":{"s":["pk-1","pk-2","pk-3"],"o":"br-otot"},"dp":{"s":["dp-1","dp-2","dp-3"],"o":"dp-otot"},"fp":{"s":["fp-1","fp-2","fp-3"],"o":"fp-otot"},"lr":{"s":["lr-1","lr-2","lr-3"],"o":"lr-otot"},"cf":{"s":["cf-1","cf-2","cf-3","cf-4","cf-5"],"o":"cf-otot"},"sd":{"s":["sd-1","sd-2","sd-3","sd-4","sd-5"],"o":"sd-otot"},"sm":{"s":["sm-1","sm-2","sm-3","sm-4","sm-5","sm-6"],"o":"sm-otot"},"pp":{"s":["pp-1","pp-2","pp-3","pp-4","pp-5"],"o":"pp-otot"},"rv":{"s":["rv-1","rv-2","rv-3","rv-4","rv-5","rv-6"],"o":"rv-otot"},"ru":{"s":["ru-1","ru-2","ru-3","ru-4","ru-5","ru-6","ru-7"],"o":"ru-otot"},"bz":{"s":["bz-1","bz-2","bz-3","bz-4","bz-5","bz-6","bz-7"],"o":"bz-otot"},"lk":{"s":["lk-1","lk-2","lk-3","lk-4"],"o":"lk-otot"},"ip":{"s":["ip-1","ip-2","ip-3","ip-4","ip-5"],"o":"ip-otot"},"sw":{"s":["sw-1","sw-2","sw-3","sw-4"],"o":"sw-otot"},"cx":{"s":["cx-1","cx-2","cx-3","cx-4","cx-5"],"o":"cr-otot"},"le":{"s":["le-1","le-2","le-3","le-4"],"o":"le-otot"}};
+const SRD = {"bc-1":4833,"bc-2":7236,"bc-berikutnya":2508,"bc-otot":5408,"bk-1":3971,"bk-2":7315,"bk-3":2926,"bk-4":4833,"bk-berikutnya":2116,"bp-1":2769,"bp-2":5068,"bp-3":3005,"bp-berikutnya":2351,"bp-otot":4441,"br-1":2769,"br-2":6035,"br-berikutnya":2430,"br-otot":3475,"bz-1":9640,"bz-2":2587,"bz-3":6531,"bz-4":4285,"bz-5":2116,"bz-6":5329,"bz-7":2691,"bz-berikutnya":2430,"bz-otot":5800,"cc-1":4911,"cc-2":12200,"cc-3":2769,"cc-berikutnya":2273,"cc-otot":4363,"cf-1":6113,"cf-2":10188,"cf-3":3971,"cf-4":2926,"cf-5":6923,"cf-berikutnya":2351,"cf-otot":2508,"cp-1":6191,"cp-2":5956,"cp-3":5486,"cp-4":4755,"cp-berikutnya":2508,"cp-otot":4363,"cr-1":5878,"cr-2":9483,"cr-3":1568,"cr-berikutnya":2116,"cr-otot":2351,"cs-1":2926,"cs-2":8830,"cs-3":4755,"cs-4":6845,"cs-berikutnya":2926,"cs-otot":3631,"cu-1":2273,"cu-2":3971,"cu-3":2116,"cu-berikutnya":2508,"cu-otot":2587,"cx-1":6923,"cx-2":1803,"cx-3":9875,"cx-4":5408,"cx-5":1646,"cx-berikutnya":2430,"dd-1":3083,"dd-2":4441,"dd-3":2691,"dd-berikutnya":2116,"dd-otot":4833,"dp-1":2691,"dp-2":4285,"dp-3":2430,"dp-berikutnya":2038,"dp-otot":3631,"fp-1":3631,"fp-2":7393,"fp-3":3475,"fp-berikutnya":2195,"fp-otot":5408,"hk-1":7158,"hk-2":4520,"hk-3":3396,"hk-berikutnya":2508,"hk-otot":6035,"hs-1":9169,"hs-2":5878,"hs-3":6845,"hs-4":2926,"hs-berikutnya":3161,"hs-otot":3788,"ip-1":8595,"ip-2":4520,"ip-3":9248,"ip-4":5800,"ip-5":5147,"ip-berikutnya":3083,"ip-otot":4755,"jj-1":2926,"jj-2":6531,"jj-3":3240,"jj-4":4755,"jj-berikutnya":2273,"jj-otot":5147,"js-1":1803,"js-2":9483,"js-3":5329,"js-4":4441,"js-berikutnya":2587,"js-otot":5408,"le-1":8281,"le-2":7080,"le-3":3867,"le-4":4911,"le-berikutnya":2691,"le-otot":2691,"lg-1":4755,"lg-2":7393,"lg-3":3005,"lg-4":4755,"lg-berikutnya":2430,"lg-otot":4128,"lk-1":7471,"lk-2":9326,"lk-3":4363,"lk-4":2587,"lk-berikutnya":2195,"lk-otot":3553,"lp-1":1071,"lp-2":6035,"lp-3":1881,"lp-berikutnya":2691,"lp-otot":3788,"lq-1":2116,"lq-2":6427,"lq-berikutnya":2195,"lr-1":4755,"lr-2":5486,"lr-3":3240,"lr-berikutnya":2508,"lr-otot":3971,"lu-1":6113,"lu-2":2273,"lu-3":1646,"lu-berikutnya":2769,"lu-otot":3318,"mc-1":4676,"mc-2":5068,"mc-3":3475,"mc-4":4128,"mc-berikutnya":2691,"mc-otot":5408,"nk-1":3396,"nk-2":9483,"nk-3":6348,"nk-4":4676,"nk-berikutnya":2508,"nk-otot":4128,"op-1":2769,"op-2":5721,"op-3":1960,"op-berikutnya":2430,"op-otot":3396,"pk-1":2038,"pk-2":4911,"pk-3":3788,"pk-berikutnya":2038,"pl-1":3005,"pl-2":4990,"pl-3":3005,"pl-berikutnya":2038,"pl-otot":3240,"pp-1":9561,"pp-2":6609,"pp-3":3083,"pp-4":4676,"pp-5":2508,"pp-berikutnya":2430,"pp-otot":4049,"pu-1":3083,"pu-2":4049,"pu-3":3240,"pu-berikutnya":2038,"pu-otot":4128,"qd-1":4990,"qd-2":5251,"qd-3":6766,"qd-4":4363,"qd-berikutnya":2926,"qd-otot":4049,"ru-1":7811,"ru-2":5486,"ru-3":7707,"ru-4":4206,"ru-5":1568,"ru-6":2848,"ru-7":3240,"ru-berikutnya":2351,"ru-otot":5329,"rv-1":4285,"rv-2":9875,"rv-3":4128,"rv-4":4441,"rv-5":2926,"rv-6":4285,"rv-berikutnya":2508,"rv-otot":4755,"sd-1":7628,"sd-2":7550,"sd-3":4441,"sd-4":4285,"sd-5":4049,"sd-berikutnya":2351,"sd-otot":4911,"sm-1":3710,"sm-2":7628,"sm-3":3396,"sm-4":4911,"sm-5":3240,"sm-6":4833,"sm-berikutnya":2116,"sm-otot":5068,"sq-1":1725,"sq-2":6035,"sq-3":2195,"sq-berikutnya":1960,"sq-otot":3553,"sr-1":5068,"sr-2":6766,"sr-3":4363,"sr-4":3318,"sr-berikutnya":2430,"sr-otot":4833,"sw-1":5643,"sw-2":2351,"sw-3":9640,"sw-4":4206,"sw-berikutnya":2769,"sw-otot":4676,"tp-2":6845,"tp-berikutnya":2769,"tp-otot":2430,"tr-1":2587,"tr-2":5147,"tr-3":7080,"tr-4":3867,"tr-5":3318,"tr-berikutnya":2508,"tr-otot":4598,"umum-dijeda":6427,"umum-hembus":5721,"umum-istirahat":5878,"umum-mulai":3475,"umum-napas-teratur":3161,"umum-perut-bahu":3005,"umum-posisi":1881,"umum-setengah-posisi":3005,"umum-setengah-ritme":2848,"umum-siap":3631,"umum-tarik-napas":3005,"wi-1":5147,"wi-2":6348,"wi-3":4990,"wi-4":5408,"wi-berikutnya":2273,"wi-otot":4441};
+const tvOn = () => FITM && lang !== "en";
+/* nama rekaman tutorial lama (assets/tutorial) -> daftar rekaman saran tutor untuk gerakan yang sama; null = belum ada, pakai rekaman lama */
+function tvMove(file){
+  const c = Object.keys(SRN).find(x => GTV[x] === file) || Object.keys(SRN).find(x => FXA[fxKey(GFX[x])] === file);
+  return c ? SRN[c].s.map(k => "s:" + k) : null;
+}
 /* dBFS RMS bagian berbunyi: jendela 50 ms, gerbang mutlak -55 dB, lalu gerbang relatif -15 dB dari rata-ratanya */
 function vxLevel(buf){
   const nc = buf.numberOfChannels, w = Math.max(1, Math.round(buf.sampleRate * 0.05)), ch = [], pw = [];
@@ -21595,17 +21606,18 @@ function vxRef(){ const s = vxStat(); return s ? vxGain(s.t - s.m) : 1; }
 function vxCalAll(){
   if(!FITM || lang === "en") return;
   try{
-    const ks = ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "rileks-bahu", "jeda"];
+    const ks = VX_KEYS.concat(Object.keys(SRD).filter(k => k.indexOf("umum-") === 0).map(k => "s:" + k));
     Object.keys(GTV).forEach(c => ks.push("t:" + GTV[c])); Object.keys(FXA).forEach(c => ks.push("t:" + FXA[c]));
+    for(let i = ks.length - 1; i >= 0; i--) if(ks[i].indexOf("t:") === 0 && tvMove(ks[i].slice(2))) ks.splice(i, 1);
     ks.forEach(k => vxCal(vxUrl(k)));
   }catch(e){}
 }
 setTimeout(vxCalAll, 1500);
-function vxLoad(){ ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "rileks-bahu", "jeda"].forEach(k => { try{ vxEl(k); }catch(e){} }); }
+function vxLoad(){ VX_KEYS.forEach(k => { try{ vxEl(k); }catch(e){} }); }
 function vxStop(){ vxSeq++; Object.keys(vxEls).forEach(k => { try{ vxEls[k].pause(); vxEls[k].onended = null; }catch(e){} }); }
 /* cue: getar + suara (daftar berkas diputar berurutan). Tanpa suara (Mati / berkas hilang): nada lama dipakai. */
 function cue(kind, vib, keys, fin){
-  const ks = Array.isArray(keys) ? keys.slice() : [keys];
+  const ks = [].concat(keys).reduce((a, k) => a.concat((String(k).indexOf("t:") === 0 && tvMove(k.slice(2))) || k), []);
   if(!sfxLv || !soundOn() || vxBad[ks[0]]){ sfx(kind, vib); if(fin) fin(); return; }
   try{ if(vib && navigator.vibrate) navigator.vibrate(vib); }catch(e){}
   vxStop(); const id = vxSeq;
@@ -21624,73 +21636,87 @@ function cueId(kind, vib, keys, fin){ if(!vxId()){ sfx(kind, vib); if(fin) fin()
 const vxBusy = () => Object.keys(vxEls).some(k => !vxEls[k].paused && !vxEls[k].ended);
 const l3ok = () => !!(sfxLv && soundOn() && vxId() && !vxBad.last3);
 function warmCue(){ vxLoad(); if(fitT === "y") sfx("start", 60); else cueId("start", 60, "warmup"); }
-/* ===== SARAN TUTOR SUARA (Indonesia): assets/sfx/{bersiap,berikutnya,atur-napas,minum,rileks-bahu,jeda}.mp3 =====
-   Hanya sesi terpandu menu Fitness. Aturan anti-bentrok:
-   1) tidak pernah memotong suara lain: baru mulai bila saluran suara sepi minimal 0,7 detik;
-   2) tidak pernah dipotong: baru mulai bila selesai SEBELUM aba-aba terjadwal berikutnya (tutorial gerakan, "Bersiap" + 3-2-1, "sisa 10 detik", "setengah jalan", "3 detik terakhir", pindah fase);
-   3) selang-seling: tip hanya muncul tiap 2 fase (KERJA gerakan genap, ISTIRAHAT menuju gerakan ganjil) supaya pelatih tidak cerewet;
-   4) tidak ada tip saat tutorial gerakan memegang timer; detak detik dibisukan selama tip berbunyi;
-   5) berkas hilang = diam (tanpa nada pengganti). Bahasa Inggris = tidak ada tip. */
-const TIPD = {"bersiap":1907, "berikutnya":1437, "atur-napas":6374, "minum":5982, "rileks-bahu":3109, "jeda":6557};
-const TIP_REST = ["atur-napas", "minum"], TIP_WORK = ["rileks-bahu"];
-function tipMs(k){ try{ const d = vxEls[k] && vxEls[k].duration; return d && isFinite(d) ? Math.ceil(d * 1000) : (TIPD[k] || 3000); }catch(e){ return TIPD[k] || 3000; } }
-const tipOk = k => !vxBad[k];
-function tipPlay(k){
-  try{ const a = vxEl(k); a.pause(); a.currentTime = 0; a.volume = vxVol(k); a.onended = null; const q = a.play(); if(q && q.catch) q.catch(() => {}); return true; }catch(e){ return false; }
+/* ===== SARAN TUTOR BERSUARA (menu Fitness, Bahasa Indonesia): tulisan dan suara keluar bersamaan. =====
+   1) tulisan berganti hanya saat kalimat baru dibacakan, jadi tidak pernah mendahului suaranya;
+   2) kalimat tambahan baru mulai bila selesai SEBELUM aba-aba terjadwal berikutnya (setengah jalan, 10 detik, 3 detik, "siapkan posisi", hitung mundur);
+   3) saat gerakan baru muncul dan tombol tutorial aktif, "Cara melakukan" dibacakan sambil timer ditahan;
+   4) berkas hilang atau suara mati: tulisan tetap berganti tanpa suara. */
+const TV = {
+  "umum-posisi":"🧭 Bersiap di posisi awal.", "umum-tarik-napas":"🌬️ Tarik napas dalam, rilekskan bahu.", "umum-mulai":"▶ Ayo mulai! Jaga bentuk gerakan tetap rapi.",
+  "umum-hembus":"💬 Atur napas: hembuskan saat mengerahkan tenaga, tarik saat kembali.", "umum-napas-teratur":"💬 Napas teratur, jangan menahan napas.", "umum-perut-bahu":"💬 Perut tetap kencang dan bahu rileks.",
+  "umum-setengah-ritme":"👏 Setengah jalan! Pertahankan ritmenya.", "umum-setengah-posisi":"👏 Setengah jalan! Pertahankan posisinya.",
+  "umum-istirahat":"😮‍💨 Tarik napas dalam lewat hidung, hembuskan lewat mulut. Minum seteguk bila perlu.", "umum-siap":"🔔 Lima detik lagi. Berdiri, siapkan posisi."};
+const tvU = k => ({k:"s:" + k, t:TV[k]});
+function tvMs(k){ try{ const d = vxEls[k] && vxEls[k].duration; if(d && isFinite(d)) return Math.ceil(d * 1000); }catch(e){} return (k && k.indexOf("s:") === 0 && SRD[k.slice(2)]) || 1500; }
+function tvSent(c, ic){ const m = SRN[c], s = coachLines(GFX[c]).s; return m ? m.s.map((k, i) => ({k:"s:" + k, t:ic + " " + (s[i] || "")})) : []; }
+function tvNext(c){ return {k:"s:" + c + "-berikutnya", t:"⏭ Berikutnya: " + GX[c][0] + "."}; }
+function tvMus(c){ const m = SRN[c], t = coachLines(GFX[c]).m; return t ? {k:m && m.o ? "s:" + m.o : null, t:"🎯 Otot yang bekerja: " + t + "."} : null; }
+/* unduh rekaman rutinitas ini di latar belakang (sekaligus tersimpan untuk dipakai tanpa internet) */
+function tvPreload(r){ r.ex.forEach(c => { const m = SRN[c]; if(m) [c + "-berikutnya", m.o].concat(m.s).forEach(k => { if(k) vxCal(vxUrl("s:" + k)); }); }); }
+function gdSay(items, hold){
+  vxStop(); gd.sp = {q:items.filter(Boolean), id:vxSeq, hold:!!hold, a:null, k:null, until:0};
+  gd.tut = hold ? 1 : 0; gd.tutT0 = Date.now(); gdSayStep(Date.now());
 }
-/* muat tidak? d = lama tip (ms), left = sisa waktu fase (ms). Dihitung terhadap semua aba-aba terjadwal di gdTick. */
-function gdFits(sq, left, d){
-  const end = left - d;
-  if(sq.ph === "work"){
-    if(end < 600) return false;
-    if(sq.sec >= 20 && !gd.t10 && left > 8000 && end < 10300) return false;
-    if(sq.sec >= 20 && !gd.hf && gd.r.ex.length >= 4 && sq.i === Math.floor((gd.r.ex.length - 1) / 2) && left > sq.sec * 500 && end < sq.sec * 500 + 300) return false;
-    if(sq.sec >= 10 && l3ok() && gd.l3 !== gd.p && end < 4300) return false;
-    return true;
+function gdSayStep(n){
+  const sp = gd && gd.sp; if(!sp) return;
+  if(sp.id !== vxSeq){ gd.sp = null; gd.vb = n; return; }   /* disela aba-aba lain */
+  if(n < sp.until && !(sp.a && (sp.a.ended || vxBad[sp.k]))) return;
+  if(sp.a){ try{ sp.a.pause(); }catch(e){} sp.a = null; }
+  const it = sp.q.shift();
+  if(!it){ gd.sp = null; gd.vb = n; if(sp.hold){ gd.tut = 0; gd.end = Math.max(gd.end, n + 5000); } return; }
+  if(it.t){ gd.txt = it.t; gd.said[it.t] = 1; }
+  const d = it.k ? tvMs(it.k) : 3500; sp.k = it.k; sp.until = n + d;
+  if(it.k && sfxLv && soundOn() && !vxBad[it.k]){
+    try{ const a = vxEl(it.k); a.pause(); a.currentTime = 0; a.volume = vxVol(it.k); a.onended = null; const q = a.play(); if(q && q.catch) q.catch(() => {});
+      sp.a = a; sp.until = n + d + 2500; gd.te = n + d + 150; }catch(e){}
   }
-  return end >= (sq.sec >= 7 ? 3850 + (tipOk("bersiap") ? tipMs("bersiap") + 450 : 300) : 600);
 }
-function gdTips(sq, left){
-  try{
-    if(!FITM || !gd || gd.tut || !sfxLv || !soundOn() || !vxId() || sq.ph === "ready") return;
-    const n = Date.now(), p = gd.p;
-    if(vxBusy()){ gd.vb = n; return; }
-    /* "Bersiap" tepat sebelum hitung mundur 3-2-1 (istirahat 7 dtk ke atas; jendela dihitung dari lama berkas) */
-    if(sq.ph === "rest" && sq.sec >= 7 && gd.bs !== p && tipOk("bersiap") && !gd.cd){
-      const bd = tipMs("bersiap");
-      if(left <= 3850 + bd + 60){ gd.bs = p; }
-      else if(left <= 3850 + bd + 350){ gd.bs = p; gd.te = n + bd; tipPlay("bersiap"); return; }
-    }
-    if(n - (gd.vb || 0) < 700) return;
-    if(gd.tp !== p){ gd.tp = p; gd.tq = 0; }
-    if((sq.ph === "work") !== (sq.i % 2 === 0)) return;
-    if(gd.tq >= (sq.ph === "rest" ? 2 : 1)) return;
-    if(sq.ph === "work"){ if(sq.sec < 20 || gd.br !== p) return; }   /* setelah slot "breathe" (25% waktu kerja) */
-    else if(sq.sec * 1000 - left < 1500 || gd.cd) return;
-    const ck = sq.ph === "rest" ? "tr" : "tw", pool = sq.ph === "rest" ? TIP_REST : TIP_WORK;
-    let k = null;
-    for(let j = 0; j < pool.length; j++){ const c = pool[((gd[ck] || 0) + j) % pool.length]; if(tipOk(c) && gdFits(sq, left, tipMs(c) + 150)){ k = c; break; } }
-    if(!k) return;
-    gd.tq++; gd[ck] = (gd[ck] || 0) + 1; gd.te = n + tipMs(k) + 150; tipPlay(k);
-  }catch(e){}
+/* gerakan baru muncul (bersiap / istirahat) */
+function gdIntro(skip){
+  const sq = gd.seq[gd.p], c = gd.r.ex[sq.i], read = !!(tutOn && sfxLv && soundOn()), q = [];
+  gd.said = {};
+  if(skip) q.push({k:"skip"});
+  if(sq.ph === "ready"){ q.push(tvU("umum-posisi")); if(!read) q.push(tvU("umum-tarik-napas")); }
+  else { gd.txt = tvNext(c).t; q.push({k:"rest"}, tvNext(c)); }
+  const mus = sq.ph === "rest" ? tvMus(c) : null;
+  if(read) q.push(mus, ...tvSent(c, "👀"));
+  else if(mus && q.reduce((t, x) => t + tvMs(x.k) + 250, tvMs(mus.k)) <= sq.sec * 1000 - 5200) q.push(mus);
+  gdSay(q, read);
 }
-/* istirahat pendek (< 10 dtk) tidak punya suara "next": isi "Berikutnya" bila muat sebelum 3-2-1 / pindah fase (atau bila tutorial gerakan memegang timer) */
-function gdNextShort(sq){
-  try{
-    if(!FITM || !vxId() || !tipOk("berikutnya")) return [];
-    const c = gd.r.ex[sq.i], tut = tutOn && sfxLv && soundOn() && GTV[c] && !vxBad["t:" + c];
-    if(!tut){ const rd = vxEls.rest && vxEls.rest.duration; if(!(rd && isFinite(rd) && rd * 1000 + tipMs("berikutnya") + 250 <= sq.sec * 1000 - (sq.sec >= 7 ? 3850 : 0))) return []; }
-    return ["berikutnya"];
-  }catch(e){ return []; }
+function gdBegin(){ gd.said = {}; gdSay([tvU("umum-mulai")]); }
+/* kalimat tambahan untuk satu fase, urut prioritas */
+function tvPool(sq){
+  const c = gd.r.ex[sq.i], read = !!(tutOn && sfxLv && soundOn());
+  if(sq.ph === "ready") return [tvU("umum-tarik-napas"), tvMus(c)];
+  if(sq.ph === "rest") return [tvU("umum-istirahat"), tvMus(c)].concat(read ? [] : tvSent(c, "👀"));
+  const st = coachLines(GFX[c]).st, br = tvU(st ? "umum-napas-teratur" : "umum-hembus"), pb = tvU("umum-perut-bahu"), s = tvSent(c, "💬");
+  return read ? [br, pb].concat(s) : [s[0], br, s[1], pb].concat(s.slice(2));
+}
+function gdFree(sq, left){
+  if(gd.tut || gd.sp) return;
+  const n = Date.now();
+  if(vxBusy()){ gd.vb = n; return; }
+  if(n - (gd.vb || 0) < 800) return;
+  let b = 0;   /* sisa waktu saat aba-aba terjadwal berikutnya berbunyi */
+  if(sq.ph === "ready") b = 3850;
+  else if(sq.ph === "rest"){ if(gd.sg) return; b = sq.sec >= 7 ? 5100 : 0; }
+  else if(sq.sec >= 20 && !gd.hf) b = sq.sec * 500;
+  else if(sq.sec >= 20 && !gd.t10) b = 10000;
+  else if(sq.sec >= 10) b = 3900;
+  if(gd.fp !== gd.p){ gd.fp = gd.p; gd.fl = tvPool(sq).filter(Boolean); }
+  const j = gd.fl.findIndex(x => !gd.said[x.t] && tvMs(x.k) + 300 <= left - b);
+  if(j >= 0) gdSay([gd.fl.splice(j, 1)[0]]);
 }
 function gdStart(r){
-  const q = [{ph:"ready", sec:5, i:0}];
+  const q = [{ph:"ready", sec:tvOn() ? 10 : 5, i:0}];
   r.ex.forEach((x, i) => { q.push({ph:"work", sec:r.w, i:i}); if(i < r.ex.length - 1) q.push({ph:"rest", sec:r.r, i:i + 1}); });
   const n = Date.now();
   gd = {r:r, seq:q, p:0, end:n + q[0].sec * 1000, left:0, run:true, ts:n, lt:n, act:0, bp:-1};
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if(gd) gd.wl = l; else l.release(); }).catch(() => {}); }catch(e){}
   r.ex.forEach(x => { const k = GFX[x] && fxKey(GFX[x]); if(k && FXV[k]) fxLoad(k).catch(() => {}); });
-  gd.seen = {}; vxLoad(); gdCue("start", 80, ["start"], 0); renderFit();
+  gd.seen = {}; gd.said = {}; vxLoad();
+  if(tvOn()){ tvPreload(r); try{ if(navigator.vibrate) navigator.vibrate(80); }catch(e){} gdIntro(false); } else gdCue("start", 80, ["start"], 0);
+  renderFit();
   /* mulai dari atas supaya timer dan nama gerakan langsung terlihat */
   const top0 = () => { try{ window.scrollTo({top:0, left:0, behavior:"instant"}); }catch(e){ window.scrollTo(0, 0); } };
   top0(); requestAnimationFrame(top0); setTimeout(top0, 120); gdFocus();
@@ -21708,6 +21734,7 @@ function coachLines(name){
 function gdCoachTxt(){
   const sq = gd.seq[gd.p], n = Date.now(), left = Math.max(0, Math.ceil(((gd.run ? gd.end : n + gd.left) - n) / 1000)), spent = Math.max(0, sq.sec - left);
   if(!gd.run) return "⏸ " + L("Sesi dijeda. Atur napas, minum seteguk, lalu ketuk LANJUT saat siap.", "Session paused. Catch your breath, take a sip, then tap RESUME when ready.");
+  if(tvOn()) return gd.txt || TV["umum-posisi"];
   const c = coachLines(GFX[gd.r.ex[sq.i]]), pick = (a, per) => a[Math.floor(spent / per) % a.length], mus = c.m ? " " + L("Otot yang bekerja: ", "Muscles worked: ") + c.m + "." : "";
   if(sq.ph === "ready"){
     const a = ["🧭 " + L("Bersiap di posisi awal. ", "Get into the starting position. ") + (c.s[0] || "")]; if(c.m) a.push("🎯" + mus); a.push("🌬️ " + L("Tarik napas dalam, rilekskan bahu.", "Take a deep breath and relax your shoulders."));
@@ -21737,7 +21764,9 @@ function gdCue(kind, vib, keys, i){
 }
 function gdReplay(){
   if(!gd) return; const sq = gd.seq[gd.p], c = gd.r.ex[sq.i]; if(!GTV[c]) return;
-  const hold = gd.run && sq.ph !== "work"; gd.tut = hold ? 1 : 0; gd.tutT0 = Date.now();
+  const hold = gd.run && sq.ph !== "work";
+  if(tvOn() && gd.run && SRN[c]){ gd.said = {}; gdSay(tvSent(c, sq.ph === "work" ? "💬" : "👀"), hold); return; }
+  gd.tut = hold ? 1 : 0; gd.tutT0 = Date.now();
   cue("tick", 0, ["t:" + c], hold ? () => { if(gd){ gd.tut = 0; gd.end = Math.max(gd.end, Date.now() + 5000); } } : null);
 }
 /* menu ditutup di tengah sesi terpandu: simpan otomatis bila sudah berjalan minimal 1 menit, supaya latihannya tidak hilang */
@@ -21755,9 +21784,11 @@ function gdAdvance(skip){
   if(skip){ gd.skd = gd.skd || {}; gd.skd[gd.p] = 1; }   /* fase yang dilewati tidak dihitung sebagai gerakan selesai */
   gd.p++; gd.tut = 0;
   if(gd.p >= gd.seq.length){ cue("done", [200, 80, 200], "done"); gdSave(); gdEnd(); if(tab === "fit" && view === "tab") renderFit(); return; }
-  gd.end = Date.now() + gd.seq[gd.p].sec * 1000; gd.bp = -1; gd.cd = gd.t10 = gd.hf = 0; gd.ck = 0;
-  if(gd.seq[gd.p].ph === "work") cue("go", [200, 80, 200], "go");
-  else gdCue("rest", 80, (skip ? ["skip"] : []).concat(["rest"], gd.seq[gd.p].sec >= 10 ? ["next"] : gdNextShort(gd.seq[gd.p])), gd.seq[gd.p].i);
+  gd.end = Date.now() + gd.seq[gd.p].sec * 1000; gd.bp = -1; gd.cd = gd.t10 = gd.hf = gd.sg = 0; gd.ck = 0; gd.sp = null;
+  const work = gd.seq[gd.p].ph === "work";
+  if(tvOn()){ try{ if(navigator.vibrate) navigator.vibrate(work ? [200, 80, 200] : 80); }catch(e){} if(work) gdBegin(); else gdIntro(skip); }
+  else if(work) cue("go", [200, 80, 200], "go");
+  else gdCue("rest", 80, (skip ? ["skip"] : []).concat(["rest"], gd.seq[gd.p].sec >= 10 ? ["next"] : []), gd.seq[gd.p].i);
   if(tab === "fit" && view === "tab"){ renderFit(); gdFocus(); }
 }
 function gdStop(){
@@ -21773,17 +21804,23 @@ function gdTick(){
   if(gd.run){ const dt = n - gd.lt; gd.act += dt; gd.lt = n; if(gd.tut){ gd.end += dt; if(n - gd.tutT0 > 60000) gd.tut = 0; }
     const rem = Math.ceil((gd.end - n) / 1000);
     if(n >= gd.end){ gdAdvance(); return; }
-    const sq = gd.seq[gd.p], left = gd.end - n;
+    const sq = gd.seq[gd.p];
+    gdSayStep(n);
+    const left = gd.end - n, tv = tvOn();
+    /* istirahat: rekaman "Lima detik lagi" menggantikan hitung mundur */
+    if(tv && sq.ph === "rest" && sq.sec >= 7 && !gd.tut && !gd.sp && !gd.sg && left <= 5100 && left > 3900){ gd.sg = gd.cd = 1; gdSay([tvU("umum-siap")]); }
     /* suara: hitung mundur 3-2-1 sebelum KERJA, "sisa 10 detik", "setengah jalan" */
     if(sfxLv && !gd.tut && !vxBad.count && sq.ph !== "work" && !gd.cd && left <= 3850 && (sq.ph === "ready" || sq.sec >= 7)){ gd.cd = 1; cue("tick", 0, "count"); }
     if(sq.ph === "work" && sq.sec >= 20){
-      if(!gd.hf && gd.r.ex.length >= 4 && sq.i === Math.floor((gd.r.ex.length - 1) / 2) && left <= sq.sec * 500){ gd.hf = 1; cue("set", 40, "half"); }
-      else if(!gd.t10 && rem <= 10 && rem > 8){ gd.t10 = 1; cue("tick", 40, "ten"); }
+      if(tv && !gd.hf && left <= sq.sec * 500){ gd.hf = 1; if(left > 10500) gdSay([tvU(coachLines(GFX[gd.r.ex[sq.i]]).st ? "umum-setengah-posisi" : "umum-setengah-ritme")]); }
+      else if(!tv && !gd.hf && gd.r.ex.length >= 4 && sq.i === Math.floor((gd.r.ex.length - 1) / 2) && left <= sq.sec * 500){ gd.hf = 1; cue("set", 40, "half"); }
+      else if(!gd.t10 && rem <= 10 && rem > 8){ gd.t10 = 1; if(tv) gd.txt = "⏳ Tinggal 10 detik. Jaga bentuk, jangan buru-buru."; cue("tick", 40, "ten"); }
     }
     if(sfxLv && soundOn() && !gd.tut && rem > 3 && gd.ck !== rem){ gd.ck = rem; if(!(gd.te > n)) clockTick(rem % 2); }
+    if(tv && sq.ph === "work" && sq.sec >= 10 && left <= 3900 && gd.l3t !== gd.p){ gd.l3t = gd.p; gd.txt = "🔥 Tinggal 3 detik! Tahan, jangan menyerah."; }
     if(sq.ph === "work" && sq.sec >= 10 && l3ok()){ if(!gd.tut && gd.l3 !== gd.p && left <= 3900 && left > 0){ gd.l3 = gd.p; cue("tick", 40, "last3"); } }
     else if(!gd.tut && rem <= 3 && rem > 0 && gd.bp !== rem){ gd.bp = rem; if(!gd.cd) sfx("tick", 40); }
-    if(sq.ph === "work" && sq.sec >= 20 && !gd.tut && gd.br !== gd.p && sq.sec - rem >= sq.sec * 0.25){ gd.br = gd.p; if(rem > 8 && !vxBusy() && coachLines(GFX[gd.r.ex[sq.i]]).st) cueId("tick", 0, "breathe"); } gdTips(sq, left); }
+    if(tv) gdFree(sq, left); }
   if(gdUi.tm && tab === "fit" && view === "tab"){
     gdUi.tm.textContent = fmtDur(Math.max(0, Math.ceil((gd.run ? gd.end - n : gd.left) / 1000)));
     const q = gd.seq[gd.p];
@@ -21816,7 +21853,7 @@ function renderGd(){
   const mkb = (cls, txt, fn) => { const b = el("button", "btn " + cls, txt); b.type = "button"; b.onclick = fn; return b; };
   const bt = el("div"); bt.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:14px";
   const row = el("div", "row2");
-  row.append(gd.run ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { gd.tut = 0; gd.left = gd.end - Date.now(); gd.run = false; cue("pause", 40, vxId() ? ["pause", "jeda"] : "pause"); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { const n = Date.now(); gd.end = n + gd.left; gd.lt = n; gd.run = true; cue("resume", 40, "resume"); renderFit(); }), mkb("ghost", L("⏭  LEWATI", "⏭  SKIP"), () => { if(!gd.run){ gd.run = true; gd.lt = Date.now(); } gdAdvance(true); }));
+  row.append(gd.run ? mkb("ghost", L("⏸  JEDA", "⏸  PAUSE"), () => { gd.tut = 0; gd.left = gd.end - Date.now(); gd.run = false; gd.sp = null; cue("pause", 40, tvOn() ? "s:umum-dijeda" : "pause"); renderFit(); }) : mkb("go", L("▶  LANJUT", "▶  RESUME"), () => { const n = Date.now(); gd.end = n + gd.left; gd.lt = n; gd.run = true; gd.sp = null; cue("resume", 40, "resume"); renderFit(); }), mkb("ghost", L("⏭  LEWATI", "⏭  SKIP"), () => { if(!gd.run){ gd.run = true; gd.lt = Date.now(); } gdAdvance(true); }));
   bt.append(row, mkb("danger", L("■  SELESAI", "■  FINISH"), gdStop)); v.append(bt);
   v.append(el("p", "hint", L("Layar dijaga tetap menyala bila perangkat mendukung. Bila menu ditutup, sesi terpandu berhenti dan otomatis tersimpan bila sudah berjalan minimal 1 menit.", "The screen is kept on when the device supports it. If the menu is closed, a guided session stops and is saved automatically if it ran at least 1 minute.")));
   gdTick();
@@ -22429,8 +22466,10 @@ function fxVoiceBtn(key, d){
   b.onclick = () => {
     if(fxPlaying && fxPlaying.b === b){ vxStop(); done(); return; }
     if(!soundOn()){ toast(L("Mode suara mati. Aktifkan di Pengaturan > Mode.", "Sound mode is off. Turn it on in Settings > Mode.")); return; }
-    if(vxBad[k]){ toast(L("Suara tutorial gerakan ini belum tersedia.", "The voice tutorial for this move is not available yet.")); return; }
+    const tl = tvMove(file);
+    if(tl ? tl.some(x => vxBad[x]) : vxBad[k]){ toast(L("Suara tutorial gerakan ini belum tersedia.", "The voice tutorial for this move is not available yet.")); return; }
     if(fxPlaying){ fxPlaying.reset(); fxPlaying = null; }
+    if(tl){ fxPlaying = {b:b, reset:idle}; busy(); cue("tick", 0, tl, done); return; }
     vxStop(); const id = vxSeq, a = vxEl(k);
     fxPlaying = {b:b, reset:idle};
     try{
