@@ -21595,13 +21595,13 @@ function vxRef(){ const s = vxStat(); return s ? vxGain(s.t - s.m) : 1; }
 function vxCalAll(){
   if(!FITM || lang === "en") return;
   try{
-    const ks = ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "perut-kencang", "rileks-bahu", "jeda"];
+    const ks = ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "rileks-bahu", "jeda"];
     Object.keys(GTV).forEach(c => ks.push("t:" + GTV[c])); Object.keys(FXA).forEach(c => ks.push("t:" + FXA[c]));
     ks.forEach(k => vxCal(vxUrl(k)));
   }catch(e){}
 }
 setTimeout(vxCalAll, 1500);
-function vxLoad(){ ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "perut-kencang", "rileks-bahu", "jeda"].forEach(k => { try{ vxEl(k); }catch(e){} }); }
+function vxLoad(){ ["start", "count", "go", "rest", "next", "ten", "half", "done", "skip", "pause", "resume", "record", "setdone", "drink", "last3", "holdstart", "warmup", "holdrecord", "resttip", "breathe", "bersiap", "berikutnya", "atur-napas", "minum", "rileks-bahu", "jeda"].forEach(k => { try{ vxEl(k); }catch(e){} }); }
 function vxStop(){ vxSeq++; Object.keys(vxEls).forEach(k => { try{ vxEls[k].pause(); vxEls[k].onended = null; }catch(e){} }); }
 /* cue: getar + suara (daftar berkas diputar berurutan). Tanpa suara (Mati / berkas hilang): nada lama dipakai. */
 function cue(kind, vib, keys, fin){
@@ -21624,15 +21624,15 @@ function cueId(kind, vib, keys, fin){ if(!vxId()){ sfx(kind, vib); if(fin) fin()
 const vxBusy = () => Object.keys(vxEls).some(k => !vxEls[k].paused && !vxEls[k].ended);
 const l3ok = () => !!(sfxLv && soundOn() && vxId() && !vxBad.last3);
 function warmCue(){ vxLoad(); if(fitT === "y") sfx("start", 60); else cueId("start", 60, "warmup"); }
-/* ===== SARAN TUTOR SUARA (Indonesia): assets/sfx/{bersiap,berikutnya,atur-napas,minum,perut-kencang,rileks-bahu,jeda}.mp3 =====
+/* ===== SARAN TUTOR SUARA (Indonesia): assets/sfx/{bersiap,berikutnya,atur-napas,minum,rileks-bahu,jeda}.mp3 =====
    Hanya sesi terpandu menu Fitness. Aturan anti-bentrok:
    1) tidak pernah memotong suara lain: baru mulai bila saluran suara sepi minimal 0,7 detik;
    2) tidak pernah dipotong: baru mulai bila selesai SEBELUM aba-aba terjadwal berikutnya (tutorial gerakan, "Bersiap" + 3-2-1, "sisa 10 detik", "setengah jalan", "3 detik terakhir", pindah fase);
    3) selang-seling: tip hanya muncul tiap 2 fase (KERJA gerakan genap, ISTIRAHAT menuju gerakan ganjil) supaya pelatih tidak cerewet;
    4) tidak ada tip saat tutorial gerakan memegang timer; detak detik dibisukan selama tip berbunyi;
    5) berkas hilang = diam (tanpa nada pengganti). Bahasa Inggris = tidak ada tip. */
-const TIPD = {"bersiap":1907, "berikutnya":1437, "atur-napas":6374, "minum":5982, "perut-kencang":2952, "rileks-bahu":3109, "jeda":6557};
-const TIP_REST = ["atur-napas", "minum"], TIP_WORK = ["perut-kencang", "rileks-bahu"];
+const TIPD = {"bersiap":1907, "berikutnya":1437, "atur-napas":6374, "minum":5982, "rileks-bahu":3109, "jeda":6557};
+const TIP_REST = ["atur-napas", "minum"], TIP_WORK = ["rileks-bahu"];
 function tipMs(k){ try{ const d = vxEls[k] && vxEls[k].duration; return d && isFinite(d) ? Math.ceil(d * 1000) : (TIPD[k] || 3000); }catch(e){ return TIPD[k] || 3000; } }
 const tipOk = k => !vxBad[k];
 function tipPlay(k){
