@@ -3,12 +3,16 @@
    - File inti (index.html, ikon, manifest) disimpan saat pemasangan.
    - Musik (folder media/) diunduh di latar belakang setelah aplikasi terbuka
      (halaman mengirim pesan "precache-media"), lalu dibaca dari cache saat offline.
+   - Berkas menu (assets/menu-*.txt) disimpan di belakang layar setelah aplikasi terbuka
+     (halaman mengirim pesan "precache-menus"), supaya semua menu bisa dibuka tanpa internet.
    - Naikkan VERSION setiap kali file inti atau daftar media berubah. */
 const VERSION = "v11";
 const CORE = "satutitik-core-" + VERSION;
 const MEDIA = "satutitik-media-" + VERSION;
 const SDK = "satutitik-sdk-" + VERSION;
-const KEEP = [CORE, MEDIA, SDK];
+const MENU = "satutitik-menu";   /* sengaja tidak ikut VERSION: tiap berkas ditandai sidik isinya (?h=), jadi hanya yang berubah yang diunduh ulang */
+const KEEP = [CORE, MEDIA, SDK, MENU];
+const MENU_PATH = /\/assets\/menu-[a-z-]+\.txt$/;
 
 const CORE_FILES = [
   "./",
@@ -53,7 +57,64 @@ async function precacheMedia(){
     }catch(err){ /* offline atau gagal: dicoba lagi pada kunjungan berikutnya */ }
   }
 }
+/* ===== berkas menu ===== */
+const menuJobs = {};   /* satu unduhan saja per alamat walau diminta dari dua tempat sekaligus */
+const menuRes = body => new Response(body, {headers: {"Content-Type": "text/plain; charset=utf-8"}});
+async function sidik(body){
+  const d = await crypto.subtle.digest("SHA-256", body);
+  return Array.from(new Uint8Array(d).slice(0, 8), b => b.toString(16).padStart(2, "0")).join("");
+}
+/* ambil dari jaringan. Disimpan hanya bila isinya cocok dengan sidik yang diminta, supaya versi lama tidak tersimpan
+   sebagai versi baru saat unggahan belum lengkap; setelah tersimpan, versi lain dari berkas yang sama dibuang. */
+function menuNet(url){
+  if(!menuJobs[url]) menuJobs[url] = (async () => {
+    const ctl = new AbortController(); let timer = 0;
+    const alive = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort(), 30000); };   /* putus bila 30 detik tanpa data sama sekali */
+    try{
+      alive();
+      const r = await fetch(url, {cache: "no-cache", signal: ctl.signal});
+      if(r.status !== 200) return null;
+      const reader = r.body.getReader(), parts = [];
+      for(;;){ alive(); const x = await reader.read(); if(x.done) break; parts.push(x.value); }
+      const body = await new Blob(parts).arrayBuffer(), u = new URL(url), h = u.searchParams.get("h");
+      try{
+        const c = await caches.open(MENU);
+        if(!h || await sidik(body) === h){
+          await c.put(url, menuRes(body));
+          for(const k of await c.keys()){ const o = new URL(k.url); if(o.href !== u.href && o.pathname === u.pathname) await c.delete(k); }
+        } else if(!(await c.match(url, {ignoreSearch: true}))){
+          await c.put(u.origin + u.pathname, menuRes(body));   /* belum ada salinan apa pun: simpan sebagai cadangan offline, bukan sebagai versi resmi */
+        }
+      }catch(err){ /* penyimpanan penuh: tetap dipakai, hanya tidak disimpan */ }
+      return body;
+    }catch(err){ return null; }
+    finally{ clearTimeout(timer); delete menuJobs[url]; }
+  })();
+  return menuJobs[url];
+}
+async function menuFetch(e){
+  const url = e.request.url, c = await caches.open(MENU);
+  if(new URL(url).searchParams.has("h")){ const hit = await c.match(url); if(hit) return hit; }
+  const old = await c.match(url, {ignoreSearch: true});   /* versi sebelumnya, untuk cadangan */
+  const net = menuNet(url).then(body => body ? menuRes(body) : null);
+  e.waitUntil(net);
+  if(!old) return (await net) || Response.error();
+  /* ada cadangan: jangan menahan pengguna terlalu lama di jaringan lambat */
+  return (await Promise.race([net, new Promise(done => setTimeout(() => done(null), 8000))])) || old;
+}
+async function precacheMenus(urls){
+  const c = await caches.open(MENU);
+  for(const x of Array.isArray(urls) ? urls : []){
+    try{
+      const u = new URL(x, self.location.href);
+      if(u.origin !== self.location.origin || !MENU_PATH.test(u.pathname)) continue;
+      if(u.searchParams.has("h") && await c.match(u.href)) continue;
+      await menuNet(u.href);
+    }catch(err){ /* offline atau gagal: dicoba lagi pada kunjungan berikutnya */ }
+  }
+}
 self.addEventListener("message", e => {
+  if(e.data && e.data.type === "precache-menus") e.waitUntil(precacheMenus(e.data.urls));
   if(e.data === "precache-media") e.waitUntil(precacheMedia());
   if(e.data === "skip-waiting") self.skipWaiting();
 });
@@ -129,6 +190,10 @@ self.addEventListener("fetch", e => {
   /* permintaan jam server (?_st=...): selalu ke jaringan, jangan dijawab atau disimpan cache, supaya header Date-nya asli */
   if(url.searchParams.has("_st")) return;
 
+  if(MENU_PATH.test(url.pathname) && req.mode !== "navigate"){
+    if(self.location.origin !== "https://localhost") e.respondWith(menuFetch(e));   /* di dalam APK, berkas menu langsung dari aplikasi, tidak lewat cache */
+    return;
+  }
   if(url.pathname.indexOf("/media/") !== -1){ e.respondWith(mediaFetch(req)); return; }
   if(req.mode === "navigate" || req.destination === "document"){ e.respondWith(pageFetch(req)); return; }
   e.respondWith(swr(req, CORE));
