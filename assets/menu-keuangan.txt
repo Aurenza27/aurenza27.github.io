@@ -142,7 +142,21 @@ let lang = readLang();
 const L = (i, e) => lang === "en" ? e : i;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const num = s => +String(s).replace(/[^\d]/g, "") || 0;
+/* angka uang: pemisah desimal mengikuti bahasa (id: koma, en: titik); hasil dibulatkan ke rupiah utuh.
+   strict = true saat mengetik (hanya pemisah desimal bahasa ini yang dianggap desimal); false saat menempel atau membaca nilai: bila ada titik dan koma, yang terakhir = desimal */
+function moneyParts(s, strict){
+  s = String(s == null ? "" : s).replace(/[^\d.,]/g, "");
+  const dec = lang === "en" ? "." : ",", oth = dec === "." ? "," : ".", a = s.lastIndexOf("."), b = s.lastIndexOf(",");
+  let at = -1;
+  if(strict){ at = s.indexOf(dec); }
+  else if(a >= 0 && b >= 0) at = Math.max(a, b);
+  else if(s.indexOf(dec) >= 0) at = s.lastIndexOf(dec);
+  else if(s.indexOf(oth) >= 0 && s.split(oth).length === 2 && s.length - s.indexOf(oth) - 1 !== 3) at = s.indexOf(oth);
+  const ip = (at < 0 ? s : s.slice(0, at)).replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 13);
+  return {i:ip, f:at < 0 ? null : s.slice(at + 1).replace(/\D/g, "").slice(0, 2)};
+}
+const num = s => { const p = moneyParts(s, false); return Math.min(1e13, Math.round((+(p.i || "0")) + (p.f ? +("0." + p.f) : 0))) || 0; };
+const moneyField = (s, strict) => { const p = moneyParts(s, strict); return (p.i ? Number(p.i).toLocaleString(lang === "en" ? "en-US" : "id-ID") : (p.f !== null ? "0" : "")) + (p.f !== null ? (lang === "en" ? "." : ",") + p.f : ""); };
 const fmtN = n => Math.round(n).toLocaleString(lang === "en" ? "en-US" : "id-ID");
 const rp = n => (n < 0 ? "−" : "") + "Rp " + fmtN(Math.abs(n));
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
@@ -154,7 +168,7 @@ let tt = 0;
 function toast(m, ms){ const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms || 2400); }
 
 /* ===== data: satu kunci kg_db (ikut tersinkron ke akun oleh beranda) ===== */
-function load(){ try{ const d = JSON.parse(localStorage.getItem(K) || "null"); if(d && d.v === 1){ if(!d.cc) d.cc = []; if(!d.ci) d.ci = []; return d; } }catch(e){} return {v:1, w:[{id:"w1", n:"Tunai", t:"cash", b:0}], t:[], bu:{}, g:[], cc:[], ci:[]}; }
+function load(){ try{ const d = JSON.parse(localStorage.getItem(K) || "null"); if(d && d.v === 1){ const c = cleanDb(d); if(c){ return c.d; } } }catch(e){} return {v:1, w:[{id:"w1", n:"Tunai", t:"cash", b:0}], t:[], bu:{}, g:[], cc:[], ci:[]}; }
 let db = load();
 let DEMO = false;   /* true selama tutorial: db berisi data contoh, save() tidak menulis apa pun */
 /* sinkron ke dokumen keuangan di akun (lewat beranda); kg_ts = waktu perubahan terakhir, dipakai untuk menentukan data mana yang lebih baru */
@@ -565,7 +579,7 @@ const VIEWS = {
   },
   go(){
     const rows = db.g.map(g => { const p = Math.min(100, g.s / g.a * 100); return '<div class="brow"><div class="rowh"><b>' + esc(g.n) + '</b>' + delBtn("delg", g.id) + '</div><div class="bar"><i style="width:' + p + '%"></i></div><small>' + rp(g.s) + L(" dari ", " of ") + rp(g.a) + (g.s >= g.a ? L(". Tercapai! 🎉", ". Reached! 🎉") : " (" + Math.floor(p) + "%)") + '</small>' +
-      '<div class="two" style="margin-top:8px"><input id="gs_' + g.id + '" data-money inputmode="numeric" placeholder="' + L("Berapa?", "How much?") + '" aria-label="' + L("Jumlah ditabung", "Amount saved") + '"><button class="btn ghost" data-a="sav" data-v="' + g.id + '">' + L("Tambah", "Add") + '</button></div></div>'; }).join("");
+      '<div class="two" style="margin-top:8px"><input id="gs_' + g.id + '" data-money inputmode="numeric" placeholder="' + L("Berapa?", "How much?") + '" aria-label="' + L("Jumlah ditabung", "Amount saved") + '"><button class="btn ghost" data-a="sav" data-v="' + g.id + '">' + L("Tambah", "Add") + '</button></div><div style="text-align:right;margin-top:6px"><button class="x" data-a="unsav" data-v="' + g.id + '">' + L("Kurangi tabungan", "Withdraw from savings") + '</button></div></div>'; }).join("");
     return '<section class="panel"><span class="label">' + L("Tabunganmu", "Your savings") + '</span>' + (rows || '<p class="empty">' + L("Belum ada tabungan. Buat satu di bawah, misalnya dana darurat.", "No savings yet. Create one below, like an emergency fund.") + '</p>') + '</section>' +
       '<section class="panel"><span class="label">' + L("Buat tabungan baru", "New savings") + '</span><label class="fld"><span>' + L("Untuk apa?", "What for?") + '</span><input id="gn" maxlength="40" autocomplete="off" placeholder="' + L("Contoh: Dana darurat", "Example: Emergency fund") + '"></label><label class="fld"><span>' + L("Mau terkumpul berapa? (Rp)", "How much to save? (Rp)") + '</span><input id="ga" data-money inputmode="numeric" autocomplete="off"></label><button class="btn" data-a="addg">' + L("Buat tabungan", "Create") + '</button></section>';
   },
@@ -597,6 +611,20 @@ function paint(){
 function grab(){
   if(S.tab !== "add" || !$("fa")) return;
   const f = S.f; f.a = $("fa").value; f.n = $("fn").value; f.d = $("fd").value || f.d; if($("fw")) f.w = $("fw").value;
+}
+/* membuat kategori baru (uang masuk: db.ci, uang keluar: db.cc) dan memilihnya di form; mengembalikan id, atau "" bila gagal tersimpan */
+function makeCat(n){
+  const inc = S.f.k === "in", arr = inc ? db.ci : db.cc, id = "c_" + uid(); arr.push({id, n:n.slice(0, 30)});
+  if(!save()){ arr.pop(); return ""; }
+  S.f.c = id; S.f.nc = false; return id;
+}
+/* tambah (x > 0) atau kurangi (x < 0) tabungan. Tiap perubahan dicatat sebagai entri berID unik di g.lg, jadi dua perangkat yang menabung nominal sama tetap terhitung dua kali saat sinkron. g.s = jumlah entri */
+function gMove(g, x){
+  const prev = {s:g.s, lg:Array.isArray(g.lg) ? g.lg.slice() : null};
+  if(!prev.lg) g.lg = [["o", g.s || 0]];
+  g.lg.push([uid(), x]); g.s = Math.max(0, g.lg.reduce((q, e) => q + e[1], 0));
+  if(save()) return true;
+  g.s = prev.s; if(prev.lg) g.lg = prev.lg; else delete g.lg; return false;
 }
 function arm(b, fn){ if(b.dataset.arm){ fn(); return; } b.dataset.arm = "1"; b.dataset.o = b.textContent; b.textContent = L("Hapus?", "Delete?"); setTimeout(() => { if(b.isConnected){ delete b.dataset.arm; b.textContent = b.dataset.o; } }, 3000); }
 /* ===== CADANGAN: simpan semua data keuangan ke file JSON, dan pulihkan dari file (mis. saat ganti HP) =====
@@ -634,8 +662,12 @@ function cleanDb(raw){
     out.t.push({id:i, d:dt, k, a, c:k === "tf" ? "" : id(x.c), w, w2, n:tx(x.n, 80)});
   });
   if(d.bu && typeof d.bu === "object") Object.keys(d.bu).slice(0, 300).forEach(k => { const a = amt(d.bu[k]); if(a) out.bu[id(k)] = a; });
-  (Array.isArray(d.g) ? d.g : []).slice(0, 100).forEach(x => { const i = x && id(x.id); if(!i || seen.has("g" + i)) return; seen.add("g" + i); out.g.push({id:i, n:tx(x.n, 40) || "Tabungan", a:amt(x.a), s:amt(x.s), d:ymd(x.d)}); });
+  (Array.isArray(d.g) ? d.g : []).slice(0, 100).forEach(x => { const i = x && id(x.id); if(!i || seen.has("g" + i)) return; seen.add("g" + i); const lg = Array.isArray(x.lg) ? x.lg.slice(0, 2000).map(e => Array.isArray(e) ? [id(e[0]), Math.trunc(+e[1]) || 0] : null).filter(e => e && e[0]) : [], r = {id:i, n:tx(x.n, 40) || "Tabungan", a:amt(x.a), s:amt(x.s), d:ymd(x.d)}; if(lg.length){ r.lg = lg; r.s = Math.min(1e13, Math.max(0, lg.reduce((q, e) => q + e[1], 0))); } out.g.push(r); });
   ["cc", "ci"].forEach(key => (Array.isArray(d[key]) ? d[key] : []).slice(0, 100).forEach(x => { const i = x && id(x.id), n = x && tx(x.n, 30); if(!i || !n || seen.has(key + i)) return; seen.add(key + i); out[key].push({id:i, n}); }));
+  if(d.del && typeof d.del === "object" && !Array.isArray(d.del)){   /* penanda hapus untuk sinkron antarperangkat */
+    const dl = {}; Object.keys(d.del).slice(-3000).forEach(k => { if(/^[\w-]{1,4}:[\w-]{1,60}$/.test(k)){ const v = Math.floor(+d.del[k]); dl[k] = isFinite(v) && v > 0 ? v : 1; } });
+    if(Object.keys(dl).length) out.del = dl;
+  }
   return {d:out, skip};
 }
 /* ===== EKSPOR: dua pilihan, "Simpan di HP" (folder Dokumen/Satu Titik) dan "Bagikan" (lembar bagikan) ===== */
@@ -725,11 +757,16 @@ document.addEventListener("click", e => {
   if(a === "tab"){ grab(); S.tab = v; paint(); window.scrollTo(0, 0); }
   else if(a === "mm"){ S.m = mShift(S.m, +v); paint(); }
   else if(a === "new"){ S.f = newF(v); S.tab = "add"; paint(); window.scrollTo(0, 0); }
-  else if(a === "cat"){ grab(); S.f.c = v; paint(); }
+  else if(a === "cat"){ grab(); S.f.c = v; S.f.nc = false; paint(); }
   else if(a === "addtx"){
     grab(); const f = S.f, amt = num(f.a);
     if(!amt) return toast(L("Isi jumlah uangnya dulu.", "Enter the amount first."));
     if(!/^\d{4}-\d\d-\d\d$/.test(f.d)) return toast(L("Isi tanggalnya dulu.", "Enter the date first."));
+    if(f.nc){   /* kotak nama kategori baru masih terbuka: buat dulu, jangan diam-diam memakai kategori lain */
+      const nm = $("fnc") ? $("fnc").value.trim() : "";
+      if(!nm) return toast(f.k === "in" ? L("Isi nama kategori baru, atau pilih kategori yang ada.", "Enter the new category name, or pick an existing one.") : L("Isi nama jatah belanja baru, atau pilih yang ada.", "Enter the new spending limit name, or pick an existing one."), 3500);
+      if(!makeCat(nm)) return;
+    }
     db.t.push({id:uid(), d:f.d, k:f.k, a:amt, c:f.c, w:f.w, w2:"", n:f.n.trim().slice(0, 80)});
     if(save()){ const wm = warnMsg(f); S.m = f.d.slice(0, 7); S.f = newF(); S.tab = "home"; toast(wm[0], wm[1]); paint(); window.scrollTo(0, 0); } else db.t.pop();
   }
@@ -755,14 +792,18 @@ document.addEventListener("click", e => {
   }
   else if(a === "sav"){
     const x = num($("gs_" + v).value), g = db.g.find(y => y.id === v); if(!g || !x) return toast(L("Isi jumlahnya dulu.", "Enter the amount first."));
-    g.s += x; if(save()){ toast(g.s >= g.a ? L("Tabungan tercapai! 🎉", "Goal reached! 🎉") : L("Tabungan bertambah ✓", "Savings added ✓")); paint(); } else g.s -= x;
+    if(gMove(g, x)){ toast(g.s >= g.a ? L("Tabungan tercapai! 🎉", "Goal reached! 🎉") : L("Tabungan bertambah ✓", "Savings added ✓")); paint(); }
+  }
+  else if(a === "unsav"){
+    const x = num($("gs_" + v).value), g = db.g.find(y => y.id === v); if(!g || !x) return toast(L("Isi jumlah yang dikurangi dulu.", "Enter the amount to withdraw first."));
+    if(x > g.s) return toast(L("Jumlahnya melebihi isi tabungan (" + rp(g.s) + ").", "That is more than the savings hold (" + rp(g.s) + ")."), 3500);
+    if(gMove(g, -x)) { toast(L("Tabungan berkurang ✓", "Savings reduced ✓")); paint(); }
   }
   else if(a === "delg") arm(b, () => { db.g = db.g.filter(x => x.id !== v); save(); paint(); });
   else if(a === "newcat"){ grab(); S.f.nc = !S.f.nc; paint(); }
   else if(a === "mkcat"){
     const n = $("fnc").value.trim(), inc = S.f.k === "in"; if(!n) return toast(inc ? L("Isi nama kategorinya dulu.", "Enter a category name first.") : L("Isi nama jatah belanjanya dulu.", "Enter a name first."));
-    grab(); const id = "c_" + uid(), arr = inc ? db.ci : db.cc; arr.push({id, n:n.slice(0, 30)});
-    if(save()){ S.f.c = id; S.f.nc = false; toast(inc ? L("Kategori dibuat ✓", "Category created ✓") : L("Jatah belanja dibuat ✓", "Spending limit created ✓")); paint(); } else arr.pop();
+    grab(); if(makeCat(n)){ toast(inc ? L("Kategori dibuat ✓", "Category created ✓") : L("Jatah belanja dibuat ✓", "Spending limit created ✓")); paint(); }
   }
   else if(a === "addcc"){
     const n = $("ccn").value.trim(); if(!n) return toast(L("Isi judul jatah belanjanya dulu.", "Enter a title first."));
@@ -807,7 +848,7 @@ document.addEventListener("click", e => {
   else if(a === "lkreccopy"){ try{ navigator.clipboard.writeText(recShow).then(() => toast(L("Kode disalin.", "Code copied."))).catch(() => toast(L("Tidak bisa menyalin. Catat manual.", "Couldn't copy. Write it down."))); }catch(e){ toast(L("Tidak bisa menyalin. Catat manual.", "Couldn't copy. Write it down.")); } }
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape") $("ovl").hidden = true; if(e.key === "Enter" && e.target && e.target.id === "lkp") unlockWith(e.target.value); });
-document.addEventListener("input", e => { const t = e.target; if(t.hasAttribute && t.hasAttribute("data-money")){ const n = num(t.value); t.value = n ? fmtN(n) : ""; }
+document.addEventListener("input", e => { const t = e.target; if(t.hasAttribute && t.hasAttribute("data-money")){ t.value = moneyField(t.value, !(e.inputType && /paste|drop/i.test(e.inputType))); }
   if(t.hasAttribute && t.hasAttribute("data-pin")){ t.value = t.value.replace(/\D/g, "").slice(0, 8); if(t.id === "lkp"){ const c = lcfg(); if(c && t.value.length === (+c.l || 0)) unlockWith(t.value); } } });
 document.addEventListener("input", e => { const t = e.target; if(t && t.matches && t.matches("[data-bu],#ccl")) buUpdate(); });
 document.addEventListener("change", e => {

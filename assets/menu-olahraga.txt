@@ -5597,7 +5597,7 @@ paint();
     c.appendChild(el("b", "", s.t));
     if(s.d){ const p = el("p"); p.innerHTML = s.d; c.appendChild(p); }
     const f = el("div", "tutf"), sm = el("small", "", (T.i + 1) + " / " + n), sk = el("button", "sk", L("Lewati", "Skip")), pv = el("button", "", "‹"), nx = el("button", "go", s.nl || (last ? L("Selesai ✓", "Done ✓") : L("Lanjut ›", "Next ›")));
-    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back")); pv.hidden = T.i === 0 || !!T.s[T.i - 1].prac; pv.onclick = () => go(T.i - 1); nx.onclick = adv;
+    sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back")); pv.hidden = T.i === 0 || !!T.s[T.i - 1].prac; pv.onclick = () => { if(T) go(T.i - 1); }; nx.onclick = adv;
     if(!last) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
     const e = tgt(s); if(s.q && vis(e)){ try{ e.scrollIntoView({block:"center", inline:"nearest"}); }catch(x){} }
     place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
@@ -5613,7 +5613,7 @@ paint();
     if(s.scr) showScr(s.scr, s.id);
     render();
   }
-  function adv(){ const s = T.s[T.i]; if(s.prac){ prac(s.prac); return; } if(T.i >= T.s.length - 1) done(); else go(T.i + 1); }
+  function adv(){ if(!T) return; const s = T.s[T.i]; if(s.prac){ prac(s.prac); return; } if(T.i >= T.s.length - 1) done(); else go(T.i + 1); }
   /* latihan: layar tutorial dilepas, elemen yang perlu diketuk disorot sampai latihan selesai (di data contoh) */
   function prac(k){
     const o = $("tutO"); if(o) o.remove(); T.prac = k; T.n0 = PR[k].i(); T.lq = ""; T.ids = acts().map(a => a.id);

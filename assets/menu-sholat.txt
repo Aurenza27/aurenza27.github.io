@@ -67,6 +67,7 @@ select,input[type=search]{width:100%;min-height:44px;padding:0 12px;font:inherit
 .cities{max-height:46vh;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .city{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:14.5px;text-align:left;cursor:pointer}
 .city:first-child{border-top:0}.city small{flex:none}
+.city .cn{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.city .cn small{font-size:12px;line-height:1.3}
 .city.on{color:var(--gold2);font-weight:600;background:rgba(212,169,79,.08)}
 /* kompas */
 .qw{display:flex;justify-content:center}
@@ -191,6 +192,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       <div class="row"><button class="btn" id="snd" type="button" aria-pressed="false"></button></div>
       <div class="chips" id="adzChips" role="group"></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="adzTest" type="button"></button><button class="btn" id="adzStop" type="button"></button></div>
+      <div class="row" style="margin-top:12px" id="wakeRow" hidden><button class="btn" id="wake" type="button" aria-pressed="false"></button></div>
+      <p class="hint" id="wakeHint" hidden></p>
       <p class="err" id="adzErr" role="alert"></p>
       <p class="hint" id="sndHint"></p>
     </div>
@@ -217,9 +220,12 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       search:"Cari kota…", noCity:"Kota tidak ditemukan.", method:"Metode perhitungan", mHint:"Kemenag RI dipakai di Indonesia. Metode lain untuk perbandingan.",
       sound:"Alarm adzan", sndOn:"🔔 Alarm adzan: AKTIF", sndOff:"🔕 Alarm adzan: MATI", adzTest:"▶ Coba adzan", adzStop:"■ Hentikan adzan", adzPlaying:"🔊 Adzan sedang berbunyi", adzStopB:"Hentikan",
       sndHintApp:"Di aplikasi Android, adzan tetap berbunyi walau aplikasi ditutup. Buka menu ini minimal dua minggu sekali agar jadwal diperbarui.",
-      sndHintWeb:"Di browser, adzan hanya berbunyi selama menu ini terbuka. Untuk bunyi saat aplikasi ditutup, pakai aplikasi Android.",
+      sndHintWeb:"Di browser, adzan hanya berbunyi selama menu ini terbuka dan layar menyala. Bila HP tidur, adzan bisa terlewat, dan adzan yang sudah lewat lebih dari 2 menit tidak diputar. Untuk bunyi saat aplikasi ditutup, pakai aplikasi Android.",
       adzDenied:"Izin notifikasi/alarm ditolak, jadi adzan belum bisa dijadwalkan. Izinkan di pengaturan HP lalu aktifkan lagi.", adzPlayFail:"File adzan tidak bisa diputar.", adzSched:"Adzan dijadwalkan.", adzTitle:"🕌 Waktu {n}", adzBody:"Saatnya sholat {n} untuk {c}",
       adzRemTitle:"Jadwal alarm adzan hampir habis", adzRemBody:"Jadwal adzan hanya terpasang beberapa hari lagi. Buka Satu Titik sekali agar jadwal diperbarui dan adzan tetap berbunyi.",
+      missed:"Waktu {n} sudah lewat. Adzan tidak diputar karena sudah terlambat.",
+      wakeOn:"🔆 Layar tetap menyala: AKTIF", wakeOff:"🔅 Layar tetap menyala: MATI", wakeFail:"Browser ini tidak mengizinkan layar tetap menyala.",
+      wakeHint:"Di browser, HP yang layarnya mati menghentikan halaman ini sehingga adzan bisa tidak berbunyi atau terlambat. Aktifkan agar layar tidak padam selama menu ini terbuka (lebih boros baterai).",
       tipT:"Agar adzan tidak terlewat", tipTxt:"Beberapa HP (Xiaomi, Oppo, Vivo, Realme, dll.) menghentikan alarm aplikasi yang ditutup atau dihemat baterainya. Set baterai aplikasi ke Tanpa batasan dan izinkan Mulai otomatis, lalu coba sekali.", tipBat:"🔋 Pengaturan baterai", tipAuto:"🚀 Mulai otomatis",
       tipFail:"Pengaturan itu tidak bisa dibuka dari aplikasi (atau APK belum versi terbaru). Buka manual: Pengaturan HP > Aplikasi > Satu Titik.",
       tipHint:"Nama menu berbeda tiap merek. Cari Baterai, Hemat daya, atau Mulai otomatis / Autostart untuk Satu Titik. Bila adzan tetap tidak berbunyi setelah aplikasi dibuang dari Recent apps, bisa jadi HP memaksa berhenti aplikasi; buka Satu Titik sekali agar jadwal terpasang lagi.",
@@ -238,9 +244,12 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       search:"Search city…", noCity:"City not found.", method:"Calculation method", mHint:"Kemenag RI is used in Indonesia. Other methods are for comparison.",
       sound:"Adhan alarm", sndOn:"🔔 Adhan alarm: ON", sndOff:"🔕 Adhan alarm: OFF", adzTest:"▶ Test adhan", adzStop:"■ Stop adhan", adzPlaying:"🔊 Adhan is playing", adzStopB:"Stop",
       sndHintApp:"On the Android app, the adhan still sounds when the app is closed. Open this menu at least once every two weeks to refresh the schedule.",
-      sndHintWeb:"In a browser the adhan only plays while this menu is open. Use the Android app for sound while the app is closed.",
+      sndHintWeb:"In a browser the adhan only plays while this menu is open and the screen is on. If the phone sleeps the adhan may be missed, and an adhan more than 2 minutes late is not played. Use the Android app for sound while the app is closed.",
       adzDenied:"Notification/alarm permission was denied, so the adhan could not be scheduled. Allow it in your phone settings and turn it on again.", adzPlayFail:"The adhan file could not be played.", adzSched:"Adhan scheduled.", adzTitle:"🕌 {n} time", adzBody:"It is time for {n} prayer in {c}",
       adzRemTitle:"Adhan alarm schedule is running out", adzRemBody:"The adhan schedule is only set for a few more days. Open Satu Titik once to refresh it so the adhan keeps sounding.",
+      missed:"{n} time has passed. The adhan was not played because it was too late.",
+      wakeOn:"🔆 Keep screen on: ON", wakeOff:"🔅 Keep screen on: OFF", wakeFail:"This browser does not allow keeping the screen on.",
+      wakeHint:"In a browser, a phone with its screen off pauses this page, so the adhan may be missed or late. Turn this on to keep the screen awake while this menu is open (uses more battery).",
       tipT:"So you do not miss the adhan", tipTxt:"Some phones (Xiaomi, Oppo, Vivo, Realme, etc.) stop alarms of apps that were closed or are battery-restricted. Set the app battery to Unrestricted and allow Autostart, then test once.", tipBat:"🔋 Battery settings", tipAuto:"🚀 Autostart",
       tipFail:"That setting could not be opened from the app (or the APK is not the latest). Open it manually: phone Settings > Apps > Satu Titik.",
       tipHint:"Menu names differ by brand. Look for Battery, Power saving, or Autostart / Auto-launch for Satu Titik. If the adhan still does not sound after the app is swiped from Recent apps, the phone may be force-stopping it; open Satu Titik once to set the schedule again.",
@@ -251,17 +260,97 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       mK:"Kemenag RI (Fajr 20°, Isha 18°)", mM:"MWL / Rabita (Fajr 18°, Isha 17°)", mU:"Umm al-Qura (Fajr 18.5°, Isha 90 min)",
       imsakInfo:"Imsak = Fajr − 10 min", polar:"Cannot be calculated for this location."}
   };
-  /* kota: [nama, lintang, bujur, zona waktu (jam dari UTC)] */
+  /* kota: [nama, lintang, bujur, zona waktu (jam dari UTC), provinsi atau negara].
+     Ibu kota provinsi, semua kota, dan ibu kota kabupaten yang umum; selain itu pakai tombol GPS.
+     Kota memakai nama polos; kabupaten memakai nama ibu kotanya + "(Kab. X)". Koordinat pusat kota (selisih beberapa km tidak mengubah jam lebih dari sekitar 1 menit). */
   var CITIES = [
-    ["Banda Aceh",5.5483,95.3238,7],["Medan",3.5952,98.6722,7],["Padang",-0.9471,100.4172,7],["Pekanbaru",0.5071,101.4478,7],["Batam",1.0456,104.0305,7],["Jambi",-1.6101,103.6131,7],["Palembang",-2.9761,104.7754,7],["Bengkulu",-3.8004,102.2655,7],["Bandar Lampung",-5.4295,105.2610,7],["Pangkal Pinang",-2.1316,106.1169,7],
-    ["Jakarta",-6.2088,106.8456,7],["Bogor",-6.5950,106.8166,7],["Depok",-6.4025,106.7942,7],["Tangerang",-6.1783,106.6319,7],["Bekasi",-6.2383,106.9756,7],["Serang",-6.1201,106.1503,7],["Bandung",-6.9175,107.6191,7],["Cirebon",-6.7320,108.5523,7],["Semarang",-6.9667,110.4167,7],["Surakarta (Solo)",-7.5755,110.8243,7],["Yogyakarta",-7.7956,110.3695,7],["Surabaya",-7.2575,112.7521,7],["Malang",-7.9666,112.6326,7],["Kediri",-7.8480,112.0178,7],["Jember",-8.1845,113.6681,7],["Banyuwangi",-8.2192,114.3691,7],
-    ["Pontianak",-0.0263,109.3425,7],["Palangka Raya",-2.2161,113.9135,7],["Banjarmasin",-3.3194,114.5908,8],["Balikpapan",-1.2379,116.8529,8],["Samarinda",-0.5022,117.1537,8],["Tarakan",3.3000,117.6333,8],
-    ["Denpasar",-8.6705,115.2126,8],["Mataram",-8.5833,116.1167,8],["Kupang",-10.1772,123.6070,8],["Makassar",-5.1477,119.4327,8],["Manado",1.4748,124.8421,8],["Palu",-0.8917,119.8707,8],["Kendari",-3.9985,122.5120,8],["Gorontalo",0.5435,123.0568,8],["Mamuju",-2.6748,118.8884,8],
-    ["Ambon",-3.6954,128.1814,9],["Ternate",0.7833,127.3667,9],["Jayapura",-2.5337,140.7181,9],["Sorong",-0.8762,131.2558,9],["Manokwari",-0.8615,134.0620,9],["Merauke",-8.4932,140.4018,9],
-    ["Kuala Lumpur",3.1390,101.6869,8],["Singapura",1.3521,103.8198,8],["Bandar Seri Begawan",4.9031,114.9398,8],["Makkah",21.4225,39.8262,3],["Madinah",24.4686,39.6142,3]
+    /* Aceh */
+    ["Banda Aceh",5.5483,95.3238,7,"Aceh"],["Sabang",5.8947,95.3222,7,"Aceh"],["Lhokseumawe",5.1801,97.1507,7,"Aceh"],["Langsa",4.4683,97.9683,7,"Aceh"],["Subulussalam",2.6431,97.9519,7,"Aceh"],["Jantho (Kab. Aceh Besar)",5.267,95.61,7,"Aceh"],["Sigli (Kab. Pidie)",5.387,95.961,7,"Aceh"],["Bireuen",5.203,96.701,7,"Aceh"],["Lhoksukon (Kab. Aceh Utara)",5.0546,97.3066,7,"Aceh"],["Idi (Kab. Aceh Timur)",4.917,97.783,7,"Aceh"],["Takengon (Kab. Aceh Tengah)",4.63,96.835,7,"Aceh"],["Meulaboh (Kab. Aceh Barat)",4.1448,96.1285,7,"Aceh"],["Tapaktuan (Kab. Aceh Selatan)",3.261,97.184,7,"Aceh"],["Kutacane (Kab. Aceh Tenggara)",3.495,97.803,7,"Aceh"],["Sinabang (Kab. Simeulue)",2.483,96.383,7,"Aceh"],
+    /* Sumatera Utara */
+    ["Medan",3.5952,98.6722,7,"Sumatera Utara"],["Binjai",3.6001,98.4854,7,"Sumatera Utara"],["Pematangsiantar",2.9595,99.0687,7,"Sumatera Utara"],["Tebing Tinggi",3.3283,99.1625,7,"Sumatera Utara"],["Tanjungbalai",2.9667,99.8,7,"Sumatera Utara"],["Sibolga",1.7427,98.7792,7,"Sumatera Utara"],["Padangsidimpuan",1.3789,99.2731,7,"Sumatera Utara"],["Gunungsitoli",1.2886,97.6149,7,"Sumatera Utara"],["Lubuk Pakam (Kab. Deli Serdang)",3.55,98.8667,7,"Sumatera Utara"],["Stabat (Kab. Langkat)",3.75,98.45,7,"Sumatera Utara"],["Kabanjahe (Kab. Karo)",3.1,98.49,7,"Sumatera Utara"],["Sidikalang (Kab. Dairi)",2.75,98.3167,7,"Sumatera Utara"],["Balige (Kab. Toba)",2.3333,99.0667,7,"Sumatera Utara"],["Pangururan (Kab. Samosir)",2.6167,98.7,7,"Sumatera Utara"],["Tarutung (Kab. Tapanuli Utara)",2.0167,98.9667,7,"Sumatera Utara"],["Kisaran (Kab. Asahan)",2.9833,99.6167,7,"Sumatera Utara"],["Rantauprapat (Kab. Labuhanbatu)",2.1,99.8333,7,"Sumatera Utara"],
+    /* Sumatera Barat */
+    ["Padang",-0.9471,100.4172,7,"Sumatera Barat"],["Bukittinggi",-0.3055,100.3692,7,"Sumatera Barat"],["Payakumbuh",-0.2299,100.6331,7,"Sumatera Barat"],["Padang Panjang",-0.4667,100.4,7,"Sumatera Barat"],["Solok",-0.8,100.65,7,"Sumatera Barat"],["Sawahlunto",-0.6811,100.7803,7,"Sumatera Barat"],["Pariaman",-0.6264,100.12,7,"Sumatera Barat"],["Batusangkar (Kab. Tanah Datar)",-0.455,100.5944,7,"Sumatera Barat"],["Painan (Kab. Pesisir Selatan)",-1.35,100.5667,7,"Sumatera Barat"],
+    /* Riau */
+    ["Pekanbaru",0.5071,101.4478,7,"Riau"],["Dumai",1.6667,101.45,7,"Riau"],["Bangkinang (Kab. Kampar)",0.3333,101.0333,7,"Riau"],["Bengkalis",1.4833,102.0833,7,"Riau"],["Selatpanjang (Kab. Kepulauan Meranti)",1.0167,102.7167,7,"Riau"],["Bagansiapiapi (Kab. Rokan Hilir)",2.15,100.8,7,"Riau"],["Tembilahan (Kab. Indragiri Hilir)",-0.3167,103.15,7,"Riau"],["Rengat (Kab. Indragiri Hulu)",-0.3833,102.5333,7,"Riau"],["Taluk Kuantan (Kab. Kuantan Singingi)",-0.5167,101.55,7,"Riau"],
+    /* Kepulauan Riau */
+    ["Batam",1.0456,104.0305,7,"Kepulauan Riau"],["Tanjung Pinang",0.9186,104.4558,7,"Kepulauan Riau"],["Tanjung Balai Karimun (Kab. Karimun)",1,103.4333,7,"Kepulauan Riau"],["Ranai (Kab. Natuna)",3.9333,108.3833,7,"Kepulauan Riau"],
+    /* Jambi */
+    ["Jambi",-1.6101,103.6131,7,"Jambi"],["Sungai Penuh",-2.0633,101.3933,7,"Jambi"],["Muara Bungo (Kab. Bungo)",-1.4833,102.1167,7,"Jambi"],["Bangko (Kab. Merangin)",-2.1167,102.1333,7,"Jambi"],["Sarolangun",-2.3,102.7,7,"Jambi"],["Muara Bulian (Kab. Batanghari)",-1.7333,103.2,7,"Jambi"],["Kuala Tungkal (Kab. Tanjung Jabung Barat)",-0.8167,103.4833,7,"Jambi"],
+    /* Sumatera Selatan */
+    ["Palembang",-2.9761,104.7754,7,"Sumatera Selatan"],["Prabumulih",-3.4333,104.2333,7,"Sumatera Selatan"],["Lubuklinggau",-3.2999,102.8617,7,"Sumatera Selatan"],["Pagar Alam",-4.0167,103.25,7,"Sumatera Selatan"],["Baturaja (Kab. Ogan Komering Ulu)",-4.1333,104.1667,7,"Sumatera Selatan"],["Kayuagung (Kab. Ogan Komering Ilir)",-3.4,104.8333,7,"Sumatera Selatan"],["Muara Enim",-3.65,103.7667,7,"Sumatera Selatan"],["Lahat",-3.7833,103.5333,7,"Sumatera Selatan"],["Sekayu (Kab. Musi Banyuasin)",-2.8667,103.85,7,"Sumatera Selatan"],
+    /* Bengkulu */
+    ["Bengkulu",-3.8004,102.2655,7,"Bengkulu"],["Curup (Kab. Rejang Lebong)",-3.4667,102.5167,7,"Bengkulu"],["Arga Makmur (Kab. Bengkulu Utara)",-3.4609,102.1846,7,"Bengkulu"],["Manna (Kab. Bengkulu Selatan)",-4.4667,102.9167,7,"Bengkulu"],["Mukomuko",-2.5833,101.1167,7,"Bengkulu"],
+    /* Kepulauan Bangka Belitung */
+    ["Pangkal Pinang",-2.1316,106.1169,7,"Kepulauan Bangka Belitung"],["Sungailiat (Kab. Bangka)",-1.85,106.1167,7,"Kepulauan Bangka Belitung"],["Muntok (Kab. Bangka Barat)",-2.0667,105.1833,7,"Kepulauan Bangka Belitung"],["Toboali (Kab. Bangka Selatan)",-3.0167,106.4667,7,"Kepulauan Bangka Belitung"],["Tanjung Pandan (Kab. Belitung)",-2.75,107.65,7,"Kepulauan Bangka Belitung"],["Manggar (Kab. Belitung Timur)",-2.8833,108.2667,7,"Kepulauan Bangka Belitung"],
+    /* Lampung */
+    ["Bandar Lampung",-5.4295,105.261,7,"Lampung"],["Metro",-5.1131,105.3067,7,"Lampung"],["Kotabumi (Kab. Lampung Utara)",-4.8333,104.9,7,"Lampung"],["Liwa (Kab. Lampung Barat)",-5.05,104.05,7,"Lampung"],["Kalianda (Kab. Lampung Selatan)",-5.7333,105.6,7,"Lampung"],["Kota Agung (Kab. Tanggamus)",-5.4833,104.6167,7,"Lampung"],["Pringsewu",-5.3583,104.9741,7,"Lampung"],["Menggala (Kab. Tulang Bawang)",-4.4667,105.2833,7,"Lampung"],["Krui (Kab. Pesisir Barat)",-5.2,103.9333,7,"Lampung"],
+    /* Banten */
+    ["Serang",-6.1201,106.1503,7,"Banten"],["Cilegon",-6.0024,106.0111,7,"Banten"],["Tangerang",-6.1783,106.6319,7,"Banten"],["Tangerang Selatan",-6.2886,106.7179,7,"Banten"],["Tigaraksa (Kab. Tangerang)",-6.2594,106.47,7,"Banten"],["Pandeglang",-6.3089,106.1067,7,"Banten"],["Rangkasbitung (Kab. Lebak)",-6.3569,106.2506,7,"Banten"],
+    /* DKI Jakarta */
+    ["Jakarta",-6.2088,106.8456,7,"DKI Jakarta"],
+    /* Jawa Barat */
+    ["Bandung",-6.9175,107.6191,7,"Jawa Barat"],["Bogor",-6.595,106.8166,7,"Jawa Barat"],["Depok",-6.4025,106.7942,7,"Jawa Barat"],["Bekasi",-6.2383,106.9756,7,"Jawa Barat"],["Cimahi",-6.8722,107.5425,7,"Jawa Barat"],["Sukabumi",-6.9277,106.93,7,"Jawa Barat"],["Cirebon",-6.732,108.5523,7,"Jawa Barat"],["Tasikmalaya",-7.3274,108.2207,7,"Jawa Barat"],["Banjar",-7.37,108.5333,7,"Jawa Barat"],["Cibinong (Kab. Bogor)",-6.4817,106.8541,7,"Jawa Barat"],["Soreang (Kab. Bandung)",-7.0219,107.5253,7,"Jawa Barat"],["Ngamprah (Kab. Bandung Barat)",-6.8431,107.495,7,"Jawa Barat"],["Cikarang (Kab. Bekasi)",-6.3069,107.1722,7,"Jawa Barat"],["Karawang",-6.3015,107.3076,7,"Jawa Barat"],["Purwakarta",-6.5569,107.4431,7,"Jawa Barat"],["Subang",-6.5697,107.7608,7,"Jawa Barat"],["Indramayu",-6.3264,108.32,7,"Jawa Barat"],["Sumedang",-6.859,107.924,7,"Jawa Barat"],["Majalengka",-6.8364,108.2274,7,"Jawa Barat"],["Kuningan",-6.9759,108.4838,7,"Jawa Barat"],["Garut",-7.2279,107.9087,7,"Jawa Barat"],["Cianjur",-6.8205,107.1425,7,"Jawa Barat"],["Ciamis",-7.3258,108.3534,7,"Jawa Barat"],["Pangandaran",-7.6853,108.65,7,"Jawa Barat"],["Pelabuhan Ratu (Kab. Sukabumi)",-6.9833,106.55,7,"Jawa Barat"],
+    /* Jawa Tengah */
+    ["Semarang",-6.9667,110.4167,7,"Jawa Tengah"],["Surakarta (Solo)",-7.5755,110.8243,7,"Jawa Tengah"],["Magelang",-7.4797,110.2177,7,"Jawa Tengah"],["Salatiga",-7.3305,110.5084,7,"Jawa Tengah"],["Pekalongan",-6.8886,109.6753,7,"Jawa Tengah"],["Tegal",-6.8694,109.1402,7,"Jawa Tengah"],["Purwokerto (Kab. Banyumas)",-7.4242,109.2302,7,"Jawa Tengah"],["Cilacap",-7.7264,109.0153,7,"Jawa Tengah"],["Kebumen",-7.6667,109.65,7,"Jawa Tengah"],["Purworejo",-7.7126,110.0089,7,"Jawa Tengah"],["Wonosobo",-7.3633,109.9,7,"Jawa Tengah"],["Temanggung",-7.3167,110.1833,7,"Jawa Tengah"],["Mungkid (Kab. Magelang)",-7.5993,110.2152,7,"Jawa Tengah"],["Ungaran (Kab. Semarang)",-7.1406,110.4064,7,"Jawa Tengah"],["Kendal",-6.92,110.2,7,"Jawa Tengah"],["Demak",-6.8947,110.6392,7,"Jawa Tengah"],["Kudus",-6.8048,110.8405,7,"Jawa Tengah"],["Jepara",-6.589,110.6678,7,"Jawa Tengah"],["Pati",-6.7543,111.038,7,"Jawa Tengah"],["Rembang",-6.7083,111.3419,7,"Jawa Tengah"],["Blora",-6.9695,111.418,7,"Jawa Tengah"],["Purwodadi (Kab. Grobogan)",-7.0869,110.9134,7,"Jawa Tengah"],["Klaten",-7.7056,110.6064,7,"Jawa Tengah"],["Boyolali",-7.5308,110.5961,7,"Jawa Tengah"],["Sukoharjo",-7.6819,110.8419,7,"Jawa Tengah"],["Wonogiri",-7.8167,110.9214,7,"Jawa Tengah"],["Karanganyar",-7.5986,110.9566,7,"Jawa Tengah"],["Sragen",-7.426,111.022,7,"Jawa Tengah"],["Batang",-6.9078,109.7292,7,"Jawa Tengah"],["Pemalang",-6.8933,109.3806,7,"Jawa Tengah"],["Slawi (Kab. Tegal)",-6.9833,109.1333,7,"Jawa Tengah"],["Brebes",-6.8722,109.0378,7,"Jawa Tengah"],["Banjarnegara",-7.3933,109.6969,7,"Jawa Tengah"],["Purbalingga",-7.3881,109.3636,7,"Jawa Tengah"],
+    /* DI Yogyakarta */
+    ["Yogyakarta",-7.7956,110.3695,7,"DI Yogyakarta"],["Sleman",-7.7167,110.355,7,"DI Yogyakarta"],["Bantul",-7.8878,110.3286,7,"DI Yogyakarta"],["Wates (Kab. Kulon Progo)",-7.8583,110.1636,7,"DI Yogyakarta"],["Wonosari (Kab. Gunungkidul)",-7.9644,110.6014,7,"DI Yogyakarta"],
+    /* Jawa Timur */
+    ["Surabaya",-7.2575,112.7521,7,"Jawa Timur"],["Malang",-7.9666,112.6326,7,"Jawa Timur"],["Kediri",-7.848,112.0178,7,"Jawa Timur"],["Blitar",-8.0955,112.1609,7,"Jawa Timur"],["Mojokerto",-7.4726,112.4338,7,"Jawa Timur"],["Madiun",-7.6298,111.5239,7,"Jawa Timur"],["Pasuruan",-7.6453,112.9075,7,"Jawa Timur"],["Probolinggo",-7.7543,113.2159,7,"Jawa Timur"],["Batu",-7.8672,112.5239,7,"Jawa Timur"],["Jember",-8.1845,113.6681,7,"Jawa Timur"],["Banyuwangi",-8.2192,114.3691,7,"Jawa Timur"],["Sidoarjo",-7.4478,112.7183,7,"Jawa Timur"],["Gresik",-7.1539,112.6561,7,"Jawa Timur"],["Lamongan",-7.1167,112.4167,7,"Jawa Timur"],["Tuban",-6.8976,112.0647,7,"Jawa Timur"],["Bojonegoro",-7.15,111.8817,7,"Jawa Timur"],["Ngawi",-7.4036,111.446,7,"Jawa Timur"],["Magetan",-7.6492,111.3283,7,"Jawa Timur"],["Ponorogo",-7.8714,111.4622,7,"Jawa Timur"],["Pacitan",-8.1969,111.1,7,"Jawa Timur"],["Trenggalek",-8.05,111.7167,7,"Jawa Timur"],["Tulungagung",-8.0654,111.9025,7,"Jawa Timur"],["Nganjuk",-7.605,111.9042,7,"Jawa Timur"],["Jombang",-7.5469,112.2331,7,"Jawa Timur"],["Kepanjen (Kab. Malang)",-8.1297,112.5731,7,"Jawa Timur"],["Lumajang",-8.1333,113.2167,7,"Jawa Timur"],["Bondowoso",-7.9136,113.8211,7,"Jawa Timur"],["Situbondo",-7.7064,114.0094,7,"Jawa Timur"],["Bangkalan",-7.0453,112.7347,7,"Jawa Timur"],["Sampang",-7.1889,113.2508,7,"Jawa Timur"],["Pamekasan",-7.1569,113.4742,7,"Jawa Timur"],["Sumenep",-7.0164,113.8627,7,"Jawa Timur"],
+    /* Kalimantan Barat */
+    ["Pontianak",-0.0263,109.3425,7,"Kalimantan Barat"],["Singkawang",0.906,108.987,7,"Kalimantan Barat"],["Sambas",1.3667,109.3,7,"Kalimantan Barat"],["Bengkayang",0.9,109.4833,7,"Kalimantan Barat"],["Mempawah",0.3667,109.0833,7,"Kalimantan Barat"],["Sanggau",0.1167,110.6,7,"Kalimantan Barat"],["Sintang",0.0667,111.4833,7,"Kalimantan Barat"],["Putussibau (Kab. Kapuas Hulu)",0.8833,112.9333,7,"Kalimantan Barat"],["Ketapang",-1.8333,110,7,"Kalimantan Barat"],
+    /* Kalimantan Tengah */
+    ["Palangka Raya",-2.2161,113.9135,7,"Kalimantan Tengah"],["Sampit (Kab. Kotawaringin Timur)",-2.5333,112.95,7,"Kalimantan Tengah"],["Pangkalan Bun (Kab. Kotawaringin Barat)",-2.6833,111.6167,7,"Kalimantan Tengah"],["Kuala Kapuas",-3,114.3833,7,"Kalimantan Tengah"],["Kasongan (Kab. Katingan)",-1.8833,113.4,7,"Kalimantan Tengah"],["Muara Teweh (Kab. Barito Utara)",-0.95,114.8833,7,"Kalimantan Tengah"],
+    /* Kalimantan Selatan */
+    ["Banjarmasin",-3.3194,114.5908,8,"Kalimantan Selatan"],["Banjarbaru",-3.4573,114.8103,8,"Kalimantan Selatan"],["Martapura (Kab. Banjar)",-3.4167,114.85,8,"Kalimantan Selatan"],["Pelaihari (Kab. Tanah Laut)",-3.8,114.7667,8,"Kalimantan Selatan"],["Kandangan (Kab. Hulu Sungai Selatan)",-2.7667,115.2667,8,"Kalimantan Selatan"],["Barabai (Kab. Hulu Sungai Tengah)",-2.5833,115.3833,8,"Kalimantan Selatan"],["Amuntai (Kab. Hulu Sungai Utara)",-2.4167,115.25,8,"Kalimantan Selatan"],["Tanjung (Kab. Tabalong)",-2.1667,115.3833,8,"Kalimantan Selatan"],["Batulicin (Kab. Tanah Bumbu)",-3.4167,115.9833,8,"Kalimantan Selatan"],["Kotabaru",-3.2333,116.2167,8,"Kalimantan Selatan"],
+    /* Kalimantan Timur */
+    ["Samarinda",-0.5022,117.1537,8,"Kalimantan Timur"],["Balikpapan",-1.2379,116.8529,8,"Kalimantan Timur"],["Bontang",0.1333,117.5,8,"Kalimantan Timur"],["Tenggarong (Kab. Kutai Kartanegara)",-0.4167,116.9833,8,"Kalimantan Timur"],["Sangatta (Kab. Kutai Timur)",0.5,117.5333,8,"Kalimantan Timur"],["Tanjung Redeb (Kab. Berau)",2.15,117.4833,8,"Kalimantan Timur"],["Tanah Grogot (Kab. Paser)",-1.9167,116.2,8,"Kalimantan Timur"],["Penajam (Kab. Penajam Paser Utara)",-1.2667,116.7167,8,"Kalimantan Timur"],
+    /* Kalimantan Utara */
+    ["Tanjung Selor (Kab. Bulungan)",2.84,117.37,8,"Kalimantan Utara"],["Tarakan",3.3,117.6333,8,"Kalimantan Utara"],["Malinau",3.5833,116.65,8,"Kalimantan Utara"],["Nunukan",4.0667,117.6667,8,"Kalimantan Utara"],
+    /* Bali */
+    ["Denpasar",-8.6705,115.2126,8,"Bali"],["Mangupura (Kab. Badung)",-8.5392,115.1769,8,"Bali"],["Kuta",-8.722,115.1693,8,"Bali"],["Ubud",-8.5069,115.2625,8,"Bali"],["Gianyar",-8.54,115.325,8,"Bali"],["Tabanan",-8.54,115.125,8,"Bali"],["Semarapura (Kab. Klungkung)",-8.5333,115.4,8,"Bali"],["Bangli",-8.4544,115.3547,8,"Bali"],["Amlapura (Kab. Karangasem)",-8.45,115.6167,8,"Bali"],["Singaraja (Kab. Buleleng)",-8.112,115.0882,8,"Bali"],["Negara (Kab. Jembrana)",-8.36,114.62,8,"Bali"],
+    /* Nusa Tenggara Barat */
+    ["Mataram",-8.5833,116.1167,8,"Nusa Tenggara Barat"],["Bima",-8.46,118.7267,8,"Nusa Tenggara Barat"],["Praya (Kab. Lombok Tengah)",-8.7,116.2833,8,"Nusa Tenggara Barat"],["Selong (Kab. Lombok Timur)",-8.65,116.5333,8,"Nusa Tenggara Barat"],["Sumbawa Besar (Kab. Sumbawa)",-8.49,117.42,8,"Nusa Tenggara Barat"],["Dompu",-8.5367,118.46,8,"Nusa Tenggara Barat"],["Taliwang (Kab. Sumbawa Barat)",-8.75,116.8667,8,"Nusa Tenggara Barat"],
+    /* Nusa Tenggara Timur */
+    ["Kupang",-10.1772,123.607,8,"Nusa Tenggara Timur"],["Soe (Kab. Timor Tengah Selatan)",-9.8667,124.2833,8,"Nusa Tenggara Timur"],["Kefamenanu (Kab. Timor Tengah Utara)",-9.45,124.4833,8,"Nusa Tenggara Timur"],["Atambua (Kab. Belu)",-9.1061,124.8928,8,"Nusa Tenggara Timur"],["Kalabahi (Kab. Alor)",-8.2167,124.5167,8,"Nusa Tenggara Timur"],["Larantuka (Kab. Flores Timur)",-8.35,122.9833,8,"Nusa Tenggara Timur"],["Maumere (Kab. Sikka)",-8.6199,122.2111,8,"Nusa Tenggara Timur"],["Ende",-8.8432,121.6619,8,"Nusa Tenggara Timur"],["Bajawa (Kab. Ngada)",-8.7833,121.0667,8,"Nusa Tenggara Timur"],["Ruteng (Kab. Manggarai)",-8.6139,120.465,8,"Nusa Tenggara Timur"],["Labuan Bajo (Kab. Manggarai Barat)",-8.4967,119.8886,8,"Nusa Tenggara Timur"],["Waingapu (Kab. Sumba Timur)",-9.65,120.2667,8,"Nusa Tenggara Timur"],["Waikabubak (Kab. Sumba Barat)",-9.65,119.4167,8,"Nusa Tenggara Timur"],["Ba'a (Kab. Rote Ndao)",-10.7333,123.0833,8,"Nusa Tenggara Timur"],
+    /* Sulawesi Utara */
+    ["Manado",1.4748,124.8421,8,"Sulawesi Utara"],["Bitung",1.4403,125.1824,8,"Sulawesi Utara"],["Tomohon",1.32,124.84,8,"Sulawesi Utara"],["Kotamobagu",0.7244,124.3189,8,"Sulawesi Utara"],["Tondano (Kab. Minahasa)",1.3,124.9,8,"Sulawesi Utara"],["Tahuna (Kab. Kepulauan Sangihe)",3.61,125.49,8,"Sulawesi Utara"],
+    /* Gorontalo */
+    ["Gorontalo",0.5435,123.0568,8,"Gorontalo"],["Limboto (Kab. Gorontalo)",0.6228,122.9858,8,"Gorontalo"],
+    /* Sulawesi Tengah */
+    ["Palu",-0.8917,119.8707,8,"Sulawesi Tengah"],["Donggala",-0.6667,119.7333,8,"Sulawesi Tengah"],["Poso",-1.3956,120.752,8,"Sulawesi Tengah"],["Luwuk (Kab. Banggai)",-0.95,122.7833,8,"Sulawesi Tengah"],["Toli-Toli",1.05,120.8,8,"Sulawesi Tengah"],
+    /* Sulawesi Barat */
+    ["Mamuju",-2.6748,118.8884,8,"Sulawesi Barat"],["Majene",-3.5403,118.9703,8,"Sulawesi Barat"],["Polewali (Kab. Polewali Mandar)",-3.4333,119.3333,8,"Sulawesi Barat"],["Pasangkayu",-1.1833,119.35,8,"Sulawesi Barat"],
+    /* Sulawesi Selatan */
+    ["Makassar",-5.1477,119.4327,8,"Sulawesi Selatan"],["Parepare",-4.0135,119.6255,8,"Sulawesi Selatan"],["Palopo",-2.9925,120.1969,8,"Sulawesi Selatan"],["Maros",-5,119.5833,8,"Sulawesi Selatan"],["Sungguminasa (Kab. Gowa)",-5.2167,119.45,8,"Sulawesi Selatan"],["Takalar",-5.4167,119.4833,8,"Sulawesi Selatan"],["Bantaeng",-5.5167,119.9833,8,"Sulawesi Selatan"],["Bulukumba",-5.55,120.2,8,"Sulawesi Selatan"],["Sinjai",-5.1167,120.25,8,"Sulawesi Selatan"],["Watampone (Kab. Bone)",-4.5378,120.3278,8,"Sulawesi Selatan"],["Watansoppeng (Kab. Soppeng)",-4.35,119.8833,8,"Sulawesi Selatan"],["Sengkang (Kab. Wajo)",-4.1333,120.0167,8,"Sulawesi Selatan"],["Pangkajene (Kab. Sidenreng Rappang)",-3.9167,119.8,8,"Sulawesi Selatan"],["Pinrang",-3.7833,119.65,8,"Sulawesi Selatan"],["Enrekang",-3.5667,119.7667,8,"Sulawesi Selatan"],["Makale (Kab. Tana Toraja)",-3.1,119.8667,8,"Sulawesi Selatan"],["Rantepao (Kab. Toraja Utara)",-2.9667,119.9,8,"Sulawesi Selatan"],["Masamba (Kab. Luwu Utara)",-2.55,120.3333,8,"Sulawesi Selatan"],["Malili (Kab. Luwu Timur)",-2.6333,121.0833,8,"Sulawesi Selatan"],["Pangkajene (Kab. Pangkajene dan Kepulauan)",-4.8333,119.55,8,"Sulawesi Selatan"],["Barru",-4.4167,119.6333,8,"Sulawesi Selatan"],["Benteng (Kab. Kepulauan Selayar)",-6.1167,120.4667,8,"Sulawesi Selatan"],
+    /* Sulawesi Tenggara */
+    ["Kendari",-3.9985,122.512,8,"Sulawesi Tenggara"],["Baubau",-5.4667,122.6,8,"Sulawesi Tenggara"],["Kolaka",-4.05,121.5833,8,"Sulawesi Tenggara"],["Raha (Kab. Muna)",-4.85,122.7167,8,"Sulawesi Tenggara"],["Wanci (Kab. Wakatobi)",-5.3167,123.5833,8,"Sulawesi Tenggara"],
+    /* Maluku */
+    ["Ambon",-3.6954,128.1814,9,"Maluku"],["Tual",-5.6333,132.75,9,"Maluku"],["Masohi (Kab. Maluku Tengah)",-3.3,128.9167,9,"Maluku"],["Namlea (Kab. Buru)",-3.25,127.0833,9,"Maluku"],["Saumlaki (Kab. Kepulauan Tanimbar)",-7.9667,131.3,9,"Maluku"],["Dobo (Kab. Kepulauan Aru)",-5.7667,134.2167,9,"Maluku"],
+    /* Maluku Utara */
+    ["Sofifi",0.7333,127.5667,9,"Maluku Utara"],["Ternate",0.7833,127.3667,9,"Maluku Utara"],["Tidore",0.6833,127.4167,9,"Maluku Utara"],["Tobelo (Kab. Halmahera Utara)",1.7333,128,9,"Maluku Utara"],["Jailolo (Kab. Halmahera Barat)",1.0667,127.4833,9,"Maluku Utara"],["Labuha (Kab. Halmahera Selatan)",-0.6333,127.5,9,"Maluku Utara"],["Sanana (Kab. Kepulauan Sula)",-2.0667,125.9667,9,"Maluku Utara"],["Daruba (Kab. Pulau Morotai)",2.0333,128.4833,9,"Maluku Utara"],
+    /* Papua */
+    ["Jayapura",-2.5337,140.7181,9,"Papua"],["Sentani (Kab. Jayapura)",-2.5667,140.5167,9,"Papua"],["Biak",-1.1833,136.0833,9,"Papua"],["Serui (Kab. Kepulauan Yapen)",-1.8667,136.25,9,"Papua"],
+    /* Papua Pegunungan */
+    ["Wamena (Kab. Jayawijaya)",-4.095,138.925,9,"Papua Pegunungan"],
+    /* Papua Tengah */
+    ["Nabire",-3.3667,135.4833,9,"Papua Tengah"],["Timika (Kab. Mimika)",-4.5333,136.8833,9,"Papua Tengah"],
+    /* Papua Selatan */
+    ["Merauke",-8.4932,140.4018,9,"Papua Selatan"],["Agats (Kab. Asmat)",-5.55,138.1333,9,"Papua Selatan"],
+    /* Papua Barat Daya */
+    ["Sorong",-0.8762,131.2558,9,"Papua Barat Daya"],["Waisai (Kab. Raja Ampat)",-0.4333,130.8333,9,"Papua Barat Daya"],
+    /* Papua Barat */
+    ["Manokwari",-0.8615,134.062,9,"Papua Barat"],["Fakfak",-2.9167,132.3,9,"Papua Barat"],["Kaimana",-3.65,133.75,9,"Papua Barat"],
+    /* Malaysia */
+    ["Kuala Lumpur",3.139,101.6869,8,"Malaysia"],["Johor Bahru",1.4927,103.7414,8,"Malaysia"],["George Town (Penang)",5.4141,100.3288,8,"Malaysia"],["Kuching",1.5535,110.3593,8,"Malaysia"],["Kota Kinabalu",5.9804,116.0735,8,"Malaysia"],
+    /* Singapura */
+    ["Singapura",1.3521,103.8198,8,"Singapura"],
+    /* Brunei */
+    ["Bandar Seri Begawan",4.9031,114.9398,8,"Brunei"],
+    /* Arab Saudi */
+    ["Makkah",21.4225,39.8262,3,"Arab Saudi"],["Madinah",24.4686,39.6142,3,"Arab Saudi"]
   ];
   var DEFAULT = {name:"Jakarta", lat:-6.2088, lng:106.8456, tz:7, set:false};
-  var METHODS = {kemenag:{fajr:20, isha:18, ishaMin:0, ihti:2}, mwl:{fajr:18, isha:17, ishaMin:0, ihti:0}, uqura:{fajr:18.5, isha:0, ishaMin:90, ihti:0}};
+  var METHODS = {kemenag:{fajr:20, isha:18, ishaMin:0, ihti:2, dz:1, mag:1}, mwl:{fajr:18, isha:17, ishaMin:0, ihti:0}, uqura:{fajr:18.5, isha:0, ishaMin:90, ihti:0}};
   var MECCA = {lat:21.4225, lng:39.8262};
 
   function ls(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
@@ -280,6 +369,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     loc = (l && typeof l.lat === "number" && typeof l.lng === "number" && isFinite(l.lat) && isFinite(l.lng) && typeof l.tz === "number") ? {name:String(l.name || "").slice(0, 60), lat:l.lat, lng:l.lng, tz:l.tz, set:true, gps:!!l.gps} : DEFAULT;
     var m = ls("sh_method", "kemenag"); method = METHODS[m] ? m : "kemenag";
     chime = lsj("sh_chime", false) === true;
+    wlOn = lsj("sh_wake", false) === true;
     var a = lsj("sh_adz", null); adz = {fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true};
     if(a && typeof a === "object") MAIN.forEach(function(k){ if(a[k] === false) adz[k] = false; });
     document.documentElement.lang = lang;
@@ -316,13 +406,15 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     o.sunrise = angT(rs, 6 / 24, true);
     o.dhuhr = mid(12 / 24);
     o.asr = asrT(13 / 24);
-    o.maghrib = angT(rs, 18 / 24, false);
+    /* Maghrib Kemenag: matahari −1° (bukan −0,833°). Dicek terhadap jadwal Bimas Islam: Jakarta Okt/Des/Mar, Yogyakarta, Surabaya; Terbit belum ada data pembanding, tetap −0,833° */
+    o.maghrib = angT(M.mag || rs, 18 / 24, false);
     o.isha = M.ishaMin ? o.maghrib + M.ishaMin / 60 : angT(M.isha, 18 / 24, false);
     var adj = tz - lng / 15;
     for(var k in o) o[k] += adj;
-    /* ihtiyat (pengaman) ala Kemenag: +2 menit, terbit −2 menit; menit dibulatkan ke atas */
+    /* ihtiyat (pengaman) ala Kemenag: +2 menit, terbit −2 menit; menit dibulatkan ke atas.
+       Dzuhur Kemenag +3 menit (ihtiyat 2 + dz 1): dicek terhadap jadwal Bimas Islam (Jakarta, Yogyakarta, Surabaya), tanpa dz Dzuhur selalu kurang 1 menit. */
     var ih = M.ihti / 60;
-    o.fajr += ih; o.dhuhr += ih; o.asr += ih; o.maghrib += ih; if(!M.ishaMin) o.isha += ih;
+    o.fajr += ih; o.dhuhr += ih + (M.dz || 0) / 60; o.asr += ih; o.maghrib += ih; if(!M.ishaMin) o.isha += ih;
     o.sunrise -= ih;
     o.imsak = o.fajr - 10 / 60;
     /* dhuha: matahari setinggi 4,5° */
@@ -386,7 +478,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     });
     $("note").textContent = t.note;
   }
-  var lastNext = "", lastKey = "";
+  var lastNext = "", lastKey = "", lastAt = 0;
   function tickHero(){
     var t = T(), n = locNow(), tm = timesFor({y:n.y, m:n.m, d:n.d}), key = null, when = 0, tomorrow = false;
     for(var i = 0; i < MAIN.length; i++){ var v = tm[MAIN[i]]; if(isFinite(v) && minutesOf(v, true) * 60 > n.h * 3600){ key = MAIN[i]; when = v; break; } }
@@ -398,8 +490,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     $("hCd").textContent = pad(Math.floor(secs / 3600)) + ":" + pad(Math.floor(secs % 3600 / 60)) + ":" + pad(secs % 60);
     $("hCd2").textContent = t.cdPre;
     var tg = tomorrow ? addDays(n.y, n.m, n.d, 1) : n, id = tg.y + "-" + tg.m + "-" + tg.d + key, changed = lastNext !== id;
-    if(changed && lastNext) onArrive(lastKey);
-    lastNext = id; lastKey = key;
+    if(changed && lastNext) onArrive(lastKey, lastAt);
+    lastNext = id; lastKey = key; lastAt = Date.UTC(n.y, n.m - 1, n.d) + m * 60000 - loc.tz * 3600000;
     if(changed && dayOff === 0) paintList();
   }
   /* ===== ADZAN =====
@@ -483,10 +575,47 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     }catch(e){}
     finally{ schedBusy = false; if(schedAgain){ schedAgain = false; schedAdzan(false); } }
   }
-  function onArrive(key){
+  /* Adzan web hanya diputar bila waktunya baru saja tiba (terlambat paling lama AZ_GRACE). Saat HP terkunci atau tab di latar, JavaScript dihentikan;
+     begitu halaman hidup lagi, waktu sholat yang sudah lewat jam-jam sebelumnya tidak boleh dibunyikan seolah baru tiba. */
+  var AZ_GRACE = 120000;
+  function passedMain(){   /* sholat utama terakhir yang waktunya sudah lewat */
+    var n = locNow(), best = null, o;
+    for(o = -1; o <= 0; o++){
+      var dt = addDays(n.y, n.m, n.d, o), tm = timesFor(dt);
+      MAIN.forEach(function(k){
+        var h = tm[k]; if(!isFinite(h)) return;
+        var at = Date.UTC(dt.y, dt.m - 1, dt.d) + minutesOf(h, true) * 60000 - loc.tz * 3600000;
+        if(at <= nowMs() && (!best || at > best.at)) best = {key:k, at:at};
+      });
+    }
+    return best;
+  }
+  function onArrive(key, at){
+    var late = at ? nowMs() - at : 0;
+    if(late > AZ_GRACE){
+      var p = passedMain(), k = p ? p.key : key;
+      if(chime && adz[k] && !nat()) toast(fill(T().missed, {n:T().names[k]}));
+      return;
+    }
     toast(T().now);
     try{ if(parent && typeof parent.haptic === "function") parent.haptic(true); }catch(e){}
     if(chime && key && adz[key] && !nat()) playWeb(false);
+  }
+  /* Layar tetap menyala (hanya di browser yang punya Screen Wake Lock): agar HP tidak tidur dan menghentikan halaman saat menunggu adzan */
+  var wl = null, wlBusy = false, wlOn = false;
+  function wakeSupported(){ return !nat() && !!(navigator.wakeLock && navigator.wakeLock.request); }
+  function wakeApply(report){
+    try{
+      if(wakeSupported() && wlOn && chime && !document.hidden){
+        if(wl || wlBusy) return;
+        wlBusy = true;
+        navigator.wakeLock.request("screen").then(function(sn){
+          wlBusy = false; wl = sn;
+          sn.addEventListener("release", function(){ if(wl === sn) wl = null; });
+          if(!(wlOn && chime)) wakeApply();
+        }).catch(function(){ wlBusy = false; wl = null; if(report) toast(T().wakeFail); });
+      }else if(wl){ var sn = wl; wl = null; sn.release().catch(function(){}); }
+    }catch(e){ wlBusy = false; }
   }
 
   /* ===== lokasi ===== */
@@ -495,8 +624,9 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     CITIES.forEach(function(c){ var d = dist(lat, lng, c[1], c[2]); if(d < bd){ bd = d; best = c; } });
     return {c:best, d:bd};
   }
+  function shortName(n){ return String(n).replace(/\s*\(Kab\.[^)]*\)\s*$/, ""); }
   function locLabel(){
-    if(loc.gps){ var nr = nearest(loc.lat, loc.lng); return T().gpsLoc + (nr.c && nr.d < 120 ? " · " + T().near + nr.c[0] : ""); }
+    if(loc.gps){ var nr = nearest(loc.lat, loc.lng); return T().gpsLoc + (nr.c && nr.d < 120 ? " · " + T().near + shortName(nr.c[0]) : ""); }
     return loc.name;
   }
   function tzLabel(tz){ return tz === 7 ? "WIB" : tz === 8 ? "WITA" : tz === 9 ? "WIT" : "UTC" + (tz >= 0 ? "+" : "") + tz; }
@@ -508,11 +638,16 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   }
   function setLoc(o){ if(DEMO){ loc = {name:o.name, lat:o.lat, lng:o.lng, tz:o.tz, set:true, gps:!!o.gps}; lastNext = ""; dayOff = 0; if(tu && tu.prac) tu.did = 1; paintAll(); return; } loc = {name:o.name, lat:o.lat, lng:o.lng, tz:o.tz, set:true, gps:!!o.gps}; sv("sh_loc", {name:loc.name, lat:loc.lat, lng:loc.lng, tz:loc.tz, gps:loc.gps}); lastNext = ""; dayOff = 0; paintAll(); schedAdzan(false); }
   function paintCities(){
-    var q = $("q").value.trim().toLowerCase(), box = $("cities"); box.textContent = ""; var n = 0;
+    /* cari di nama + provinsi; semua kata harus cocok. "kabupaten" dibaca "kab.", kata "kota" diabaikan (kota memakai nama polos) */
+    var words = $("q").value.trim().toLowerCase().replace(/kabupaten/g, "kab.").split(/\s+/).filter(function(w){ return w && w !== "kota"; }), box = $("cities"); box.textContent = ""; var n = 0;
     CITIES.forEach(function(c){
-      if(q && c[0].toLowerCase().indexOf(q) < 0) return; n++;
-      var b = document.createElement("button"), s = document.createElement("small");
-      b.type = "button"; b.className = "city" + (!loc.gps && loc.set && loc.name === c[0] ? " on" : ""); b.textContent = c[0]; s.textContent = tzLabel(c[3]); b.appendChild(s);
+      var hay = (c[0] + " " + c[4]).toLowerCase();
+      for(var i = 0; i < words.length; i++) if(hay.indexOf(words[i]) < 0) return;
+      n++;
+      var b = document.createElement("button"), nm = document.createElement("span"), pv = document.createElement("small"), s = document.createElement("small");
+      b.type = "button"; b.className = "city" + (!loc.gps && loc.set && loc.name === c[0] ? " on" : "");
+      nm.className = "cn"; nm.textContent = c[0]; pv.textContent = c[4]; nm.appendChild(pv);
+      s.textContent = tzLabel(c[3]); b.appendChild(nm); b.appendChild(s);
       b.addEventListener("click", function(){ setLoc({name:c[0], lat:c[1], lng:c[2], tz:c[3], gps:false}); toast(T().gpsOk); paintCities(); });
       box.appendChild(b);
     });
@@ -587,6 +722,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     [["kemenag", t.mK], ["mwl", t.mM], ["uqura", t.mU]].forEach(function(m){ var o = document.createElement("option"); o.value = m[0]; o.textContent = m[1]; if(m[0] === method) o.selected = true; s.appendChild(o); });
     $("sSnd").textContent = t.sound; $("snd").textContent = chime ? t.sndOn : t.sndOff; $("snd").setAttribute("aria-pressed", String(chime)); $("sndHint").textContent = nat() ? t.sndHintApp : t.sndHintWeb;
     $("adzTest").textContent = t.adzTest; $("adzStop").textContent = t.adzStop;
+    var ws = wakeSupported(); $("wakeRow").hidden = !ws; $("wakeHint").hidden = !ws; $("wakeHint").textContent = t.wakeHint;
+    $("wake").textContent = wlOn ? t.wakeOn : t.wakeOff; $("wake").setAttribute("aria-pressed", String(wlOn)); $("wake").disabled = !chime;
     $("adzTipPanel").hidden = !nat();
     $("sTip").textContent = t.tipT; $("tipTxt").textContent = t.tipTxt; $("tipBat").textContent = t.tipBat; $("tipAuto").textContent = t.tipAuto; $("tipHint").textContent = t.tipHint;
     var cb = $("adzChips"); cb.textContent = "";
@@ -622,7 +759,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   $("gps").addEventListener("click", useGps);
   $("q").addEventListener("input", paintCities);
   $("meth").addEventListener("change", function(){ method = $("meth").value; sv("sh_method", method); lastNext = ""; paintList(); tickHero(); schedAdzan(false); });
-  $("snd").addEventListener("click", function(){ chime = !chime; sv("sh_chime", chime); if(chime) unlockWeb(); paintSettings(); schedAdzan(true); });
+  $("snd").addEventListener("click", function(){ chime = !chime; sv("sh_chime", chime); if(chime) unlockWeb(); paintSettings(); schedAdzan(true); wakeApply(); });
+  $("wake").addEventListener("click", function(){ wlOn = !wlOn; sv("sh_wake", wlOn); paintSettings(); wakeApply(true); });
   $("adzTest").addEventListener("click", function(){ $("adzErr").textContent = ""; var N = nat(); if(N && N.preview){ Promise.resolve(N.preview("adzan")).then(function(ok){ if(!ok) playWeb(true); }); } else playWeb(true); });
   $("adzStop").addEventListener("click", function(){ stopWeb(); var N = nat(); if(N){ try{ if(N.stopPreview) N.stopPreview(); if(N.stopAlarm) N.stopAlarm(); }catch(e){} } });
   $("stopBtn").addEventListener("click", stopWeb);
@@ -630,8 +768,12 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   $("tipBat").addEventListener("click", function(){ tipOpen("openBattery"); });
   $("tipAuto").addEventListener("click", function(){ tipOpen("openAutoStart"); });
   $("cmpBtn").addEventListener("click", function(){ if(cmpOn) stopCompass(); else startCompass(); });
-  window.addEventListener("storage", function(e){ if(DEMO) return; if(!e.key || e.key === "sh_lang" || e.key === "sh_fx" || e.key === "sh_loc" || e.key === "sh_method" || e.key === "sh_chime" || e.key === "sh_adz"){ readSettings(); paintAll(); } });
-  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tickHero(); paintList(); if(!DEMO && chime && Date.now() - lastSched > 3 * 3600000) schedAdzan(false); } });
+  window.addEventListener("storage", function(e){ if(DEMO) return; if(!e.key || e.key === "sh_lang" || e.key === "sh_fx" || e.key === "sh_loc" || e.key === "sh_method" || e.key === "sh_chime" || e.key === "sh_adz" || e.key === "sh_wake"){ readSettings(); paintAll(); wakeApply(); } });
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tickHero(); paintList(); wakeApply(); if(!DEMO && chime && Date.now() - lastSched > 3 * 3600000) schedAdzan(false); } });
+  /* bangun dari tidur: periksa segera (tanpa menunggu ketukan 1 detik berikutnya) */
+  window.addEventListener("focus", function(){ tickHero(); });
+  window.addEventListener("pageshow", function(){ tickHero(); });
+  document.addEventListener("resume", function(){ tickHero(); });
 
 
   /* ===== TUTORIAL PEMULA: tur tab Jadwal, Kiblat, Atur -> latihan memilih kota (di memori, tidak disimpan) =====
@@ -780,7 +922,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   }
   $("bTut").addEventListener("click", function(){ tuStart(true); });
 
-  readSettings(); drawTicks(); paintAll(); schedAdzan(false);
+  readSettings(); drawTicks(); paintAll(); schedAdzan(false); wakeApply();
   tuLabel();
   /* otomatis hanya untuk pengguna baru: lokasi belum pernah diatur dan tutorial belum pernah selesai */
   (function auto(n){

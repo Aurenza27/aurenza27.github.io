@@ -740,7 +740,7 @@ function genLive(t, mm, ko){          /* live untuk cabang skor sederhana */
   ok.type = cx.type = "button";
   ok.onclick = () => {
     const x = mm.live.cur;
-    if(x[0] === x[1] && !t.draw && !ko){ toast(L("Skor seri tidak diperbolehkan untuk turnamen ini.", "Draws are not allowed in this tournament.")); return; }
+    if(x[0] === x[1] && !(ko ? sp(t).draw : t.draw)){ toast(L("Skor seri tidak diperbolehkan untuk turnamen ini.", "Draws are not allowed in this tournament.")); return; }
     mm.sa = x[0]; mm.sb = x[1]; mm.pw = null; mm.live = null;
     if(x[0] !== x[1]) mm.lock = true;               /* seri di gugur: pilih pemenang penalti dulu */
     if(ko) propagate(t); persist(); paint(); matchDone(t, mm, doneSay(t, mm));
@@ -824,7 +824,7 @@ function resolve(t, grp, ms){        /* urutkan tim yang poinnya sama sesuai atu
   for(let k = 0; k < s.length;){
     let e = k + 1; while(e < s.length && key(s[k], s[e]) === 0) e++;
     const q = s.slice(k, e);
-    out.push(...(q.length === grp.length ? q.sort(nm) : resolve(t, q, ms))); k = e;
+    out.push(...(q.length === grp.length ? q.sort((x, y) => ((y.gw - y.gl) - (x.gw - x.gl)) || ((y.pf - y.pa) - (x.pf - x.pa)) || nm(x, y)) : resolve(t, q, ms))); k = e;   /* masih sama di semua kriteria: pakai selisih gim/poin seluruh laga grup (mis. kandang-tandang 1-1), baru abjad */
   }
   return out;
 }
@@ -1724,7 +1724,7 @@ function paintList(m){
   const ex = el("button", "btn ghost sm grow", L("Ekspor", "Export")); ex.type = "button"; ex.onclick = exportAll;
   const im = el("button", "btn ghost sm grow", L("Impor", "Import")); im.type = "button";
   const f = el("input"); f.type = "file"; f.accept = "application/json,.json"; f.hidden = true;
-  im.onclick = () => f.click(); f.onchange = () => importAll(f.files[0]);
+  im.onclick = () => f.click(); f.onchange = () => importAll(f.files[0], f);
   r.append(ex, im, f); bk.append(r);
   if(natDoc()){
     const ab = el("button", "btn ghost sm", L("Cadangan otomatis ke Dokumen: ", "Auto backup to Documents: ") + (autoBak ? L("AKTIF", "ON") : L("MATI", "OFF"))); ab.type = "button"; ab.setAttribute("aria-pressed", String(autoBak));
@@ -1801,16 +1801,50 @@ function autoBackup(){
     if(ok) markBacked(); else { autoBak = false; save("autobak", false); toast(L("Cadangan otomatis gagal (izin penyimpanan?). Dimatikan.", "Auto backup failed (storage permission?). Turned off.")); if(view === "list") paint(); }
   }, 20000);
 }
-function importAll(file){
+/* rapikan satu turnamen dari berkas cadangan: isi yang hilang dilengkapi supaya layar tidak error pada berkas lama atau yang diubah tangan */
+function fixImported(t){
+  t.name = clean(t.name, 60) || L("Turnamen", "Tournament");
+  t.teams = t.teams.map((x, i) => clean(x) || L("Tim ", "Team ") + (i + 1));
+  if(!SPORTS[t.sport]) t.sport = "other";
+  if(!FMT[t.fmt]) t.fmt = "league";
+  t.best = +t.best || 0; t.stb = !!t.stb; t.dbl = !!t.dbl;
+  if(!Array.isArray(t.pts) || t.pts.length < 3 || t.pts.some(v => typeof v !== "number")) t.pts = sp(t).pts.slice();
+  t.draw = t.draw === undefined ? sp(t).draw : !!t.draw;
+  t.groups = Math.max(2, Math.min(8, +t.groups || 2)); t.q = +t.q === 1 ? 1 : 2;
+  const n = t.teams.length;
+  t.matches = t.matches.filter(m => m && Number.isInteger(m.a) && Number.isInteger(m.b) && m.a >= 0 && m.b >= 0 && m.a < n && m.b < n);
+  t.players = Array.isArray(t.players) ? t.players.filter(p => p && typeof p.n === "string" && Number.isInteger(p.t)).map(p => ({id:String(p.id || uid()), n:clean(p.n), t:p.t, g:Math.max(0, Math.min(999, +p.g || 0))})) : [];
+  if(!Array.isArray(t.ko) || !t.ko.length || !t.ko.every(r => Array.isArray(r) && r.every(m => m && typeof m === "object"))) t.ko = null;
+  if(t.fmt === "group" && (!Array.isArray(t.gr) || t.gr.length !== t.groups)){      /* susun ulang isi grup dari jadwal bila hilang */
+    t.gr = Array.from({length:t.groups}, () => []);
+    t.matches.forEach(m => { const g = t.gr[m.g]; if(g){ if(!g.includes(m.a)) g.push(m.a); if(!g.includes(m.b)) g.push(m.b); } });
+  }
+  if(!t.created) t.created = STime.now();
+  return t;
+}
+function importAll(file, inp){
   if(!file) return;
   const rd = new FileReader();
+  rd.onloadend = () => { try{ if(inp) inp.value = ""; }catch(e){} };      /* pilih berkas yang sama lagi tetap memicu impor */
   rd.onload = () => {
     try{
       const j = JSON.parse(rd.result);
       if(!j || !Array.isArray(j.list) || j.list.some(t => !t || typeof t.name !== "string" || !Array.isArray(t.teams) || !Array.isArray(t.matches))) throw 0;
-      snapNow(); const have = new Set(db.list.map(t => t.id)); let n = 0;
-      j.list.forEach(t => { if(!have.has(t.id)){ delete t.oid; db.list.push(t); n++; } });
-      persist(); paint(); toast(L(n + " turnamen diimpor.", n + " tournament(s) imported."));
+      snapNow();
+      const strip = t => { const c = Object.assign({}, t); delete c.oid; return JSON.stringify(c); };
+      const have = {}; db.list.forEach(t => { have[t.id] = strip(t); });
+      let n = 0, cp = 0, sk = 0;
+      j.list.forEach(t => {
+        const raw = strip(t); delete t.oid;
+        if(typeof t.id === "string" && Object.prototype.hasOwnProperty.call(have, t.id)){
+          if(have[t.id] === raw){ sk++; return; }           /* sama persis: tidak perlu diimpor lagi */
+          t.id = uid() + n; t.name = clean(String(t.name) + " (impor)", 60); cp++;     /* ID sama tapi isi beda: simpan sebagai salinan, jangan dilewati */
+        } else if(typeof t.id !== "string" || !t.id) t.id = uid() + n;
+        fixImported(t); have[t.id] = strip(t); db.list.push(t); n++;
+      });
+      persist(); paint();
+      toast(L(n + " turnamen diimpor" + (cp ? " (" + cp + " disimpan sebagai salinan karena ID sama, isi beda)" : "") + (sk ? ", " + sk + " sama persis dilewati" : "") + ".",
+              n + " tournament(s) imported" + (cp ? " (" + cp + " saved as a copy: same ID, different content)" : "") + (sk ? ", " + sk + " identical skipped" : "") + "."));
     }catch(e){ toast(L("Berkas cadangan tidak valid.", "Invalid backup file.")); }
   };
   rd.readAsText(file);
@@ -2052,7 +2086,23 @@ function startKO(t){
   for(let r = 0; r < q; r++) st.forEach(s => { if(s[r]) seeds.push({i:s[r].i, r, g:st.indexOf(s)}); });
   seeds.sort((a, b) => a.r - b.r || a.g - b.g);
   seeds.forEach(s => order.push(s.i));
-  t.ko = buildKO(order); tab = "bracket"; persist(); paint();
+  t.ko = buildKO(order);
+  /* pola seed standar bisa mempertemukan dua tim dari grup yang sama di babak pertama (mis. 3 atau 7 grup, 2 lolos per grup):
+     tukar dengan tim seurutan (juara dengan juara, runner-up dengan runner-up) dari pertandingan lain yang tidak jadi bentrok */
+  const gOf = {}, rk = {}; seeds.forEach(s => { gOf[s.i] = s.g; rk[s.i] = s.r; });
+  const R0 = t.ko[0], bad = m => !m.bye && m.a !== null && m.b !== null && gOf[m.a] === gOf[m.b];
+  R0.forEach(m => {
+    if(!bad(m)) return;
+    for(const pass of [0, 1]) for(const o of R0){
+      if(o === m || o.bye) continue;
+      for(const side of ["a", "b"]){
+        const x = o[side], oth = o[side === "a" ? "b" : "a"];
+        if(pass === 0 && rk[x] !== rk[m.b]) continue;
+        if(gOf[x] !== gOf[m.a] && gOf[oth] !== gOf[m.b]){ const mb = m.b; m.b = x; o[side] = mb; return; }
+      }
+    }
+  });
+  propagate(t); tab = "bracket"; persist(); paint();
 }
 function paintTable(box, t){
   const groups = t.fmt === "group" ? t.gr : [t.teams.map((_, i) => i)];
@@ -2139,7 +2189,7 @@ function paintBracket(box, t){
       });
     }));
   });
-  box.append(pl, el("p", "hint", isSet(t) ? gHint(t) : L("Skor seri di babak gugur: pilih pemenang adu penalti (tanda * di bagan).", "Draw in a knockout match: pick the shootout winner (marked * in the bracket).")));
+  box.append(pl, el("p", "hint", isSet(t) ? gHint(t) : sp(t).draw ? L("Skor seri di babak gugur: pilih pemenang adu penalti (tanda * di bagan).", "Draw in a knockout match: pick the shootout winner (marked * in the bracket).") : L("Skor seri tidak diperbolehkan di babak gugur untuk cabang ini.", "Draws are not allowed in knockout matches for this sport.")));
   if(t.fmt === "group"){
     const rs = el("button", "btn ghost sm danger", L("Ulangi pengundian babak gugur", "Redo knockout draw")); rs.type = "button";
     rs.onclick = () => { ask(L("Hapus bagan gugur dan semua skornya?", "Delete the bracket and all its scores?")).then(ok => { if(!ok) return; const bk = JSON.stringify(t.ko); t.ko = null; persist(); tab = "sched"; paint(); undoPush(L("Bagan gugur dihapus", "Bracket deleted"), () => { t.ko = JSON.parse(bk); }); }); };
@@ -2148,6 +2198,7 @@ function paintBracket(box, t){
 }
 function setKO(t, mm, sa, sb){
   if(locked(mm)) return void paint();
+  if(sa !== null && sb !== null && sa === sb && !sp(t).draw){ toast(L("Skor seri tidak diperbolehkan untuk cabang ini.", "Draws are not allowed for this sport.")); return void paint(); }   /* basket, voli, tenis, eSports: tidak ada adu penalti */
   const was = mm.sa !== null && mm.sb !== null, b0 = snap(mm);
   mm.sa = sa; mm.sb = sb; if(sa !== sb || sa === null) mm.pw = null;
   if(!was && winner(mm) !== null){ mm.lock = true; matchDone(t, mm, doneSay(t, mm)); }

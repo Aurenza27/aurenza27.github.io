@@ -655,7 +655,7 @@ paint();
     if(s.d){ const p = mk("p"); p.innerHTML = s.d; c.appendChild(p); }
     const f = mk("div", "tutf"), sm = mk("small", "", (TU.i + 1) + " / " + n), sk = mk("button", "sk", L("Lewati", "Skip")), pv = mk("button", "", "‹"), nx = mk("button", "tgo", s.nl || (isLast ? L("Selesai ✓", "Done ✓") : L("Lanjut ›", "Next ›")));
     sk.type = pv.type = nx.type = "button"; sk.onclick = done; pv.setAttribute("aria-label", L("Kembali", "Back"));
-    pv.hidden = TU.i === 0 || !!s.pre || !!s.prac || !!TU.s[TU.i - 1].prac; pv.onclick = () => go(TU.i - 1); nx.onclick = adv;
+    pv.hidden = TU.i === 0 || !!s.pre || !!s.prac || !!TU.s[TU.i - 1].prac; pv.onclick = () => { if(TU) go(TU.i - 1); }; nx.onclick = adv;
     if(!isLast || s.prac) f.appendChild(sk); f.appendChild(sm); f.appendChild(pv); f.appendChild(nx); c.appendChild(f);
     const e = s.q ? document.querySelector(s.q) : null; if(s.q && vis(e)){ try{ e.scrollIntoView({block:e.getBoundingClientRect().height > window.innerHeight * 0.5 ? "start" : "center", inline:"nearest"}); }catch(x){} }
     place(); requestAnimationFrame(place); setTimeout(place, 160); try{ nx.focus({preventScroll:true}); }catch(x){}
@@ -667,6 +667,7 @@ paint();
     render();
   }
   function adv(){
+    if(!TU) return;
     const s = TU.s[TU.i]; if(s.act){ try{ s.act(); }catch(e){} }
     if(s.prac){ prac(); return; }
     if(TU.i >= TU.s.length - 1) done(); else go(TU.i + 1);

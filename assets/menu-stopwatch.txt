@@ -112,7 +112,7 @@ input.nm:focus{outline:0;border-bottom-color:var(--gold)}
       <div><span class="lb" id="lbE"></span><div class="tp" id="te"></div></div>
     </div>
     <div class="chips" id="chips"></div>
-    <div class="cust" id="cust"><input type="text" id="cuV" inputmode="decimal" autocomplete="off" maxlength="6"><div class="seg" id="cuU"><button type="button" data-u="m"></button><button type="button" data-u="h"></button></div><button type="button" class="chip" id="cuB"></button></div>
+    <div class="cust" id="cust"><input type="text" id="cuV" inputmode="decimal" autocomplete="off" maxlength="24"><div class="seg" id="cuU"><button type="button" data-u="m"></button><button type="button" data-u="h"></button></div><button type="button" class="chip" id="cuB"></button></div>
     <input class="txt" type="text" id="lb" maxlength="40">
     <div class="sum" id="dur" aria-live="polite"></div>
     <p class="hint" id="clk" style="text-align:center;margin:8px 0 0"></p>
@@ -274,11 +274,12 @@ function cuApply(q){
   var raw=$("cuV").value.trim().toLowerCase().replace(",","."),u=cuUnit,mt;
   /* boleh diketik langsung dengan satuan: 45, 45m, 2j, 1.5 jam, 1h30m */
   mt=raw.match(/^(\d+)\s*(?:j|jam|h|hr|hour|hours)\s*(\d+)\s*(?:m|mnt|menit|min|minute|minutes)?$/);
-  var n;
-  if(mt){n=Math.round(+mt[1]*60+ +mt[2])}
+  var n,cl=raw.match(/^(\d{1,2}):(\d{2})$/);   /* 1:30 = 1 jam 30 menit */
+  if(cl){n=+cl[1]*60+ +cl[2]}
+  else if(mt){n=Math.round(+mt[1]*60+ +mt[2])}
   else{
     mt=raw.match(/^(\d+(?:\.\d+)?)\s*(j|jam|h|hr|hour|hours|m|mnt|menit|min|minute|minutes)?$/);
-    if(!mt){if(!q)toast(L("Ketik angka saja, mis. 45 atau 1.5","Type a number, e.g. 45 or 1.5"));return}
+    if(!mt){if(!q)toast(L("Contoh yang bisa dibaca: 45, 1.5 jam, 1j30, 1:30","Examples: 45, 1.5 h, 1h30, 1:30"));return}
     if(mt[2])u=/^(j|jam|h|hr|hour|hours)$/.test(mt[2])?"h":"m";
     n=Math.round(+mt[1]*(u==="h"?60:1))
   }
@@ -312,7 +313,7 @@ function text(){
       else{AUTO={s:true,e:o[0]};TS.value=nowHM(0);TE.value=addMin(TS.value,o[0])}
       preview()};
     c.appendChild(b)});
-  $("cuV").placeholder=L("Ketik durasi, mis. 45","Type duration, e.g. 45");
+  $("cuV").placeholder=L("Durasi: 45, 1.5 jam, 1:30","Duration: 45, 1.5 h, 1:30");
   $("cuU").querySelector('[data-u="m"]').textContent=L("menit","min");
   $("cuU").querySelector('[data-u="h"]').textContent=L("jam","hours");
   $("cuB").textContent=L("Atur","Set");cuUi();
