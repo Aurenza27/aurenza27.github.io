@@ -2958,7 +2958,7 @@ async function doReset(kind){
   dropFrame();
   if(kind === "data") lsDel(k => !KEEPRE.test(k) && !SETRE.test(k));
   else { lsDel(k => !KEEPRE.test(k)); S = Object.assign({}, DEF); writeKeys(S); }
-  try{ localStorage.removeItem("st_sync_h"); localStorage.removeItem("st_sync_ts"); }catch(e){}
+  try{ ["st_sync_h", "st_sync_ts", "st_sync_kg", "st_sync_kgb", "st_sync_mmb"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   /* sinkron yang sempat berjalan di sela-sela bisa mengunggah ulang data lama; hapus sekali lagi di akhir */
   if(signed){ try{ await wipeKv(A); }catch(e){} }
   busy(false); rPend = null; paintPanel(); rStatus("rStat", r.done[kind]);
@@ -3939,7 +3939,15 @@ setTimeout(() => fremKeepAlive(true), 5000);
 setTimeout(adzanKeepAlive, 4000);
 document.addEventListener("visibilitychange", () => { if(!document.hidden){ setTimeout(adzanKeepAlive, 1500); setTimeout(fremKeepAlive, 3000); } });
 
+/* penanda "menu sedang terbuka" untuk whenFree (berlaku antar tab) */
+let menuLockDone = null;
+function menuHold(id){
+  menuRelease();
+  try{ if((id === "keuangan" || id === "catatan") && navigator.locks){ const p = new Promise(r => { menuLockDone = r; }); navigator.locks.request("st-menu-" + id, {mode:"shared"}, () => p).catch(() => {}); } }catch(e){}
+}
+function menuRelease(){ if(menuLockDone){ menuLockDone(); menuLockDone = null; } }
 function openMenu(m){
+  menuHold(m.id);
   try{ rcAdd(m.id); }catch(e){}   /* beranda: simpan untuk kartu "Lanjutkan" */
   try{ msCount(m.id); }catch(e){}   /* statistik pemakaian menu (hitungan saja) */
   window.satuTitikMenuOpenedAt = Date.now();   /* dipakai logika iklan: menu yang ditutup terlalu cepat tidak memicu iklan */
@@ -3961,10 +3969,12 @@ function closeMenu(){
   { const b = document.getElementById("appBanner"); if(b) b.remove(); }
   try{ roomBarHide(); }catch(e){}
   $("frame").remove();   /* musik dan suara AI ikut berhenti */
+  const was = curMenu; menuRelease();
   curMenu = null; try{ paintWarn(); }catch(e){} $("view").hidden = true; $("view").classList.remove("vin"); $("home").hidden = false;
   { const h = $("home"); h.classList.remove("hin"); void h.offsetWidth; h.classList.add("hin"); }
   
   try{ if(window.satuTitikAds) window.satuTitikAds.onMenuClosed(); }catch(e){}
+  try{ const a = window.satuTitikAuth; if(a && a.menuClosed) a.menuClosed(was); }catch(e){}   /* terapkan data dari perangkat lain yang ditunda saat menu terbuka */
   document.title = "Satu Titik";
   try{ setTimeout(adzanKeepAlive, 800); setTimeout(fremKeepAlive, 2000); }catch(e){}   /* bila penjadwalan adzan terpotong karena menu ditutup cepat, selesaikan di latar */
 }
@@ -6047,7 +6057,7 @@ function fsOpen(m, ai){
 }
 A.getDb = async () => { const m = await import(BASE + "firebase-firestore.js"); const f = await init(); return { m, db: fsOpen(m, f.ai) }; };
 A.logout = async () => {
-  try{ await SY.now(); }catch(e){}   /* kirim perubahan terakhir ke cloud sebelum keluar */
+  try{ await Promise.all([SY.now(), Promise.race([KGS.now(), new Promise(r => setTimeout(r, 5000))])]); }catch(e){}   /* kirim perubahan terakhir ke cloud sebelum keluar */
   try{ if(window.stPushOff) await window.stPushOff(false); }catch(e){}   /* lepas token push perangkat ini selagi masih login */
   try{ const { a, auth } = await init(); await auth.signOut(a); }catch(e){}
   try{ const SL = nativePlug("SocialLogin"); if(SL) await SL.logout({ provider: "google" }); }catch(e){}
@@ -6104,7 +6114,7 @@ A.deleteAccount = async () => {
   /* 3) hapus akun dari Firebase Authentication */
   try{ await auth.deleteUser(u); }
   catch(e){ console.error("[hapus akun] deleteUser gagal:", e); try{ SY.start(uid); }catch(x){} try{ KGS.start(uid); }catch(x){} throw new Error("fail"); }
-  ["st_sync_acc_" + uid, "st_sync_un_" + uid, "st_sync_ph_" + uid, "st_sync_h", "st_sync_ts", "st_sync_uid", "st_sync_kg"].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  ["st_sync_acc_" + uid, "st_sync_un_" + uid, "st_sync_ph_" + uid, "st_sync_h", "st_sync_ts", "st_sync_uid", "st_sync_kg", "st_sync_kgb", "st_sync_mmb"].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
   try{ await auth.signOut(a); }catch(e){}
   try{ if(SL) await SL.logout({ provider: "google" }); }catch(e){}
   A.error = null; emit();
@@ -6214,17 +6224,189 @@ A.clearPhoto = async () => {
   try{ localStorage.removeItem(PROF.phKey(u.uid)); }catch(e){}
   if(A.user && A.user.uid === u.uid){ A.photo = null; A.photoUid = u.uid; emit(); }
 };
+/* ===== GABUNG DATA KEUANGAN DAN MEMO ANTAR PERANGKAT =====
+   Dulu seluruh data dianggap satu nilai ("yang lebih baru menang"), sehingga catatan bisa tertimpa. Sekarang digabung per catatan.
+   "base" = sidik tiap catatan di perangkat ini saat terakhir tersinkron (hanya di perangkat: st_sync_kgb dan st_sync_mmb). Dengan itu bisa dibedakan
+   catatan yang ditambah, diubah, atau dihapus. Penanda hapus ikut disimpan di awan (Keuangan: kolom del di kg_db; Memo: kv.cn_del).
+   Aturan aman: catatan hanya dihapus bila memang dihapus pengguna; bila ragu, dipertahankan. */
+const MG = (() => {
+  const DEL_MAX = 1500;
+  const hs = s => { let h = 5381; for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ":" + (h >>> 0).toString(36); };
+  const stable = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((r, x) => { r[x] = v[x]; return r; }, {}) : v);
+  const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+  const obj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+  const add = (map, key, rec, hash) => { if(map.has(key)) key += "|" + hash(rec); map.set(key, rec); };
+  const cut = del => { const k = Object.keys(del); k.slice(0, Math.max(0, k.length - DEL_MAX)).forEach(x => { delete del[x]; }); return del; };
+  const sig = (map, hash) => Array.from(map.keys()).sort().map(k => k + "=" + hash(map.get(k))).join("\n");
+
+  /* gabung dua kumpulan catatan. base: {h:{kunci:sidik}} atau null. cdel: penanda hapus dari awan. pick: memutuskan bila dua-duanya berbeda. */
+  function join(L, C, base, cdel, hash, pick, older){
+    const out = new Map(), gone = [], keys = new Set([...L.keys(), ...C.keys()]);
+    keys.forEach(k => {
+      const l = L.get(k), c = C.get(k), synced = !!base && has(base.h, k), b = synced ? base.h[k] : "";
+      if(l !== undefined && c !== undefined){
+        const hl = hash(l), hc = hash(c);
+        if(hl === hc) out.set(k, l);
+        else if(synced && hl === b){ out.set(k, c); if(older) older(out, k, l, c); }   /* hanya awan yang berubah */
+        else if(synced && hc === b) out.set(k, l);                                     /* hanya perangkat ini yang berubah */
+        else out.set(k, pick(out, k, l, c));
+      }else if(l !== undefined){
+        if(synced && has(cdel, k) && hash(l) === b) gone.push(k);   /* dihapus di perangkat lain, di sini tidak diubah */
+        else out.set(k, l);                                          /* baru di sini, diubah di sini, atau hilang dari awan tanpa dihapus */
+      }else{
+        if(synced && hash(c) === b) gone.push(k);                    /* dihapus di perangkat ini */
+        else out.set(k, c);
+      }
+    });
+    return {out, gone};
+  }
+
+  /* ---------- Keuangan ---------- */
+  const KINDS = ["w", "t", "g", "cc", "ci"];
+  function finParse(raw){
+    try{ const d = JSON.parse(raw); return d && d.v === 1 && Array.isArray(d.w) && Array.isArray(d.t) ? d : null; }catch(e){ return null; }
+  }
+  const finHash = r => hs(stable(r));
+  function finMap(d){
+    const m = new Map();
+    KINDS.forEach(p => (Array.isArray(d[p]) ? d[p] : []).forEach(r => { if(r && typeof r === "object") add(m, p + ":" + (r.id || "#" + finHash(r)), r, finHash); }));
+    Object.keys(obj(d.bu)).forEach(c => add(m, "bu:" + c, {c, v:d.bu[c]}, finHash));
+    return m;
+  }
+  function finBase(raw){
+    const d = finParse(raw); if(!d) return null;
+    const h = {}, s = {};
+    finMap(d).forEach((r, k) => { h[k] = finHash(r); if(k.indexOf("g:") === 0) s[k] = +r.s || 0; });
+    return {h, s};
+  }
+  const pristine = w => !!w && w.n === "Tunai" && !+w.b;
+  /* hasil "Reset semua catatan keuangan" di menu: kosong dengan satu dompet baru yang belum pernah tersinkron */
+  const isReset = (d, base) => !!base && Object.keys(base.h).length > 0 && !d.t.length && !(d.g || []).length && !(d.cc || []).length && !(d.ci || []).length &&
+    !Object.keys(obj(d.bu)).length && d.w.length === 1 && pristine(d.w[0]) && d.w[0].id !== "w1" && !has(base.h, "w:" + d.w[0].id);
+  /* o: {base, localNewer, preferCloud} -> {bad} atau {local, cloud}: teks baru untuk perangkat / awan, null bila tidak perlu ditulis */
+  function finance(lraw, craw, o){
+    const ld = lraw === null ? null : finParse(lraw);
+    const cd = craw === null ? null : finParse(craw);
+    if(craw !== null && !cd) return {bad:true};
+    if(!ld) return {local:craw, cloud:null};
+    if(!cd) return {local:null, cloud:lraw};
+    const base = o.base, L = finMap(ld), C = finMap(cd), cdel = obj(cd.del), del = Object.assign({}, obj(ld.del), cdel);
+    let out, gone;
+    if(isReset(ld, base)){
+      out = L; gone = Array.from(C.keys()).concat(Object.keys(base.h)).filter(k => !L.has(k));
+    }else{
+      const pick = (m, k, l, c) => {
+        if(k.indexOf("w:") === 0 && pristine(l) !== pristine(c)) return pristine(l) ? c : l;
+        const newer = !o.preferCloud && o.localNewer ? l : c;
+        /* tabungan ditambah di dua perangkat: kedua tambahan dihitung */
+        if(k.indexOf("g:") === 0 && base && has(base.s, k)) return Object.assign({}, newer, {s:Math.max(0, (+l.s || 0) + (+c.s || 0) - base.s[k])});
+        return newer;
+      };
+      const r = join(L, C, base, cdel, finHash, pick, null); out = r.out; gone = r.gone;
+      /* dompet bawaan di perangkat baru, padahal akun sudah punya dompet "Tunai" lain: satukan supaya tidak dobel */
+      const w1 = L.get("w:w1");
+      if(pristine(w1) && !C.has("w:w1") && (!base || !has(base.h, "w:w1") || has(cdel, "w:w1"))){
+        const to = cd.w.find(w => w && w.id !== "w1" && w.n === "Tunai" && out.has("w:" + w.id));
+        const txs = Array.from(out).filter(([k, r2]) => k.indexOf("t:") === 0 && (r2.w === "w1" || r2.w2 === "w1"));
+        const clash = to && txs.some(([, r2]) => r2.k === "tf" && (r2.w === to.id || r2.w2 === to.id));
+        if(to && !clash){
+          txs.forEach(([k, r2]) => out.set(k, Object.assign({}, r2, r2.w === "w1" ? {w:to.id} : null, r2.w2 === "w1" ? {w2:to.id} : null)));
+          out.delete("w:w1"); gone.push("w:w1");
+        }else if(!txs.length && !base && cd.w.length){ out.delete("w:w1"); gone.push("w:w1"); }
+      }
+    }
+    /* catatan tidak boleh menunjuk dompet atau kategori yang hilang: kembalikan yang masih dipakai */
+    const back = k => { if(out.has(k)) return; const r = L.get(k) || C.get(k); if(r) out.set(k, r); };
+    Array.from(out).forEach(([k, r]) => {
+      if(k.indexOf("t:") !== 0) return;
+      back("w:" + r.w); if(r.k === "tf") back("w:" + r.w2);
+      if(typeof r.c === "string" && r.c.indexOf("c_") === 0) back((r.k === "in" ? "ci:" : "cc:") + r.c);
+    });
+    if(!Array.from(out.keys()).some(k => k.indexOf("w:") === 0)) out.set("w:w1", L.get("w:" + (ld.w[0] || {}).id) || cd.w[0] || {id:"w1", n:"Tunai", t:"cash", b:0});
+    gone.forEach(k => { del[k] = 1; });
+    out.forEach((r, k) => { delete del[k]; });
+    const d = Object.assign({}, cd, ld, {v:1, w:[], t:[], g:[], cc:[], ci:[], bu:{}});
+    out.forEach((r, k) => { const p = k.slice(0, k.indexOf(":")); if(p === "bu") d.bu[r.c] = r.v; else d[p].push(r); });
+    cut(del); if(Object.keys(del).length) d.del = del; else delete d.del;
+    const text = JSON.stringify(d), s = sig(out, finHash);
+    const sameCloud = s === sig(C, finHash) && stable(Object.keys(del).sort()) === stable(Object.keys(cdel).sort());
+    return {local:s === sig(L, finHash) ? null : text, cloud:sameCloud ? null : text};
+  }
+
+  /* ---------- Memo ---------- */
+  function memoParse(raw){ try{ const a = JSON.parse(raw); return Array.isArray(a) ? a.filter(n => n && typeof n.id === "string" && typeof n.b === "string") : null; }catch(e){ return null; } }
+  /* alarm yang waktunya sudah lewat dianggap mati, supaya pembersihan otomatis tidak terhitung sebagai perubahan */
+  const memoHash = now => n => hs(JSON.stringify([String(n.t || ""), n.b, n.c | 0, !!n.p, +n.a > now ? +n.a : 0]));
+  function memoMap(a, hash){ const m = new Map(); a.forEach(n => add(m, n.id, n, hash)); return m; }
+  function memoBase(raw, now){
+    const a = memoParse(raw); if(!a) return null;
+    const hash = memoHash(now), h = {}; memoMap(a, hash).forEach((n, k) => { h[k] = hash(n); });
+    return {h};
+  }
+  const textOf = n => String(n.t || "") + "\n" + n.b;
+  /* versi yang kalah tetapi isinya berbeda disimpan sebagai catatan salinan, supaya tidak ada tulisan yang hilang */
+  function keepCopy(out, lose, win){
+    if(textOf(lose) === textOf(win)) return;
+    const id = String(lose.id).split("~")[0] + "~" + hs(textOf(lose)).replace(":", "-");
+    const t = String(lose.t || "").replace(/ ?\(salinan\)$/, "");
+    if(!out.has(id)) out.set(id, Object.assign({}, lose, {id, t:(t.slice(0, 70) + " (salinan)").trim(), a:0, k:0}));
+  }
+  /* o: {base, preferCloud, now} -> {bad} atau {local, cloud, del, cancel:[nomor alarm yang harus dimatikan di perangkat ini]} */
+  function memo(lraw, craw, delraw, o){
+    const la = lraw === null ? null : memoParse(lraw), ca = craw === null ? null : memoParse(craw);
+    if(craw !== null && !ca) return {bad:true};
+    let cdel = {}; try{ cdel = obj(JSON.parse(delraw || "{}")); }catch(e){}
+    if(!la) return {local:craw, cloud:null, del:null, cancel:[]};
+    if(!ca) return {local:null, cloud:lraw, del:JSON.stringify(cdel), cancel:[]};
+    const now = o.now, hash = memoHash(now), L = memoMap(la, hash), C = memoMap(ca, hash), copies = new Map();
+    const pick = (m, k, l, c) => {
+      if(o.preferCloud) return c;
+      const win = (+c.u || 0) > (+l.u || 0) ? c : l;
+      keepCopy(copies, win === c ? l : c, win);
+      return win;
+    };
+    /* awan "mundur" (mis. perangkat dengan aplikasi lama mengunggah versi usang): versi yang lebih baru di sini ikut disimpan */
+    const older = (m, k, l, c) => { if((+c.u || 0) < (+l.u || 0)) keepCopy(copies, l, c); };
+    const r = join(L, C, o.base, cdel, hash, pick, older), out = r.out;
+    copies.forEach((n, k) => { if(!out.has(k)) out.set(k, n); });
+    const del = Object.assign({}, cdel); r.gone.forEach(k => { del[k] = 1; }); out.forEach((n, k) => { delete del[k]; }); cut(del);
+    /* dua alarm dari perangkat berbeda tidak boleh memakai nomor yang sama */
+    const used = new Set(), order = Array.from(out.keys()).sort((x, y) => (L.has(y) ? 1 : 0) - (L.has(x) ? 1 : 0)); let free = 1;
+    const taken = new Set(Array.from(out.values()).map(n => +n.k || 0));
+    order.forEach(k => {
+      const n = out.get(k); if(!(+n.a > now) || !(+n.k > 0)) return;
+      if(used.has(+n.k)){ while(taken.has(free)) free++; taken.add(free); out.set(k, Object.assign({}, n, {k:free})); used.add(free); }
+      else used.add(+n.k);
+    });
+    const list = Array.from(out.values()), text = JSON.stringify(list), deltext = JSON.stringify(del);
+    const full = map => Array.from(map.keys()).sort().map(k => k + "=" + hash(map.get(k)) + "," + (+map.get(k).a > now ? map.get(k).k : 0)).join("\n");
+    const cancel = la.filter(n => +n.a > now && +n.k > 0 && !list.some(x => +x.a > now && +x.k === +n.k && x.id === n.id && +x.a === +n.a)).map(n => +n.k).filter(k => !used.has(k));
+    const sameCloud = full(out) === full(C) && stable(Object.keys(del).sort()) === stable(Object.keys(cdel).sort());
+    return {local:full(out) === full(L) ? null : text, cloud:sameCloud ? null : text, del:deltext, cancel};
+  }
+
+  /* tulis ke perangkat hanya saat menu pemilik data tidak terbuka (di tab mana pun): menu yang terbuka menyimpan salinannya sendiri dan bisa menimpa */
+  const isOpen = id => { try{ return curMenu === id && !!document.getElementById("frame"); }catch(e){ return false; } };
+  async function whenFree(id, fn){
+    if(isOpen(id)) return false;
+    let L = null; try{ L = navigator.locks; }catch(e){}
+    if(!L) return fn();
+    return L.request("st-menu-" + id, {ifAvailable:true}, lock => lock && !isOpen(id) ? fn() : false);
+  }
+  return {hs, finance, finBase, memo, memoBase, whenFree};
+})();
 /* ===== SINKRON DATA KE AKUN GOOGLE (database cloud) =====
    Seluruh data aplikasi di localStorage (pengaturan, riwayat, hasil semua menu) disimpan di satu dokumen: users/{uid}.
-   Cuma jalan saat sudah masuk dan online. Tanpa masuk, aplikasi memakai localStorage seperti biasa. */
+   Cuma jalan saat sudah masuk dan online. Tanpa masuk, aplikasi memakai localStorage seperti biasa.
+   Memo (cn_notes) tidak ikut aturan "yang lebih baru menang": digabung per catatan (lihat MG), disimpan di kv.cn_notes + kv.cn_del. */
 const SY = (() => {
-  const EX = /^(firebase:|st_applock$|st_sync_|kg_db$|kg_ts$|kg_lock$|an_lock$|tt_snaps$|sp_saran_queue$|asd_livepos$|asd_livemini$|asd_sidepos$|asd_side$|kh_side$|kh_sideopen$)/;
-  const M_H = "st_sync_h", M_TS = "st_sync_ts", M_UID = "st_sync_uid", MAXTOT = 880000, EVERY = 20000;
+  const EX = /^(firebase:|st_applock$|st_sync_|kg_db$|kg_ts$|kg_lock$|an_lock$|cn_notes$|cn_del$|tt_snaps$|sp_saran_queue$|asd_livepos$|asd_livemini$|asd_sidepos$|asd_side$|kh_side$|kh_sideopen$)/;
+  const M_H = "st_sync_h", M_TS = "st_sync_ts", M_UID = "st_sync_uid", MB = "st_sync_mmb", MAXTOT = 880000, EVERY = 20000;
   const rd = k => { try{ return JSON.parse(localStorage.getItem(k) || "{}") || {}; }catch(e){ return {}; } };
   const wr = (k, o) => { try{ localStorage.setItem(k, JSON.stringify(o)); }catch(e){} };
   const hs = s => { let h = 5381; for(let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ":" + (h >>> 0).toString(36); };
   const ek = k => encodeURIComponent(k).replace(/\./g, "%2E");
-  let fs = null, db = null, uid = null, merged = false, busy = false, again = false, timer = 0, seen = {};
+  let fs = null, db = null, uid = null, merged = false, busy = false, again = false, timer = 0, seen = {}, mbig = "", wantMemo = false;
   const set = v => { if(A.sync !== v){ A.sync = v; emit(); } };
   async function lib(){
     if(fs) return;
@@ -6251,7 +6433,7 @@ const SY = (() => {
   async function push(local, force){
     const h = rd(M_H), ts = rd(M_TS), now = Date.now(), ops = [];
     Object.keys(local).forEach(k => { if(h[k] !== hs(local[k]) || (force && force.has(k))) ops.push({ k, v: local[k], t: ts[k] || now }); });
-    Object.keys(h).forEach(k => { if(!(k in local) && gone(k)) ops.push({ k, d: true, t: ts[k] || now }); });
+    Object.keys(h).forEach(k => { if(!EX.test(k) && !(k in local) && gone(k)) ops.push({ k, d: true, t: ts[k] || now }); });
     if(!ops.length) return 0;
     const kv = {};
     ops.forEach(o => { kv[ek(o.k)] = o.d ? { d: true, t: o.t, v: fs.deleteField() } : { v: o.v, t: o.t }; });
@@ -6282,6 +6464,48 @@ const SY = (() => {
     wr(M_H, h); wr(M_TS, ts);
     return { applied, force };
   }
+  /* ---------- Memo: gabung per catatan ---------- */
+  const mraw = () => localStorage.getItem("cn_notes");
+  const mbase = () => { const b = rd(MB); return b.uid === uid && b.h ? b : null; };
+  function msave(text){
+    const b = MG.memoBase(text, Date.now());
+    try{ if(b) localStorage.setItem(MB, JSON.stringify({ uid, raw: hs(text), h: b.h })); else localStorage.removeItem(MB); }catch(e){ try{ localStorage.removeItem(MB); }catch(x){} }
+  }
+  const mdirty = () => { const v = mraw(); if(v === null) return false; const x = hs(v); if(x === mbig) return false; const b = mbase(); return !b || b.raw !== x; };
+  async function memo(){
+    const me = uid; wantMemo = false;
+    try{
+      const before = mraw(); if(before === null) localStorage.removeItem(MB);
+      const room = MAXTOT - Object.entries(scan()).reduce((n, [k, v]) => n + k.length + v.length, 0);
+      if(before !== null && before.length > room){ mbig = hs(before); console.warn("sync: memo terlalu besar, tidak disinkronkan"); return true; }
+      let o = null, lv = null;
+      await fs.runTransaction(db, async tx => {
+        const snap = await tx.get(ref()), kv = snap.exists() ? (snap.data().kv || {}) : {};
+        const c = kv[ek("cn_notes")] || {}, d = kv[ek("cn_del")] || {};
+        const cv = !c.d && typeof c.v === "string" ? c.v : null, dv = !d.d && typeof d.v === "string" ? d.v : null;
+        lv = mraw();
+        const b = lv === null ? null : mbase(), old = rd(M_H).cn_notes;   /* old: sidik dari cara sinkron lama */
+        o = MG.memo(lv, cv, dv, { base: b, preferCloud: !b && lv !== null && old === hs(lv), now: Date.now() });
+        if(o.bad || o.cloud === null) return;
+        if(o.cloud.length + (o.del || "").length > room){ o.big = true; return; }
+        const t = Math.max(Date.now(), (+c.t || 0) + 1), no = fs.deleteField();
+        tx.set(ref(), { kv: { [ek("cn_notes")]: { v: o.cloud, t, d: no }, [ek("cn_del")]: { v: o.del, t, d: no } }, u: Date.now() }, { merge: true });
+      });
+      if(uid !== me || !o) return true;
+      if(o.bad) return false;
+      if(o.big){ if(lv !== null) mbig = hs(lv); console.warn("sync: memo terlalu besar, tidak disinkronkan"); return true; }
+      let done = false;
+      if(o.local !== null) done = await MG.whenFree("catatan", () => {
+        if(uid !== me || mraw() !== lv) return false;
+        localStorage.setItem("cn_notes", o.local); msave(o.local);
+        const N = window.stNativeAlarm;
+        if(N && N.available && N.available()) o.cancel.forEach(k => { try{ Promise.resolve(N.cancel(900000 + k)).catch(() => {}); }catch(e){} });
+        return true;
+      });
+      if(!done && uid === me){ if(lv !== null) msave(lv); if(mraw() !== lv) again = true; }
+      return true;
+    }catch(e){ console.warn("sync memo gagal:", e && (e.code || e.message)); return false; }
+  }
   async function run(){
     if(busy){ again = true; return; }
     if(!uid) return; busy = true;
@@ -6293,12 +6517,13 @@ const SY = (() => {
         const prevUid = localStorage.getItem(M_UID), first = prevUid !== uid;
         let wiped = false;
         /* pindah ke akun LAIN di perangkat yang sama: buang data lokal milik akun sebelumnya (masih aman di cloud-nya) supaya tidak bocor ke akun ini */
-        if(first && prevUid){ Object.keys(scan()).forEach(k => { try{ localStorage.removeItem(k); }catch(e){} }); wiped = true; }
+        if(first && prevUid){ Object.keys(scan()).concat("cn_notes", "cn_del", MB).forEach(k => { try{ localStorage.removeItem(k); }catch(e){} }); wiped = true; }
         if(first){ wr(M_H, {}); wr(M_TS, {}); try{ localStorage.setItem(M_UID, uid); }catch(e){} seen = {}; }
         mark(scan(), first);
         const r = await merge(first);
         await push(scan(), r.force);
-        merged = true; set("ok");
+        merged = true;
+        set(await memo() ? "ok" : "err");
         if(r.applied || wiped){
           let t = 0; try{ t = wiped ? 0 : (+sessionStorage.getItem("st_sync_rl") || 0); }catch(e){}
           if(Date.now() - t > 20000){ try{ sessionStorage.setItem("st_sync_rl", String(Date.now())); }catch(e){} const recOn = () => { try{ const f = document.getElementById("frame"), w = f && f.contentWindow; return !!(w && w.stRecActive && w.stRecActive()); }catch(e){ return false; } }; const go = () => { if((window.stConsentOpen && window.stConsentOpen()) || recOn()) setTimeout(go, 700); else location.reload(); }; go(); }
@@ -6306,7 +6531,9 @@ const SY = (() => {
       } else {
         const local = scan(); mark(local, false);
         const n = await push(local, null);
-        if(n){ set("sync"); set("ok"); } else set("ok");
+        if(n) set("sync");
+        const ok = wantMemo || mdirty() ? await memo() : true;
+        set(ok ? "ok" : "err");
       }
     }catch(e){ console.warn("sync gagal:", e && (e.code || e.message)); set(navigator.onLine === false ? "off" : "err"); }
     finally{ busy = false; if(again){ again = false; setTimeout(() => { if(uid) run(); }, 300); } }
@@ -6316,60 +6543,79 @@ const SY = (() => {
     if(uid === u) return; stop(); uid = u; merged = false; seen = {};
     run(); timer = setInterval(tick, EVERY);
   }
-  function stop(){ if(timer) clearInterval(timer); timer = 0; uid = null; merged = false; set(""); }
-  addEventListener("online", tick);
+  function stop(){ if(timer) clearInterval(timer); timer = 0; uid = null; merged = false; mbig = ""; wantMemo = false; set(""); }
   document.addEventListener("visibilitychange", () => { if(document.hidden) tick(); });
   addEventListener("pagehide", tick);
-  return { start, stop, now: async () => { if(uid && merged && navigator.onLine !== false) await Promise.race([run(), new Promise(r => setTimeout(r, 5000))]); } };
+  return { start, stop, pull: () => { if(uid){ wantMemo = true; run(); } }, now: async () => { if(uid && merged && navigator.onLine !== false) await Promise.race([run(), new Promise(r => setTimeout(r, 5000))]); } };
 })();
 /* ===== SINKRON KEUANGAN: dokumen terpisah users/{uid}/data/keuangan =====
    Menu Keuangan (kg_db) tidak ikut sinkron umum di atas (dikecualikan lewat EX) supaya punya jatah ukuran dokumen sendiri.
-   Isi dokumen: { v: teks JSON kg_db, t: waktu perubahan terakhir (ms), u: waktu unggah }. Yang lebih baru menang (sama seperti sinkron umum).
+   Isi dokumen: { v: teks JSON kg_db, t: waktu perubahan terakhir (ms), u: waktu unggah }.
+   Setiap sinkron: baca awan, gabungkan per catatan (lihat MG), tulis hasilnya, semuanya dalam satu transaksi.
    Waktu perubahan lokal ada di localStorage "kg_ts" (ditulis menu Keuangan setiap menyimpan). Menu memanggil window.parent.satuTitikAuth.kgSync().
    Migrasi: bila dokumen baru belum ada, salinan lama di users/{uid}.kv["kg_db"] dipindahkan lalu dihapus dari sana. */
 const KGS = (() => {
-  const M = "st_sync_kg", KV = encodeURIComponent("kg_db"), MAXB = 900000, EVERY = 20000;
+  const M = "st_sync_kg", BK = "st_sync_kgb", KV = encodeURIComponent("kg_db"), MAXB = 900000, EVERY = 20000;
   const rd = k => { try{ return JSON.parse(localStorage.getItem(k) || "{}") || {}; }catch(e){ return {}; } };
   const wr = (k, o) => { try{ localStorage.setItem(k, JSON.stringify(o)); }catch(e){} };
   const sv = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
+  const rm = (...k) => { try{ k.forEach(x => localStorage.removeItem(x)); }catch(e){} };
   const bytes = s => { try{ return new TextEncoder().encode(s).length; }catch(e){ return s.length * 3; } };
-  let uid = null, merged = false, busy = false, again = false, timer = 0;
+  let uid = null, merged = false, busy = false, again = false, timer = 0, big = "";
+  const raw = () => localStorage.getItem("kg_db");
   const lt = () => +localStorage.getItem("kg_ts") || +(rd("st_sync_ts").kg_db) || 0;
-  const synced = () => { const x = rd(M); return x.uid === uid ? (+x.t || 0) : 0; };
-  const dirty = () => localStorage.getItem("kg_db") !== null && lt() > synced();
+  const base = () => { const b = rd(BK); return b.uid === uid && b.h ? b : null; };
+  function saveBase(text){
+    const b = MG.finBase(text);
+    try{ if(b) localStorage.setItem(BK, JSON.stringify({ uid, raw: MG.hs(text), h: b.h, s: b.s })); else localStorage.removeItem(BK); }catch(e){ rm(BK); }
+  }
+  const dirty = () => { const v = raw(); if(v === null) return false; const x = MG.hs(v); if(x === big) return false; const b = base(); return !b || b.raw !== x; };
   async function run(){
     if(!uid) return "nologin";
     if(busy){ again = true; return "busy"; }
-    busy = true;
+    busy = true; const me = uid;
     try{
       if(navigator.onLine === false) return "off";
+      const before = raw();
+      if(before === null) rm(BK, M);   /* data di perangkat memang kosong: jangan dianggap "dihapus" */
+      else if(bytes(before) > MAXB || MG.hs(before) === big){ merged = true; return "big"; }
       const { m, db } = await A.getDb();
-      const ref = m.doc(db, "users", uid, "data", "keuangan");
-      let need = false, legacy = false;
-      if(!merged){
-        const local = localStorage.getItem("kg_db"), l = lt();
-        let cv = null, ct = 0;
-        const snap = await m.getDoc(ref);
+      const ref = m.doc(db, "users", me, "data", "keuangan"), uref = m.doc(db, "users", me);
+      let o = null, lv = null, t = 0;
+      await m.runTransaction(db, async tx => {
+        const snap = await tx.get(ref); let cv = null, ct = 0, legacy = false;
         if(snap.exists()){ const d = snap.data(); if(typeof d.v === "string"){ cv = d.v; ct = +d.t || 0; } }
         else {
-          const us = await m.getDoc(m.doc(db, "users", uid)), e = us.exists() ? ((us.data().kv || {})[KV]) : null;
+          const us = await tx.get(uref), e = us.exists() ? ((us.data().kv || {})[KV]) : null;
           if(e && !e.d && typeof e.v === "string"){ cv = e.v; ct = +e.t || 0; legacy = true; }
         }
-        if(cv !== null){
-          if(local === null || (cv !== local && ct > l)){ sv("kg_db", cv); sv("kg_ts", String(ct)); wr(M, { uid, t: ct }); need = legacy; }
-          else if(cv === local){ const t = Math.max(l, ct); sv("kg_ts", String(t)); wr(M, { uid, t }); need = legacy; }
-          else need = true;
-        } else need = local !== null;
-      } else need = dirty();
-      if(need){
-        const v = localStorage.getItem("kg_db");
-        if(v !== null){
-          if(bytes(v) > MAXB){ merged = true; return "big"; }
-          let t = lt(); if(!t){ t = Date.now(); sv("kg_ts", String(t)); }
-          await m.setDoc(ref, { v, t, u: Date.now() });
-          wr(M, { uid, t });
-          if(legacy){ try{ await m.setDoc(m.doc(db, "users", uid), { kv: { [KV]: m.deleteField() } }, { merge: true }); }catch(e){} }
+        lv = raw();
+        const b = lv === null ? null : base(), x = rd(M), l = lt();
+        /* tanpa base: perangkat yang belum pernah sinkron, atau tidak berubah sejak sinkron cara lama, mengikuti akun bila ada yang bentrok */
+        o = MG.finance(lv, cv, { base: b, localNewer: l > ct, preferCloud: !b && (x.uid !== me || l <= (+x.t || 0)) });
+        if(o.bad) return;
+        const up = o.cloud !== null ? o.cloud : legacy ? cv : null;
+        t = ct;
+        if(up !== null){
+          if(bytes(up) > MAXB){ o.big = true; return; }
+          t = Math.max(l || Date.now(), ct + 1);
+          tx.set(ref, { v: up, t, u: Date.now() });
+          if(legacy) tx.set(uref, { kv: { [KV]: m.deleteField() } }, { merge: true });
         }
+      });
+      if(uid !== me || !o) return "nologin";
+      if(o.bad) return "err";
+      if(o.big){ if(lv !== null) big = MG.hs(lv); merged = true; return "big"; }
+      let done = false;
+      if(o.local !== null) done = await MG.whenFree("keuangan", () => {
+        if(uid !== me || raw() !== lv) return false;
+        localStorage.setItem("kg_db", o.local); sv("kg_ts", String(t)); saveBase(o.local); wr(M, { uid: me, t });
+        return true;
+      });
+      if(!done && uid === me){
+        /* menu sedang terbuka atau data berubah saat sinkron: base = isi perangkat yang tadi dipakai, hasil gabungan diambil lain waktu */
+        if(lv !== null){ saveBase(lv); wr(M, { uid: me, t: lt() }); }
+        if(raw() !== lv) again = true;
       }
       merged = true; return "ok";
     }catch(e){ console.warn("sync keuangan gagal:", e && (e.code || e.message)); return navigator.onLine === false ? "off" : "err"; }
@@ -6380,17 +6626,24 @@ const KGS = (() => {
     if(uid === u) return; stop();
     /* pindah ke akun LAIN di perangkat yang sama: buang data keuangan lokal milik akun sebelumnya (masih aman di cloud-nya) */
     const owner = rd(M).uid || localStorage.getItem("st_sync_uid");
-    if(owner && owner !== u){ try{ localStorage.removeItem("kg_db"); localStorage.removeItem("kg_ts"); localStorage.removeItem("kg_lock"); }catch(e){} wr(M, {}); }
+    if(owner && owner !== u){ rm("kg_db", "kg_ts", "kg_lock", BK); wr(M, {}); }
     uid = u; merged = false; run(); timer = setInterval(tick, EVERY);
   }
-  function stop(){ if(timer) clearInterval(timer); timer = 0; uid = null; merged = false; }
-  addEventListener("online", tick);
+  function stop(){ if(timer) clearInterval(timer); timer = 0; uid = null; merged = false; big = ""; }
+  /* menu Keuangan menghapus data di perangkat ini saja (lupa PIN): lupakan base supaya akun tidak ikut dikosongkan */
+  addEventListener("storage", e => { if(e.key === "kg_db" && e.newValue === null) rm(BK, M); });
   document.addEventListener("visibilitychange", () => { if(document.hidden) tick(); });
   addEventListener("pagehide", tick);
-  return { start, stop, now: () => run() };
+  return { start, stop, now: () => run(), pull: () => { if(uid) run(); } };
 })();
 A.kgSync = () => KGS.now();   /* dipanggil menu Keuangan (iframe): window.parent.satuTitikAuth.kgSync() -> "ok" | "off" | "big" | "err" | "nologin" | "busy" */
 A.syncNow = () => SY.now();   /* dipanggil menu (iframe) lewat window.parent.satuTitikAuth.syncNow() setelah menyimpan data */
+/* ambil perubahan dari perangkat lain: saat aplikasi dibuka lagi, kembali online, atau menu Keuangan/Memo ditutup */
+let lastPull = 0;
+const pullAll = gap => { if(Date.now() - lastPull < gap) return; lastPull = Date.now(); KGS.pull(); SY.pull(); };
+document.addEventListener("visibilitychange", () => { if(!document.hidden) pullAll(60000); });
+addEventListener("online", () => pullAll(0));
+A.menuClosed = id => { if(id === "keuangan") setTimeout(() => KGS.pull(), 400); if(id === "catatan") setTimeout(() => SY.pull(), 400); };
 let lastUid = null;
 A.onChange(x => {
   try{ if(x.user) KGS.start(x.user.uid); else if(A.ready) KGS.stop(); }catch(e){}
