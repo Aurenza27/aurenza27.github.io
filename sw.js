@@ -1,4 +1,4 @@
-/* Satu Titik - service worker (v4)
+/* Satu Titik - service worker
    Tujuan: aplikasi tetap bisa dibuka tanpa internet, tapi unduhan awal kecil.
    - File inti (index.html, ikon, manifest) disimpan saat pemasangan.
    - Musik (folder media/) diunduh di latar belakang setelah aplikasi terbuka
@@ -6,7 +6,7 @@
    - Berkas menu (assets/menu-*.txt) disimpan di belakang layar setelah aplikasi terbuka
      (halaman mengirim pesan "precache-menus"), supaya semua menu bisa dibuka tanpa internet.
    - Naikkan VERSION setiap kali file inti atau daftar media berubah. */
-const VERSION = "v11";
+const VERSION = "v13";
 const CORE = "satutitik-core-" + VERSION;
 const MEDIA = "satutitik-media-" + VERSION;
 const SDK = "satutitik-sdk-" + VERSION;
@@ -25,10 +25,7 @@ const CORE_FILES = [
   "apple-touch-icon.png",
   "favicon-64.png"
 ];
-const MEDIA_FILES = [
-  "media/musik-medis.mp3",
-  "media/musik-detektif.mp3"
-];
+const MEDIA_FILES = [];   /* tidak ada musik latar yang diunduh lagi */
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -41,7 +38,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => !KEEP.includes(k)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => !KEEP.includes(k) && !k.startsWith("satutitik-fx-")).map(k => caches.delete(k))))   /* satutitik-fx-* milik menu Lari & Jelajah (paket animasi), jangan dihapus */
       .then(() => self.clients.claim())
   );
 });
@@ -168,10 +165,11 @@ async function pageFetch(req){
 }
 
 /* file lain di domain sendiri: pakai cache, perbarui diam-diam di belakang */
-async function swr(req, cacheName){
+async function swr(req, cacheName, evt){
   const c = await caches.open(cacheName);
   const hit = await c.match(req);
   const net = fetch(req).then(r => { if(r && r.status === 200) c.put(req, r.clone()); return r; }).catch(() => null);
+  if(evt) evt.waitUntil(net);
   return hit || (await net) || Response.error();
 }
 
@@ -182,13 +180,15 @@ self.addEventListener("fetch", e => {
 
   /* SDK Firebase dari gstatic: disimpan supaya aplikasi tidak gagal memuat modul saat offline */
   if(url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/")){
-    e.respondWith(swr(req, SDK)); return;
+    e.respondWith(swr(req, SDK, e)); return;
   }
   if(url.origin !== self.location.origin) return;                 /* Firestore, API lain: biarkan lewat */
   if(url.pathname.indexOf("/.well-known/") !== -1) return;        /* assetlinks.json: jangan disimpan */
   if(url.pathname.endsWith("/sw.js")) return;
   /* permintaan jam server (?_st=...): selalu ke jaringan, jangan dijawab atau disimpan cache, supaya header Date-nya asli */
   if(url.searchParams.has("_st")) return;
+  /* paket animasi Fitness (assets/fx/*.bin): sudah disimpan sendiri oleh menu Fitness (cache satutitik-fx-v6), jadi jangan disimpan dobel di sini */
+  if(url.pathname.indexOf("/assets/fx/") !== -1) return;
 
   if(MENU_PATH.test(url.pathname) && req.mode !== "navigate"){
     if(self.location.origin !== "https://localhost") e.respondWith(menuFetch(e));   /* di dalam APK, berkas menu langsung dari aplikasi, tidak lewat cache */
@@ -196,5 +196,5 @@ self.addEventListener("fetch", e => {
   }
   if(url.pathname.indexOf("/media/") !== -1){ e.respondWith(mediaFetch(req)); return; }
   if(req.mode === "navigate" || req.destination === "document"){ e.respondWith(pageFetch(req)); return; }
-  e.respondWith(swr(req, CORE));
+  e.respondWith(swr(req, CORE, e));
 });
