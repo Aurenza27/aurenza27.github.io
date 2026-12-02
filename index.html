@@ -1254,6 +1254,7 @@ h1{font-size:26px;line-height:1.15}
     <button class="sc grp" id="gReset" data-g="reset" type="button"></button>
     <button class="sc grp gfirst" id="gHelp" data-g="help" type="button"></button>
     <button class="sc grp" id="gAbout" data-g="about" type="button"></button>
+    <button class="sc" id="adPrivBtn" type="button" style="display:none"></button>
     <button class="sc grp" id="gDukung" data-g="dukung" type="button"></button>
 <p class="abp" id="dukungNote"></p>
   </div>
@@ -2498,7 +2499,7 @@ function paintHome(){
   document.documentElement.lang = h.lang; Net.paint();
   $("homeSub").textContent = h.sub; $("back").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>'; $("back").setAttribute("aria-label", h.back.replace(/^[\u2039\s]+/, "")); $("back").title = h.back.replace(/^[\u2039\s]+/, "");
   $("gear").setAttribute("aria-label", h.gear); $("gearHome").setAttribute("aria-label", h.gear);
-  paintVer(); $("spFol").textContent = h.fol; $("privLink").textContent = h.priv; if(!$("privacy").hidden) paintPrivacy();
+  paintVer(); try{ window.paintAdPriv && window.paintAdPriv(); }catch(e){} $("spFol").textContent = h.fol; $("privLink").textContent = h.priv; if(!$("privacy").hidden) paintPrivacy();
   const ab = h.ab, T = (id, v) => { $(id).textContent = v; };
   T("abBack", h.back); T("abTitle", ab.title); T("abSub", ab.sub); T("abH1", ab.h1); T("abP1", ab.p1);
   T("abBrand", ab.brand); T("abDonate", "♥ " + (S.lang === "en" ? "Support Us" : "Dukung Kami")); T("abDonateNote", S.lang === "en" ? "Voluntary support. It does not unlock any features." : "Dukungan sukarela, tidak membuka fitur apa pun."); T("abTag", ab.tag); T("abDesc", ab.desc); T("abH2", ab.h2);
@@ -2555,6 +2556,14 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && spOpen()) t
 /* klik di dalam menu (iframe) tidak sampai ke halaman ini, tapi fokus pindah ke iframe */
 addEventListener("blur", () => { setTimeout(() => { const a = document.activeElement; if(spOpen() && a && a.tagName === "IFRAME") togglePanel(false); }, 0); });
 /* menu Tentang: halaman penuh, bukan sub-panel */
+/* Tombol "Pengaturan privasi iklan": hanya muncul di aplikasi Android, dan hanya bila Google UMP menyatakan pintu masuk ini wajib (mis. wilayah EEA/Inggris) */
+window.paintAdPriv = function(){
+  const b = document.getElementById("adPrivBtn"); if(!b) return;
+  const on = typeof window.satuTitikAdPriv === "function";
+  b.style.display = on ? "" : "none";
+  if(on) put("adPrivBtn", "info", S.lang === "en" ? "Ad privacy settings" : "Pengaturan privasi iklan");
+};
+document.addEventListener("click", e => { const b = e.target && e.target.closest && e.target.closest("#adPrivBtn"); if(b && typeof window.satuTitikAdPriv === "function"){ try{ window.satuTitikAdPriv(); }catch(x){} } });
 function paintVer(){ const v = (S.lang === "en" ? "Version " : "Versi ") + (window.satuTitikVer || "1.0.0"); $("spVer").textContent = v; $("abVer").textContent = v; }
 function openAbout(){ paintVer(); togglePanel(false); $("about").hidden = false; $("about").querySelector(".abscroll").scrollTop = 0; $("abBack").focus({preventScroll:true}); }
 function closeAbout(){ $("about").hidden = true; }
@@ -2562,7 +2571,7 @@ $("abBack").addEventListener("click", closeAbout);
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("about").hidden) closeAbout(); });
 /* ===== Kebijakan Privasi: halaman penuh seperti Tentang, dibuka dari tulisan di kaki beranda ===== */
 const PV = {
-  id:{ t:"Kebijakan Privasi", sub:"Satu Titik", upd:"Terakhir diperbarui: 26 November 2026", back:"‹ Beranda", secs:[
+  id:{ t:"Kebijakan Privasi", sub:"Satu Titik", upd:"Terakhir diperbarui: 2 Desember 2026", back:"‹ Beranda", secs:[
     {h:"1. Pendahuluan", p:["Satu Titik adalah aplikasi yang dikembangkan oleh Aurenza27 (“kami”). Kebijakan ini menjelaskan data apa yang diproses, untuk apa, dan pilihan yang kamu miliki saat memakai aplikasi ini. Aurenza27 bertindak sebagai pengendali data pribadi untuk aplikasi ini. Kami memproses datamu atas dasar persetujuanmu dan untuk menjalankan fitur yang kamu pilih, sesuai peraturan perlindungan data pribadi yang berlaku di Indonesia, termasuk Undang-Undang Pelindungan Data Pribadi (UU PDP). Dengan memakai aplikasi, kamu menyetujui kebijakan ini."]},
     {h:"2. Data yang kami proses", p:["Tanpa masuk akun:"], l:["Pengaturan, riwayat, dan hasil menu (misalnya nama dan tanggal lahir yang kamu ketik, data BMI dan kehamilan, data turnamen, serta aktivitas olahraga beserta rute GPS yang kamu rekam di menu Lari & Jelajah) disimpan di perangkatmu sendiri.","Data ini tidak dikirim ke server kami selama kamu tidak masuk akun."]},
     {p:["Lokasi (menu Lari & Jelajah):"], l:["Lokasi GPS hanya dibaca saat kamu menekan Mulai di menu Lari & Jelajah, termasuk ketika layar terkunci atau aplikasi berada di latar belakang (notifikasi tampil selama merekam), dan berhenti saat kamu menjeda, menyelesaikan, atau menutup menu. Izin lokasi diminta oleh perangkatmu dan bisa kamu cabut kapan saja.","Jumlah langkah dibaca dari sensor langkah HP (izin Aktivitas Fisik) hanya saat merekam di aplikasi Android, dan hanya dipakai untuk memeriksa kewajaran jarak. Angkanya tidak ditampilkan atau disimpan di riwayat aktivitas.","Rute disimpan di perangkatmu sebagai bagian riwayat aktivitas. Rute ikut tersalin ke akunmu hanya bila kamu masuk akun dan sinkronisasi aktif.","Impor GPX/TCX (opsional): kamu memilih sendiri file latihan dari perangkatmu, misalnya hasil ekspor dari jam olahraga atau aplikasi olahraga lain. File dibaca dan diproses di perangkat, tidak diunggah ke server, dan salinan filenya tidak disimpan. Yang tersimpan hanya aktivitas hasil impor (rute, waktu, jarak, dan untuk Hiking, ketinggian) di riwayat aktivitas, diperlakukan sama seperti rute hasil rekamanmu. Data detak jantung di dalam file tidak dibaca.","Pusat Kesehatan Perangkat / Health Connect (opsional, hanya aplikasi Android): hanya saat kamu menekan Impor dari Pusat Kesehatan Perangkat dan memberi izin, aplikasi membaca latihan lari, jalan, sepeda, dan hiking dari 30 hari terakhir (jenis, judul, waktu mulai dan selesai, serta rute GPS). Rute buatan aplikasi lain memerlukan persetujuanmu satu per satu lewat dialog sistem. Aplikasi hanya membaca dan tidak menulis ke Pusat Kesehatan Perangkat; aplikasi tidak membaca detak jantung, langkah, tidur, atau data kesehatan lain, dan tidak membaca di latar belakang. Data yang diimpor disimpan sebagai riwayat aktivitas di perangkatmu dan ikut tersalin ke akunmu hanya bila kamu masuk akun dan sinkronisasi aktif. Data dari Pusat Kesehatan Perangkat tidak dijual, tidak dipakai untuk iklan, dan tidak dibagikan kepada pihak lain selain penyimpanan akun cloud yang dijelaskan di sini. Kamu bisa mencabut izin kapan saja lewat pengaturan Pusat Kesehatan Perangkat atau pengaturan aplikasi, dan menghapus aktivitas hasil impor dari riwayat."]},
@@ -2582,7 +2591,7 @@ const PV = {
     {p:["Laporkan Bug:"], l:["Laporan yang kamu tulis dikirim ke pengelola lewat layanan formulir pihak ketiga yang sama dengan Kotak Saran, bersama info perangkat (versi aplikasi, platform, ukuran layar, bahasa, status online, dan jenis browser). Tidak perlu masuk akun, dan jangan menulis kata sandi atau data pribadi yang sensitif. Bila sedang offline, laporan disimpan sementara di perangkatmu sampai berhasil terkirim."]},
     {p:["Kotak Saran:"], l:["Pesan yang kamu tulis dikirim ke pengelola lewat layanan formulir pihak ketiga. Tidak perlu masuk akun, dan sebaiknya jangan menulis data pribadi yang sensitif. Bila sedang offline, pesan disimpan sementara di perangkatmu sampai berhasil terkirim."]},
     {p:["Pengecekan koneksi dan waktu:"], l:["Aplikasi mengirim permintaan sederhana ke server publik (beberapa penyedia layanan waktu dan jaringan) untuk mengecek koneksi internet dan jam. Permintaan ini tidak berisi data pribadimu, tetapi seperti permintaan internet lainnya, alamat IP perangkat terlihat oleh server tersebut."]},
-    {p:["Iklan (aplikasi Android):"], l:["Aplikasi Android (APK maupun Google Play) menampilkan iklan banner dan iklan layar penuh dari Google AdMob. Versi web tidak menampilkan iklan.","Jaringan iklan dapat memproses ID iklan perangkat, alamat IP, jenis perangkat, dan interaksi dengan iklan untuk menampilkan serta mengukur iklan. Pada wilayah yang mewajibkan, kamu akan diminta persetujuan terlebih dahulu.","Kamu dapat mengatur atau mereset ID iklan, dan membatasi personalisasi iklan, lewat pengaturan perangkat."]},
+    {p:["Iklan (aplikasi Android):"], l:["Aplikasi Android (APK maupun Google Play) menampilkan iklan banner dan iklan layar penuh dari Google AdMob. Versi web tidak menampilkan iklan.","Jaringan iklan dapat memproses ID iklan perangkat, alamat IP, jenis perangkat, dan interaksi dengan iklan untuk menampilkan serta mengukur iklan. Pada wilayah yang mewajibkan, kamu akan diminta persetujuan terlebih dahulu, dan bisa mengubah pilihan itu kapan saja lewat Pengaturan > Pengaturan privasi iklan.","Kamu dapat mengatur atau mereset ID iklan, dan membatasi personalisasi iklan, lewat pengaturan perangkat."]},
     {p:["Fitur beranda (Fitur Unggulan, Terakhir Digunakan, Rekomendasi Hari Ini, Informasi & Pembaruan, dan Konten Sponsor):"], l:["Fitur Unggulan: berisi menu pilihan pengembang, sama untuk semua pengguna. Untuk menentukan menu itu, bila kamu masuk akun, aplikasi mengirim hitungan berapa kali tiap menu kamu buka (hanya nama menu dan jumlahnya, tanpa isi atau data yang kamu masukkan di menu) paling banyak sekali sehari ke server. Hitungan dikelompokkan per bulan menurut waktu server (WIB) dan yang tersimpan hanya hitungan bulan berjalan. Hitungan ini hanya dapat dibaca akun pengembang, dilihat sebagai jumlah gabungan semua pengguna, tidak dipakai untuk iklan atau profiling, dan dihapus saat kamu menghapus akun atau memakai Reset data. Tiap awal bulan, server menjumlahkannya menjadi rekap gabungan tanpa identitas pengguna untuk memperbarui Fitur Unggulan, lalu hitungan per pengguna bulan sebelumnya dihapus, dan rekap gabungan itu dihapus otomatis setelah 3 bulan. Terakhir Digunakan: daftar sampai 10 menu yang terakhir kamu buka beserta waktu bukanya disimpan di perangkatmu. Data ini tidak dipakai untuk iklan atau profiling. Bila kamu masuk akun dan sinkronisasi aktif, data ini ikut tersalin ke akunmu dan masuk ke file Cadangkan data seperti data menu lain. Kamu bisa menghapusnya dengan menghapus data aplikasi atau browser.","Rekomendasi Hari Ini: menu pilihan berganti setiap hari menurut tanggal dan dihitung di perangkatmu tanpa internet. Pilihannya sama untuk semua pengguna dan tidak memakai data pribadimu.","Informasi & Pembaruan: pengumuman dari pengembang dibaca dari server kami (layanan basis data cloud), dan salinan terakhirnya disimpan di perangkatmu agar bisa dibaca saat offline. Salinan ini tidak ikut tersalin ke akun maupun file cadangan. Akun pengembang resmi diberi tanda centang biru; untuk itu ID Akun dan UID akun pengembang disimpan di daftar publik. Alamat emailnya tidak ditampilkan.","Konten Sponsor: promosi yang dipasang langsung oleh pihak ketiga (bukan dari Google AdMob) dibaca dari server kami beserta gambarnya, lalu disimpan di perangkatmu. Konten ini diberi label Bersponsor. Bila Satu Titik secara terbuka mendukung suatu produk, hal itu dinyatakan jelas pada kartunya; tanpa pernyataan itu, label Bersponsor berarti bukan rekomendasi kami. Kami tidak melacak klik dan tidak mengirim data pribadimu ke sponsor. Tautan baru dibuka di browser setelah kamu mengetuk tombolnya, dan sejak itu berlaku kebijakan privasi situs tujuan. Tombol Kerja Sama membuka aplikasi emailmu ke alamat kontak kami; tidak ada yang terkirim kecuali kamu sendiri yang mengirim emailnya."]},
     {h:"3. Untuk apa data dipakai", l:["Menjalankan fitur aplikasi dan menampilkan hasil menu.","Memungkinkan masuk akun, sinkronisasi data, dan fitur turnamen online (undangan moderator memakai ID Akun).","Menampilkan profilmu, serta menerima dan membaca saran dari pengguna.","Menampilkan iklan di aplikasi Android, sebagai sumber pendanaan pengembangan."], p:["Kami tidak menjual data pribadimu. Kami juga tidak membagikan data akun, username, atau hasil menumu kepada pengiklan. Kami hanya mengungkapkan data bila diwajibkan oleh hukum atau perintah pihak berwenang yang sah."]},
     {h:"4. Layanan pihak ketiga", l:["Layanan akun dan basis data cloud (autentikasi dan penyimpanan data akun): untuk masuk akun dan menyimpan data akun.","Layanan formulir pihak ketiga: untuk mengirim pesan dari Kotak Saran.","Layanan notifikasi push dan server pengirim notifikasi: untuk mengirim notifikasi push (hanya aplikasi Android).","Pusat Kesehatan Perangkat / Health Connect (hanya aplikasi Android): sumber data impor latihan yang kamu izinkan; dibaca di perangkat dan tidak dikirim ke layanan lain.",...(SHOW_DUKUNG ? ["Layanan donasi: tautan Dukung Kami (hanya di versi web) membuka halaman eksternal yang punya kebijakan privasinya sendiri."] : []),"Layanan hosting web: menyajikan versi web aplikasi; alamat IP perangkatmu terlihat oleh penyedia hosting saat kamu membuka versi web.","Server publik (penyedia layanan waktu dan jaringan): untuk pengecekan koneksi dan waktu.","Jaringan iklan (Google AdMob): hanya di aplikasi Android.","Konten sponsor langsung (mitra pihak ketiga): promosi di kartu Informasi & Pembaruan; tautannya membuka situs mitra yang punya kebijakan privasinya sendiri."], p:["Layanan-layanan ini punya kebijakan privasi sendiri yang berlaku saat data diproses oleh mereka."]},
@@ -2593,7 +2602,7 @@ const PV = {
     {h:"9. Perubahan kebijakan", p:["Kebijakan ini dapat diperbarui. Tanggal pembaruan terakhir tertera di bagian atas halaman ini. Perubahan penting akan diumumkan di aplikasi."]},
     {h:"10. Kontak", p:["Pertanyaan tentang privasi, permintaan penghapusan data, atau pengaduan dapat dikirim ke email di bawah ini atau lewat Kotak Saran di Pengaturan > Pusat Bantuan."]}
   ]},
-  en:{ t:"Privacy Policy", sub:"Satu Titik", upd:"Last updated: 26 November 2026", back:"‹ Home", secs:[
+  en:{ t:"Privacy Policy", sub:"Satu Titik", upd:"Last updated: 2 December 2026", back:"‹ Home", secs:[
     {h:"1. Introduction", p:["Satu Titik is an app developed by Aurenza27 (“we”). This policy explains what data is processed, why, and the choices you have when using the app. Aurenza27 acts as the personal data controller for this app. We process your data based on your consent and to run the features you choose, in line with the personal data protection rules that apply in Indonesia, including the Personal Data Protection Law (UU PDP). By using the app, you agree to this policy."]},
     {h:"2. Data we process", p:["Without signing in:"], l:["Settings, history, and menu results (for example the names and birth dates you type, BMI and pregnancy data, tournament data, and the sports activities and GPS routes you record in the Sports menu) are stored on your own device.","This data is not sent to our servers unless you sign in with an account."]},
     {p:["Location (Sports menu):"], l:["GPS location is read only while you press Start in the Sports menu, including while the screen is locked or the app is in the background (a notification shows while recording), and stops when you pause, finish, or close the menu. Location permission is requested by your device and you can revoke it at any time.","The step count is read from your phone's step sensor (Physical activity permission) only while recording in the Android app, and is used only to check that the distance is plausible. It is not shown or stored in the activity history.","Routes are stored on your device as part of the activity history. They are copied to your account only if you sign in and sync is on.","GPX/TCX import (optional): you choose a workout file from your device yourself, for example one exported from a sports watch or another sports app. The file is read and processed on the device, is not uploaded to a server, and no copy of the file is kept. Only the imported activity (route, time, distance, and for Hiking, altitude) is stored in the activity history and treated like a route you recorded yourself. Heart-rate data inside the file is not read.","Device Health Hub / Health Connect (optional, Android app only): only when you press Import from Device Health Hub and grant permission, the app reads running, walking, cycling, and hiking workouts from the last 30 days (type, title, start and end time, and the GPS route). Routes created by other apps need your approval one by one through a system dialog. The app only reads and never writes to Device Health Hub; it does not read heart rate, steps, sleep, or other health data, and does not read in the background. Imported data is stored as activity history on your device and is copied to your account only if you sign in and sync is on. Device Health Hub data is not sold, not used for advertising, and not shared with anyone other than the cloud account storage described here. You can revoke the permission at any time in Device Health Hub settings or the app settings, and delete imported activities from the history."]},
@@ -2613,7 +2622,7 @@ const PV = {
     {p:["Report a Bug:"], l:["The report you write is sent to the maintainer through the same third-party form service as the Suggestion Box, together with device info (app version, platform, screen size, language, online status, and browser type). You do not need to sign in, and you should not write passwords or sensitive personal data. While offline, the report is kept temporarily on your device until it is sent."]},
     {p:["Suggestion Box:"], l:["The message you write is sent to the maintainer through a third-party form service. You do not need to sign in, and you should avoid writing sensitive personal data. While offline, the message is kept temporarily on your device until it is sent."]},
     {p:["Connection and time checks:"], l:["The app sends simple requests to public servers (several time and network service providers) to check your internet connection and the time. These requests do not contain your personal data, but as with any internet request, your device’s IP address is visible to those servers."]},
-    {p:["Ads (Android app):"], l:["The Android app (APK and Google Play) shows banner and full-screen ads from Google AdMob. The web version shows no ads.","Ad networks may process the device advertising ID, IP address, device type, and your interactions with ads to serve and measure ads. Where required, you will be asked for consent first.","You can reset your advertising ID, and limit ad personalization, in your device settings."]},
+    {p:["Ads (Android app):"], l:["The Android app (APK and Google Play) shows banner and full-screen ads from Google AdMob. The web version shows no ads.","Ad networks may process the device advertising ID, IP address, device type, and your interactions with ads to serve and measure ads. Where required, you will be asked for consent first, and you can change that choice at any time in Settings > Ad privacy settings.","You can reset your advertising ID, and limit ad personalization, in your device settings."]},
     {p:["Home features (Featured, Recently used, Today’s pick, Info & updates, and Sponsored content):"], l:["Featured: contains menus chosen by the developer, the same for all users. To choose those menus, if you are signed in, the app sends a count of how many times you opened each menu (menu name and number only, with no content or data you enter in a menu) at most once a day to a server. The counts are grouped by month using server time (WIB), and only the current month's count is kept. This count can only be read by the developer account, is viewed as a combined total of all users, is not used for ads or profiling, and is deleted when you delete your account or use Reset data. At the start of each month, the server adds the counts into a combined recap with no user identity to update Featured, then deletes the previous month's per-user counts, and that combined recap is deleted automatically after 3 months. Recently used: the list of up to 10 menus you opened most recently, with the time you opened them, is stored on your device. This data is not used for ads or profiling. If you are signed in and sync is on, it is also copied to your account and included in the Back up data file like other menu data. You can delete it by clearing the app or browser data.","Today’s pick: the highlighted menu changes every day by date and is worked out on your device without internet. It is the same for every user and uses none of your personal data.","Info & updates: announcements from the developer are read from our server (the cloud database service), and the last copy is kept on your device so you can read it offline. That copy is not copied to your account or included in backups. The official developer account carries a blue check mark; for this, the developer account’s Account ID and UID are kept in a public list. The email address is not shown.","Sponsored content: promotions placed directly by third parties (not from Google AdMob) are read from our server together with their image and kept on your device. They carry a Sponsored label. If Satu Titik openly endorses a product, the card says so clearly; without such a statement, the Sponsored label means it is not our recommendation. We do not track clicks and do not send your personal data to sponsors. A link opens in your browser only after you tap its button, and from then on the destination site’s own privacy policy applies. The Partnership button opens your email app addressed to our contact; nothing is sent unless you send the email yourself."]},
     {h:"3. How data is used", l:["To run the app’s features and show menu results.","To enable sign-in, data sync, and online tournaments (moderator invitations use the Account ID).","To show your profile, and to receive and read user suggestions.","To show ads in the Android app, as a way to fund development."], p:["We do not sell your personal data. We also do not share your account data, username, or menu results with advertisers. We disclose data only when required by law or a valid order from the authorities."]},
     {h:"4. Third-party services", l:["Account and cloud database service (authentication and account data storage): for sign-in and storing account data.","Third-party form service: to deliver messages from the Suggestion Box.","Push notification service and notification-sending server: to deliver push notifications (Android app only).","Device Health Hub / Health Connect (Android app only): the source of workout imports you allow; it is read on your device and not sent to other services.",...(SHOW_DUKUNG ? ["Donation service: the Support Us link (web version only) opens an external page with its own privacy policy."] : []),"Web hosting service: serves the web version of the app; your device’s IP address is visible to the hosting provider when you open the web version.","Public servers (time and network service providers): for connection and time checks.","Ad network (Google AdMob): Android app only.","Direct sponsored content (third-party partners): promotions in the Info & updates card; links open the partner’s site, which has its own privacy policy."], p:["These services have their own privacy policies, which apply when they process data."]},
@@ -2912,7 +2921,8 @@ async function wipeKv(A){
 }
 async function wipeServer(A, joined){
   const u = A.user, { m, db } = await A.getDb(), uid = u.uid, acc = A.accountId ? String(A.accountId).toUpperCase() : "";
-  const soft = async f => { try{ await f(); }catch(e){} };
+  let bad = 0;   /* langkah yang gagal setelah dicoba ulang sekali; dikembalikan ke pemanggil */
+  const soft = async f => { for(let i = 0; i < 2; i++){ try{ await f(); return; }catch(e){ if(i) bad++; else await new Promise(r => setTimeout(r, 600)); } } };
   const sub = async (oid, name) => { const sn = await m.getDocs(m.collection(db, "tournaments", oid, name)); await Promise.all(sn.docs.map(d => soft(() => m.deleteDoc(d.ref)))); };
   /* 1) turnamen online milik pengguna */
   const own = await m.getDocs(m.query(m.collection(db, "tournaments"), m.where("owner", "==", uid)));
@@ -2939,6 +2949,7 @@ async function wipeServer(A, joined){
   for(const oid of joined){ await soft(() => m.deleteDoc(m.doc(db, "tournaments", oid, "followers", uid))); await soft(() => m.deleteDoc(m.doc(db, "tournaments", oid, "votes", uid))); }
   /* 4) salinan sinkron data aplikasi */
   await wipeKv(A);
+  return bad;
 }
 async function doReset(kind){
   const r = TT[S.lang].rx;
@@ -3131,9 +3142,9 @@ $("chBtn").addEventListener("click", async () => {
 window.satuTitikNative = {
   /* Isi dengan Web client ID dari Firebase: Authentication > Sign-in method > Google > Web SDK configuration */
   googleWebClientId: "109811928525-6faa62nh89vmt3alpu3ob2v61glcv4m9.apps.googleusercontent.com",
-  /* Iklan: isi ad unit banner asli dari AdMob lalu ubah testMode menjadi false. Default memakai iklan uji resmi Google. */
+  /* Iklan: ad unit asli sudah terisi. testMode: true = iklan uji Google (aman untuk uji dan review Play Store). Untuk rilis produksi, build Android mengubahnya menjadi false lewat pilihan 'iklan_uji' di workflow (bukan lewat berkas ini). */
   adBanner: "ca-app-pub-5946674639326014/3036495241",
-  adsEnabled: true,             /* SAKLAR UTAMA: false = AdMob tidak diinisialisasi sama sekali (tanpa banner, interstisial, maupun form consent). Ubah ke true saat aplikasi sudah dirilis. */
+  adsEnabled: true,             /* SAKLAR UTAMA: false = AdMob tidak diinisialisasi sama sekali (tanpa banner, interstisial, maupun form consent). Hanya berlaku di aplikasi Android. */
   banner: true,                 /* true = tampilkan iklan banner di bawah beranda; false = tidak ada banner (interstisial tetap jalan sesuai pengaturannya) */
   /* Interstisial (iklan layar penuh): muncul hanya saat pengguna menutup sebuah menu, dengan jeda minimal antar iklan.
      interstitial: false = matikan sepenuhnya (kembali seperti semula). adInterstitial kosong = pakai iklan uji Google. */
@@ -3206,7 +3217,15 @@ window.satuTitikNative = {
     if(!AdMob || cfg.adsEnabled === false) return;
     try{
       await AdMob.initialize({});
-      try{ const ci = await AdMob.requestConsentInfo(); if(ci && ci.isConsentFormAvailable && ci.status === "REQUIRED") await AdMob.showConsentForm(); }catch(e){}
+      let ci = null;
+      try{ ci = await AdMob.requestConsentInfo(); if(ci && ci.isConsentFormAvailable && ci.status === "REQUIRED") ci = (await AdMob.showConsentForm()) || ci; }catch(e){}
+      /* pintu masuk privasi iklan (syarat Google UMP): tampil di Pengaturan bila wajib */
+      try{
+        if(ci && ci.privacyOptionsRequirementStatus === "REQUIRED"){
+          window.satuTitikAdPriv = async () => { try{ await AdMob.showPrivacyOptionsForm(); }catch(e){ console.warn("Form privasi iklan gagal:", e); } };
+          if(window.paintAdPriv) window.paintAdPriv();
+        }
+      }catch(e){}
       if(cfg.banner !== false){
         /* Sisakan ruang di bawah halaman setinggi banner, supaya tulisan kaki beranda dan menu tidak tertutup iklan */
         const st = document.createElement("style");
@@ -6203,9 +6222,10 @@ A.deleteAccount = async () => {
   /* 2) hapus data server; sinkron dihentikan dulu supaya tidak mengunggah ulang */
   let joined = []; try{ const j = JSON.parse(localStorage.getItem("tt_joined") || "[]"); if(Array.isArray(j)) joined = j.filter(x => typeof x === "string"); }catch(e){}
   try{ SY.stop(); }catch(e){} try{ KGS.stop(); }catch(e){}
-  try{ await window.wipeServer(A, joined); }
+  let bad = 0;   /* jumlah langkah penghapusan yang tetap gagal setelah dicoba ulang */
+  try{ bad += (+(await window.wipeServer(A, joined)) || 0); }
   catch(e){ console.error("[hapus akun] data server gagal:", e); try{ SY.start(uid); }catch(x){} try{ KGS.start(uid); }catch(x){} throw new Error("fail"); }
-  const soft = async f => { try{ await f(); }catch(e){ console.warn("[hapus akun] sebagian data tidak terhapus:", e && (e.code || e.message)); } };
+  const soft = async f => { for(let i = 0; i < 2; i++){ try{ await f(); return; }catch(e){ if(i){ bad++; console.warn("[hapus akun] sebagian data tidak terhapus:", e && (e.code || e.message)); } else await new Promise(r => setTimeout(r, 600)); } } };
   const { m, db } = await A.getDb();
   /* token push: lepas perangkat ini dan semua perangkat lain milik akun (lewat Worker) selagi masih login */
   await soft(() => window.stPushOff ? window.stPushOff(true) : null);
@@ -6227,6 +6247,7 @@ A.deleteAccount = async () => {
   try{ await auth.signOut(a); }catch(e){}
   try{ if(SL) await SL.logout({ provider: "google" }); }catch(e){}
   A.error = null; emit();
+  return bad;   /* 0 = semua data server terhapus; >0 = sebagian belum terhapus (ditampilkan ke pengguna) */
 };
 /* ===== ID AKUN (dibuat sistem) =====
    Setiap akun yang masuk pertama kali dibuatkan ID sendiri oleh sistem, acak 8 digit dan tidak pernah sama (mis. ST-48273915); akun lama tetap memakai ID 6 digit berurutan.
@@ -6992,16 +7013,16 @@ if(navigator.onLine !== false) init().catch(() => {});
         idl:"ID Akun", cpy:"Salin ID Akun", cpd:"ID Akun disalin", photoBtn:"Ubah foto", photoDel:"Hapus foto", photoOk:"Foto profil diperbarui.", photoRm:"Foto dikembalikan ke foto akun.", photoBusy:"Memproses foto…",
         type:"File harus berupa gambar (JPG atau PNG).", big:"Ukuran gambar maksimal 10 MB.",
         login:"Masuk akun", logout:"Keluar", off:"Tidak ada koneksi internet. Coba lagi setelah online.", fail:"Gagal. Coba lagi.", cancel:"Masuk dibatalkan.", sy:"Menyinkronkan data…", sok:"Data tersimpan di akunmu.", soff:"Menunggu koneksi internet untuk menyinkronkan.", serr:"Gagal menyinkronkan. Akan dicoba lagi.",
-        del:"Hapus akun", delQ:"Hapus akun ini secara permanen?", delD:"Akun, username, foto profil, data tersinkron, dan turnamen online milikmu dihapus dari Satu Titik. Tidak bisa dibatalkan. Data di perangkat ini dan akunmu tidak ikut terhapus.",
-        delYes:"Ya, hapus akun", delBusy:"Menghapus akun…", delDone:"Akun sudah dihapus dari Satu Titik.",
+        del:"Hapus akun", delQ:"Hapus akun ini secara permanen?", delD:"Akun, username, foto profil, data tersinkron, dan turnamen online milikmu dihapus dari Satu Titik. Tidak bisa dibatalkan. Data di perangkat ini dan akunmu tidak ikut terhapus. Tutup dulu ruangan online yang kamu buat sebagai host; ruangan yang belum ditutup tidak ikut terhapus.",
+        delYes:"Ya, hapus akun", delBusy:"Menghapus akun…", delDone:"Akun sudah dihapus dari Satu Titik.", delPart:"Namun sebagian data di server belum bisa dihapus. Kirim email ke alamat di bagian Kontak Kebijakan Privasi, sebutkan ID Akunmu, agar kami menghapusnya.",
         d_cancel:"Penghapusan dibatalkan.", d_mismatch:"Akun yang dipilih berbeda. Pilih akun yang sedang masuk.", d_popup:"Jendela masuk akun diblokir. Izinkan pop-up lalu coba lagi.", d_fail:"Akun belum terhapus. Coba lagi."},
     en:{ttl:"Account", prof:"View profile", edit:"Edit", unl:"Username", eml:"Email", save:"Save", cancel2:"Cancel", saving:"Saving…", saved:"Username updated.",
         short:"Username must be at least 3 characters.", long:"Username must be at most 20 characters.", chars:"Letters, numbers, spaces, dots, underscores and dashes only.",
         idl:"Account ID", cpy:"Copy Account ID", cpd:"Account ID copied", photoBtn:"Change photo", photoDel:"Remove photo", photoOk:"Profile photo updated.", photoRm:"Photo reverted to your account photo.", photoBusy:"Processing photo…",
         type:"The file must be an image (JPG or PNG).", big:"The image must be 10 MB or smaller.",
         login:"Sign in", logout:"Sign out", off:"No internet connection. Try again once you are online.", fail:"Failed. Please try again.", cancel:"Sign-in cancelled.", sy:"Syncing data…", sok:"Your data is saved to your account.", soff:"Waiting for an internet connection to sync.", serr:"Sync failed. Will retry.",
-        del:"Delete account", delQ:"Delete this account permanently?", delD:"Your account, username, profile photo, synced data, and online tournaments are deleted from Satu Titik. This cannot be undone. Data on this device and your account are not deleted.",
-        delYes:"Yes, delete account", delBusy:"Deleting account…", delDone:"The account was deleted from Satu Titik.",
+        del:"Delete account", delQ:"Delete this account permanently?", delD:"Your account, username, profile photo, synced data, and online tournaments are deleted from Satu Titik. This cannot be undone. Data on this device and your account are not deleted. Close any online rooms you host first; rooms left open are not deleted.",
+        delYes:"Yes, delete account", delBusy:"Deleting account…", delDone:"The account was deleted from Satu Titik.", delPart:"However, some data on the server could not be deleted. Email the address in the Contact section of the Privacy Policy with your Account ID so we can delete it.",
         d_cancel:"Deletion cancelled.", d_mismatch:"A different account was chosen. Pick the account that is signed in.", d_popup:"The sign-in window was blocked. Allow pop-ups and try again.", d_fail:"The account was not deleted. Please try again."}
   };
   const G = '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
@@ -7009,7 +7030,7 @@ if(navigator.onLine !== false) init().catch(() => {});
   const I_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const I_USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.6 4.5-5.5 8-5.5s6.5 1.9 8 5.5"/></svg>';
   const lang = () => (typeof S !== "undefined" && S && S.lang === "en") ? "en" : "id";
-  let busy = false, editing = false, eMsg = "", eErr = "", eVal = "", eBusy = false, pBusy = false, pMsg = "", pErr = "", copied = false, cTimer = 0, dConf = false, dBusy = false, dErr = "", dDone = false;
+  let busy = false, editing = false, eMsg = "", eErr = "", eVal = "", eBusy = false, pBusy = false, pMsg = "", pErr = "", copied = false, cTimer = 0, dConf = false, dBusy = false, dErr = "", dDone = false, dPart = false;
   function mk(tag, cls, txt){ const e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
   const unameOf = (a, u) => (a.username && a.usernameUid === u.uid) ? a.username : (u.displayName || "");
   const photoOf = (a, u) => (a.photo && a.photoUid === u.uid) ? a.photo : (u.photoURL || "");
@@ -7075,6 +7096,7 @@ if(navigator.onLine !== false) init().catch(() => {});
       });
       box.appendChild(b);
       if(dDone) box.appendChild(mk("p", "eok", t.delDone));
+      if(dDone && dPart) box.appendChild(mk("p", "herr", t.delPart));
       if(a.error) box.appendChild(mk("p", "herr", a.error === "offline" ? t.off : a.error === "cancel" ? t.cancel : t.fail + (a.detail ? " [" + a.detail + "]" : "")));
     }
   }
@@ -7170,7 +7192,7 @@ if(navigator.onLine !== false) init().catch(() => {});
       ok.addEventListener("click", async () => {
         const x = window.satuTitikAuth; if(!x || !x.deleteAccount || dBusy) return;
         dBusy = true; dErr = ""; paint();
-        try{ await x.deleteAccount(); dConf = false; dDone = true; }
+        try{ const bad = await x.deleteAccount(); dConf = false; dDone = true; dPart = +bad > 0; }
         catch(e){ const m = e && e.message; dErr = m === "offline" ? t.off : (m && t["d_" + m]) || t.d_fail; }
         dBusy = false; paint();
       });
@@ -7185,7 +7207,7 @@ if(navigator.onLine !== false) init().catch(() => {});
     const a = window.satuTitikAuth || {}, t = T[lang()];
     /* jaga fokus dan posisi kursor saat kolom username sedang diketik */
     const ae = document.activeElement, keep = ae && ae.id === "spUnIn" ? [ae.selectionStart, ae.selectionEnd] : null;
-    if(a.user) dDone = false;
+    if(a.user){ dDone = false; dPart = false; }
     if(!a.user){
       editing = false; eMsg = eErr = pMsg = pErr = ""; dConf = false; dErr = "";
       if(typeof spView !== "undefined" && spView === "profile" && typeof showView === "function") showView("");
