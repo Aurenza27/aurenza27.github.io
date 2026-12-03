@@ -978,7 +978,7 @@ h1{font-size:26px;line-height:1.15}
 /* Slider Informasi & Sponsor: maksimal 5 slide (3 iklan + 2 pengumuman) */
 #infc .sld{--sh:140px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #infc .sld::-webkit-scrollbar{display:none}
-#infc .sl{flex:0 0 100%;height:var(--sh);min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+#infc .sl{flex:0 0 100%;height:auto;min-height:var(--sh);max-height:max(var(--sh),200px);min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
 #infc .sl>.ib,#infc .sl>.spc{flex:1;min-height:0;box-sizing:border-box}
 #infc .sl>.ib{height:100%;box-sizing:border-box}
 #infc .sdots{display:flex;justify-content:center;gap:4px;margin-top:8px}
@@ -8803,6 +8803,50 @@ function label(){
   if(busy){ if(n < 120) setTimeout(function(){ auto(n + 1); }, 1000); return; }
   setTimeout(function(){ if(!tu && !rd().o && !(v && !v.hidden) && location.hash.length <= 1) start(false); }, 800);
 })(0);
+})();
+</script>
+<script>
+/* ===== SPANDUK "PASANG APLIKASI ANDROID" (hanya situs web) =====
+   SAKLAR: ganti false menjadi true HANYA setelah aplikasi bisa diunduh publik di Google Play.
+   Tampil hanya di peramban Android biasa. TIDAK tampil di dalam aplikasi Android (Capacitor), di aplikasi PWA terpasang, iPhone, atau komputer.
+   Bisa ditutup; setelah ditutup tidak muncul lagi selama 7 hari. */
+(function(){
+  var ON = false;   /* <<< SAKLAR: false = mati, true = nyala */
+  var URL_PLAY = "https://play.google.com/store/apps/details?id=com.aurenza27.satutitik";
+  var KEY = "st_apkbanner_dismissed", DAYS = 7;
+  if(!ON) return;
+  try{
+    if(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return;   /* di dalam aplikasi */
+    if(!/Android/i.test(navigator.userAgent || "")) return;                                      /* hanya Android */
+    if(window.matchMedia && matchMedia("(display-mode: standalone)").matches) return;            /* PWA terpasang */
+    if(navigator.standalone) return;
+  }catch(e){ return; }
+  try{ var t = parseInt(localStorage.getItem(KEY) || "0", 10); if(t && Date.now() - t < DAYS * 864e5) return; }catch(e){}
+  function show(){
+    if(document.getElementById("apkBanner")) return;
+    var en = false;
+    try{ en = (typeof S !== "undefined" && S.lang === "en"); }catch(e){}
+    var T = en ? {t:"Get the Satu Titik Android app", d:"Faster, with background GPS and reminders.", b:"Install", x:"Close"}
+               : {t:"Pasang aplikasi Satu Titik untuk Android", d:"Lebih cepat, dengan GPS latar belakang dan pengingat.", b:"Pasang", x:"Tutup"};
+    var st = document.createElement("style");
+    st.textContent = "#apkBanner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border:1px solid var(--line,#2b3541);border-radius:14px;background:var(--card,#1b232c);color:var(--text,#e0e6eb);box-shadow:0 8px 28px rgba(0,0,0,.35);font:14px/1.3 var(--ui,system-ui,sans-serif);max-width:520px;margin:0 auto}"
+      + "#apkBanner .apkT{flex:1;min-width:0}#apkBanner b{display:block;font-size:14px}#apkBanner span{display:block;font-size:12px;color:var(--muted,#9faab7);margin-top:2px}"
+      + "#apkBanner a{flex:none;padding:9px 16px;border-radius:10px;background:var(--gold,#56a2d2);color:#08121a;font-weight:700;text-decoration:none}"
+      + "#apkBanner button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted,#9faab7);font-size:20px;line-height:1;cursor:pointer}";
+    document.head.appendChild(st);
+    var box = document.createElement("div"); box.id = "apkBanner"; box.setAttribute("role", "region"); box.setAttribute("aria-label", T.t);
+    var tx = document.createElement("div"); tx.className = "apkT";
+    var b = document.createElement("b"); b.textContent = T.t;
+    var s = document.createElement("span"); s.textContent = T.d;
+    tx.appendChild(b); tx.appendChild(s);
+    var a = document.createElement("a"); a.href = URL_PLAY; a.target = "_blank"; a.rel = "noopener"; a.textContent = T.b;
+    var x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", T.x); x.textContent = "×";
+    x.addEventListener("click", function(){ try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){} box.remove(); });
+    box.appendChild(tx); box.appendChild(a); box.appendChild(x);
+    document.body.appendChild(box);
+  }
+  /* tunggu halaman siap dan splash selesai supaya tidak menumpuk */
+  window.addEventListener("load", function(){ setTimeout(show, 4000); });
 })();
 </script>
 </body>
