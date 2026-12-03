@@ -69,6 +69,12 @@ select,input[type=search]{width:100%;min-height:44px;padding:0 12px;font:inherit
 .city:first-child{border-top:0}.city small{flex:none}
 .city .cn{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.city .cn small{font-size:12px;line-height:1.3}
 .city.on{color:var(--gold2);font-weight:600;background:rgba(212,169,79,.08)}
+/* daftar kota diminimalkan: hanya tombol ringkas, daftar muncul saat ditekan */
+.cbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:8px 14px;text-align:left}
+.cbtn .cc{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.cbtn .cc small{font-size:12.5px;color:var(--gold2)}
+.cbtn .chev{flex:none;width:9px;height:9px;margin-right:2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.cbtn[aria-expanded=true] .chev{transform:rotate(-135deg)}
+@media (prefers-reduced-motion:reduce){.cbtn .chev{transition:none}}
 /* kompas */
 .qw{display:flex;justify-content:center}
 .qw svg{width:min(76vw,290px);height:auto;display:block}
@@ -179,8 +185,11 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       <span class="label" id="sLoc"></span>
       <div class="row"><button class="btn pri" id="gps" type="button"></button></div>
       <p class="err" id="gErr" role="alert"></p>
-      <input type="search" id="q" autocomplete="off" spellcheck="false" style="margin-top:10px">
-      <div class="cities" id="cities"></div>
+      <button class="btn cbtn" id="cityToggle" type="button" aria-expanded="false" aria-controls="cityWrap"><span class="cc"><span id="cityTLbl"></span><small id="cityTVal"></small></span><span class="chev" aria-hidden="true"></span></button>
+      <div id="cityWrap" hidden>
+        <input type="search" id="q" autocomplete="off" spellcheck="false" style="margin-top:10px">
+        <div class="cities" id="cities"></div>
+      </div>
     </div>
     <div class="panel">
       <span class="label" id="sMeth"></span>
@@ -217,7 +226,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       today:"Kembali ke hari ini", loc:"Lokasi", locDefault:"Lokasi belum diatur, sementara memakai Jakarta. Buka tab Atur untuk memilih kota atau memakai GPS.",
       note:"Waktu dihitung langsung di perangkat, jadi tetap jalan tanpa internet. Selisih 1–2 menit dari jadwal masjid setempat itu wajar; ikuti adzan di tempatmu.",
       tzNote:"Zona waktu: ", near:"dekat ", gpsLoc:"Lokasi saya", gpsBtn:"📍 Pakai lokasi saya (GPS)", gpsBusy:"Mencari lokasi…", gpsFail:"Lokasi tidak bisa dibaca. Izinkan akses lokasi di pengaturan HP, atau pilih kota dari daftar.", gpsNone:"Perangkat ini tidak mendukung GPS. Pilih kota dari daftar.", gpsOk:"Lokasi diperbarui.",
-      search:"Cari kota…", noCity:"Kota tidak ditemukan.", method:"Metode perhitungan", mHint:"Kemenag RI dipakai di Indonesia. Metode lain untuk perbandingan.",
+      search:"Cari kota…", cityPick:"Pilih kota manual", noCity:"Kota tidak ditemukan.", method:"Metode perhitungan", mHint:"Kemenag RI dipakai di Indonesia. Metode lain untuk perbandingan.",
       sound:"Alarm adzan", sndOn:"🔔 Alarm adzan: AKTIF", sndOff:"🔕 Alarm adzan: MATI", adzTest:"▶ Coba adzan", adzStop:"■ Hentikan adzan", adzPlaying:"🔊 Adzan sedang berbunyi", adzStopB:"Hentikan",
       sndHintApp:"Di aplikasi Android, adzan tetap berbunyi walau aplikasi ditutup. Buka menu ini minimal dua minggu sekali agar jadwal diperbarui.",
       sndHintWeb:"Di browser, adzan hanya berbunyi selama menu ini terbuka dan layar menyala. Bila HP tidur, adzan bisa terlewat, dan adzan yang sudah lewat lebih dari 2 menit tidak diputar. Untuk bunyi saat aplikasi ditutup, pakai aplikasi Android.",
@@ -241,7 +250,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       today:"Back to today", loc:"Location", locDefault:"Location is not set yet, using Jakarta for now. Open Settings to pick a city or use GPS.",
       note:"Times are calculated on your device, so they work offline. A difference of 1–2 minutes from your local mosque is normal; follow the call to prayer where you are.",
       tzNote:"Time zone: ", near:"near ", gpsLoc:"My location", gpsBtn:"📍 Use my location (GPS)", gpsBusy:"Finding location…", gpsFail:"Could not read your location. Allow location access in your phone settings, or pick a city from the list.", gpsNone:"This device does not support GPS. Pick a city from the list.", gpsOk:"Location updated.",
-      search:"Search city…", noCity:"City not found.", method:"Calculation method", mHint:"Kemenag RI is used in Indonesia. Other methods are for comparison.",
+      search:"Search city…", cityPick:"Pick a city manually", noCity:"City not found.", method:"Calculation method", mHint:"Kemenag RI is used in Indonesia. Other methods are for comparison.",
       sound:"Adhan alarm", sndOn:"🔔 Adhan alarm: ON", sndOff:"🔕 Adhan alarm: OFF", adzTest:"▶ Test adhan", adzStop:"■ Stop adhan", adzPlaying:"🔊 Adhan is playing", adzStopB:"Stop",
       sndHintApp:"On the Android app, the adhan still sounds when the app is closed. Open this menu at least once every two weeks to refresh the schedule.",
       sndHintWeb:"In a browser the adhan only plays while this menu is open and the screen is on. If the phone sleeps the adhan may be missed, and an adhan more than 2 minutes late is not played. Use the Android app for sound while the app is closed.",
@@ -637,7 +646,16 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     $("lWarn").hidden = loc.set; $("lWarn").textContent = t.locDefault;
   }
   function setLoc(o){ if(DEMO){ loc = {name:o.name, lat:o.lat, lng:o.lng, tz:o.tz, set:true, gps:!!o.gps}; lastNext = ""; dayOff = 0; if(tu && tu.prac) tu.did = 1; paintAll(); return; } loc = {name:o.name, lat:o.lat, lng:o.lng, tz:o.tz, set:true, gps:!!o.gps}; sv("sh_loc", {name:loc.name, lat:loc.lat, lng:loc.lng, tz:loc.tz, gps:loc.gps}); lastNext = ""; dayOff = 0; paintAll(); schedAdzan(false); }
+  function paintCityBtn(){
+    var t = T(); $("cityTLbl").textContent = t.cityPick; $("cityTVal").textContent = locLabel();
+  }
+  function setCityOpen(open){
+    var w = $("cityWrap"); w.hidden = !open; $("cityToggle").setAttribute("aria-expanded", String(open));
+    if(open){ paintCities(); w.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+    else $("q").value = "";
+  }
   function paintCities(){
+    paintCityBtn(); if($("cityWrap").hidden) return; /* daftar tersembunyi: cukup perbarui tombol */
     /* cari di nama + provinsi; semua kata harus cocok. "kabupaten" dibaca "kab.", kata "kota" diabaikan (kota memakai nama polos) */
     var words = $("q").value.trim().toLowerCase().replace(/kabupaten/g, "kab.").split(/\s+/).filter(function(w){ return w && w !== "kota"; }), box = $("cities"); box.textContent = ""; var n = 0;
     CITIES.forEach(function(c){
@@ -648,7 +666,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       b.type = "button"; b.className = "city" + (!loc.gps && loc.set && loc.name === c[0] ? " on" : "");
       nm.className = "cn"; nm.textContent = c[0]; pv.textContent = c[4]; nm.appendChild(pv);
       s.textContent = tzLabel(c[3]); b.appendChild(nm); b.appendChild(s);
-      b.addEventListener("click", function(){ setLoc({name:c[0], lat:c[1], lng:c[2], tz:c[3], gps:false}); toast(T().gpsOk); paintCities(); });
+      b.addEventListener("click", function(){ setLoc({name:c[0], lat:c[1], lng:c[2], tz:c[3], gps:false}); toast(T().gpsOk); setCityOpen(false); paintCities(); });
       box.appendChild(b);
     });
     if(!n){ var p = document.createElement("p"); p.className = "hint"; p.style.padding = "0 12px"; p.textContent = T().noCity; box.appendChild(p); }
@@ -758,6 +776,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   $("toToday").addEventListener("click", function(){ dayOff = 0; paintList(); });
   $("gps").addEventListener("click", useGps);
   $("q").addEventListener("input", paintCities);
+  $("cityToggle").addEventListener("click", function(){ var open = $("cityWrap").hidden; setCityOpen(open); if(open) $("q").focus({preventScroll:true}); });
   $("meth").addEventListener("change", function(){ method = $("meth").value; sv("sh_method", method); lastNext = ""; paintList(); tickHero(); schedAdzan(false); });
   $("snd").addEventListener("click", function(){ chime = !chime; sv("sh_chime", chime); if(chime) unlockWeb(); paintSettings(); schedAdzan(true); wakeApply(); });
   $("wake").addEventListener("click", function(){ wlOn = !wlOn; sv("sh_wake", wlOn); paintSettings(); wakeApply(true); });
@@ -821,8 +840,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
      d:{id:"Ketuk untuk mengaktifkan kompas (perlu izin sensor). Putar badan sampai ikon Ka'bah ada di atas, searah segitiga emas, lalu muncul tanda ✔. Kalau HP tidak punya sensor, pakai sudutnya dengan kompas lain. Ketuk Lanjut untuk ke tab Atur.",
         en:"Tap to turn the compass on (needs sensor permission). Turn until the Kaaba icon is at the top, in line with the gold triangle, and a ✔ appears. If your phone has no sensor, use the angle with another compass. Tap Next to go to the Settings tab."}},
     {tab:"S", q:"#vS > .panel:nth-child(1)", t:{id:"7. Lokasi: GPS atau pilih kota", en:"7. Location: GPS or pick a city"},
-     d:{id:"Ketuk <b>📍 Pakai lokasi saya</b> untuk memakai GPS, atau cari dan pilih kota dari daftar. Hasil pilihanmu disimpan dan jadwal langsung ikut berubah.",
-        en:"Tap <b>📍 Use my location</b> for GPS, or search and pick a city from the list. Your choice is saved and the times update right away."}},
+     d:{id:"Ketuk <b>📍 Pakai lokasi saya</b> untuk memakai GPS, atau ketuk tombol <b>Pilih kota manual</b> lalu cari dan pilih kota dari daftar. Hasil pilihanmu disimpan dan jadwal langsung ikut berubah.",
+        en:"Tap <b>📍 Use my location</b> for GPS, or tap <b>Pick a city manually</b>, then search and pick a city from the list. Your choice is saved and the times update right away."}},
     {tab:"S", q:"#vS > .panel:nth-child(2)", t:{id:"8. Metode perhitungan", en:"8. Calculation method"},
      d:{id:"<b>Kemenag RI</b> dipakai di Indonesia. Metode lain (MWL, Umm al-Qura) hanya untuk perbandingan.",
         en:"<b>Kemenag RI</b> is used in Indonesia. The other methods (MWL, Umm al-Qura) are for comparison only."}},
@@ -830,8 +849,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
      d:{id:"Nyalakan alarm adzan, lalu pilih sholat mana saja yang berbunyi. <b>Coba adzan</b> memutar contoh suaranya. Di aplikasi Android adzan tetap berbunyi walau aplikasi ditutup (perlu izin notifikasi/alarm, dan buka menu ini dua minggu sekali). Di browser hanya berbunyi selama menu terbuka. Pakai atau tidak, terserah kamu.",
         en:"Turn the adhan alarm on, then choose which prayers sound. <b>Test adhan</b> plays a sample. On the Android app the adhan still sounds when the app is closed (needs notification/alarm permission, and open this menu once every two weeks). In a browser it only sounds while the menu is open. Use it or not, your choice."}},
     {tab:"S", c:1, t:{id:"Giliranmu! 📍", en:"Your turn! 📍"},
-     d:{id:"Coba pilih satu kota dari daftar dan lihat jadwalnya berubah. Ini hanya latihan: lokasimu yang asli tidak akan diganti.",
-        en:"Pick a city from the list and watch the times change. This is only practice: your real location will not be changed."}, nl:{id:"Mulai latihan ›", en:"Start practice ›"}, prac:1}
+     d:{id:"Ketuk tombol <b>Pilih kota manual</b>, pilih satu kota dari daftar, lalu lihat jadwalnya berubah. Ini hanya latihan: lokasimu yang asli tidak akan diganti.",
+        en:"Tap <b>Pick a city manually</b>, choose a city from the list, and watch the times change. This is only practice: your real location will not be changed."}, nl:{id:"Mulai latihan ›", en:"Start practice ›"}, prac:1}
   ];
   var TU_FIN = [
     {tab:"T", q:"#vT > .panel:nth-child(2)", t:{id:"🎉 Jadwal ikut berubah!", en:"🎉 The times changed!"},
