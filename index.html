@@ -7233,7 +7233,7 @@ if(navigator.onLine !== false) init().catch(() => {});
   const lang = () => (typeof S !== "undefined" && S && S.lang === "en") ? "en" : "id";
   const T = {
     id:{ ttl:"Teman", sub0:"Daftar teman dan permintaan", add:"TAMBAH TEMAN", addS:"Tambah teman", stOn:"Online", stOff:"Offline", lastOn:"Terakhir online {t}", lastUnk:"Terakhir online belum diketahui", agoNow:"baru saja", agoM:"{n} menit lalu", agoH:"{n} jam lalu", agoD:"{n} hari lalu", agoMo:"lebih dari sebulan lalu", addH:"Masukkan ID Akun temanmu, misalnya ST-000004.", mine:"ID Akunmu: ", ph:"ST-000000", send:"Kirim permintaan", busy:"Mohon tunggu…", srch:"Cari", cfmQ:"Kirim permintaan pertemanan ke akun ini?", cfmNo:"Bukan dia",
-      inc:"PERMINTAAN MASUK", out:"PERMINTAAN TERKIRIM", fr:"TEMAN", none:"Belum ada teman. Tambah lewat ID Akun.", acc:"Terima", dec:"Tolak", cancel:"Batalkan", rm:"Hapus", pf:"📷 Lihat foto profil", nopf:"Belum ada foto profil", rmf:"🗑 Hapus teman", cl:"Tutup", mnuH:"Pilih tindakan untuk teman ini:", pm:"💬 Pesan", back:"Kembali", msgPh:"Tulis pesan…", msgNone:"Belum ada pesan. Sapa temanmu!", msgDel:"Hapus pesan", msgGone:"Pesan telah dihapus", msgSend:"Kirim", blk:"🚫 Blokir pengguna", ublk:"✅ Buka blokir", rpt:"⚠ Laporkan pengguna", rptm:"⚠ Laporkan", blkd:"Kamu memblokir pengguna ini. Dia tidak bisa mengirim pesan kepadamu.", blkOk:"Pengguna diblokir.", ublkOk:"Blokir dibuka.", e_nosend:"Pesan tidak dapat dikirim ke pengguna ini.", e_noreq:"Permintaan tidak dapat dikirim ke pengguna ini.", sure:"Hapus teman ini?", yes:"Ya, hapus", no:"Batal",
+      inc:"PERMINTAAN MASUK", out:"PERMINTAAN TERKIRIM", fr:"TEMAN", none:"Belum ada teman. Tambah lewat ID Akun.", acc:"Terima", dec:"Tolak", cancel:"Batalkan", rm:"Hapus", pf:"📷 Lihat foto profil", nopf:"Belum ada foto profil", rmf:"🗑 Hapus teman", cl:"Tutup", mnuH:"Pilih tindakan untuk teman ini:", pm:"💬 Pesan", back:"Kembali", msgPh:"Tulis pesan…", msgNone:"Belum ada pesan. Sapa temanmu!", msgDel:"Hapus pesan", msgGone:"Pesan telah dihapus", msgSend:"Kirim", blk:"🚫 Blokir pengguna", ublk:"✅ Buka blokir", rpt:"⚠ Laporkan pengguna", rptm:"⚠ Laporkan", blkd:"Kamu memblokir pengguna ini. Dia tidak bisa mengirim pesan kepadamu.", blkInv:"Teman ini kamu blokir, jadi tidak bisa diundang. Buka blokir untuk mengundangnya.", blkMenu:"Teman ini kamu blokir. Buka blokir untuk mengobrol, mengundang, atau melihat foto profilnya.", e_blk:"Teman ini sedang diblokir. Buka blokir dulu.", blkOk:"Pengguna diblokir.", ublkOk:"Blokir dibuka.", e_nosend:"Pesan tidak dapat dikirim ke pengguna ini.", e_noreq:"Permintaan tidak dapat dikirim ke pengguna ini.", sure:"Hapus teman ini?", yes:"Ya, hapus", no:"Batal",
       sent:"Permintaan terkirim.", acd:"Kalian sekarang berteman.", rmd:"Teman dihapus.", decd:"Permintaan ditolak.", cand:"Permintaan dibatalkan.",
       e_fmt:"Format ID Akun: ST-00000000 (akun lama: ST-000000).", e_self:"Itu ID Akunmu sendiri.", e_nf:"ID Akun tidak ditemukan.", e_already:"Kalian sudah berteman.", e_pending:"Permintaan sudah terkirim. Tunggu temanmu menerimanya.",
       e_noacc:"ID Akunmu belum siap. Coba lagi sebentar lagi.", e_perm:"Izin ditolak oleh server. Pastikan aturan database sudah diperbarui.", e_off:"Tidak ada koneksi internet.", e_fail:"Gagal. Coba lagi.", login:"Masuk akun untuk memakai fitur teman.",
@@ -7245,7 +7245,7 @@ if(navigator.onLine !== false) init().catch(() => {});
       e_invp:"Undangan masih menunggu jawaban.", e_banned:"Akun ini tidak bisa bergabung kembali ke ruangan ini karena sudah dikeluarkan pemilik ruangan.", e_invmem:"Dia sudah menjadi moderator.", e_invmax:"Maksimal 20 moderator.", e_noctx:"Buka detail turnamen online (sebagai admin) dulu.", e_invself:"Itu akunmu sendiri.",
       invRH:"Undang ke ruangan Tebak Inisial “{n}”:", invAH:"Undang ke arisan “{n}” (ruang online):", invR:"Undang ke ruangan", invRin:"Sudah di ruangan ✓", invRf:"Ruangan penuh", invRok:"Undangan ruangan terkirim." },
     en:{ ttl:"Friends", sub0:"Friend list and requests", add:"ADD A FRIEND", addS:"Add friend", stOn:"Online", stOff:"Offline", lastOn:"Last online {t}", lastUnk:"Last online unknown", agoNow:"just now", agoM:"{n} min ago", agoH:"{n} h ago", agoD:"{n} d ago", agoMo:"over a month ago", addH:"Enter your friend’s Account ID, for example ST-000004.", mine:"Your Account ID: ", ph:"ST-000000", send:"Send request", busy:"Please wait…", srch:"Search", cfmQ:"Send a friend request to this account?", cfmNo:"Not them",
-      inc:"INCOMING REQUESTS", out:"SENT REQUESTS", fr:"FRIENDS", none:"No friends yet. Add one with an Account ID.", acc:"Accept", dec:"Decline", cancel:"Cancel request", rm:"Remove", pf:"📷 View profile photo", nopf:"No profile photo yet", rmf:"🗑 Remove friend", cl:"Close", mnuH:"Choose an action for this friend:", pm:"💬 Message", back:"Back", msgPh:"Write a message…", msgNone:"No messages yet. Say hi!", msgDel:"Delete message", msgGone:"This message was deleted", msgSend:"Send", blk:"🚫 Block user", ublk:"✅ Unblock", rpt:"⚠ Report user", rptm:"⚠ Report", blkd:"You blocked this user. They cannot send you messages.", blkOk:"User blocked.", ublkOk:"User unblocked.", e_nosend:"The message could not be sent to this user.", e_noreq:"The request could not be sent to this user.", sure:"Remove this friend?", yes:"Yes, remove", no:"Cancel",
+      inc:"INCOMING REQUESTS", out:"SENT REQUESTS", fr:"FRIENDS", none:"No friends yet. Add one with an Account ID.", acc:"Accept", dec:"Decline", cancel:"Cancel request", rm:"Remove", pf:"📷 View profile photo", nopf:"No profile photo yet", rmf:"🗑 Remove friend", cl:"Close", mnuH:"Choose an action for this friend:", pm:"💬 Message", back:"Back", msgPh:"Write a message…", msgNone:"No messages yet. Say hi!", msgDel:"Delete message", msgGone:"This message was deleted", msgSend:"Send", blk:"🚫 Block user", ublk:"✅ Unblock", rpt:"⚠ Report user", rptm:"⚠ Report", blkd:"You blocked this user. They cannot send you messages.", blkInv:"You blocked this friend, so they cannot be invited. Unblock them to invite.", blkMenu:"You blocked this friend. Unblock them to chat, invite, or view their profile photo.", e_blk:"This friend is blocked. Unblock them first.", blkOk:"User blocked.", ublkOk:"User unblocked.", e_nosend:"The message could not be sent to this user.", e_noreq:"The request could not be sent to this user.", sure:"Remove this friend?", yes:"Yes, remove", no:"Cancel",
       sent:"Request sent.", acd:"You are now friends.", rmd:"Friend removed.", decd:"Request declined.", cand:"Request cancelled.",
       e_fmt:"Account ID format: ST-00000000 (older accounts: ST-000000).", e_self:"That is your own Account ID.", e_nf:"Account ID not found.", e_already:"You are already friends.", e_pending:"The request is already sent. Wait for your friend to accept.",
       e_noacc:"Your Account ID is not ready yet. Try again in a moment.", e_perm:"Permission denied by the server. Make sure the database rules are updated.", e_off:"No internet connection.", e_fail:"Failed. Please try again.", login:"Sign in to use friends.",
@@ -7505,35 +7505,38 @@ if(navigator.onLine !== false) init().catch(() => {});
       catch(e){ const k = ferr(e); return { ok: false, err: T[lang()][k] || k }; }
     },
     /* untuk fitur lain: [{uid, acc, name, photo}] */
-    list: () => accepted().map(r => ({ uid: r.uid, acc: r.acc, name: nameOf(r.acc), photo: (dir[r.acc] && dir[r.acc].photo) || "", online: isOn(r.acc) })),
+    list: () => accepted().filter(r => !(window.stSafety && window.stSafety.isBlocked(r.uid))).map(r => ({ uid: r.uid, acc: r.acc, name: nameOf(r.acc), photo: (dir[r.acc] && dir[r.acc].photo) || "", online: isOn(r.acc) }))   /* teman yang diblokir sudah disaring di atas, jadi foto dan status online mereka tidak ikut keluar */,
     ready: () => !!(A() && A().user),
     open: () => setOpen(true), close: () => setOpen(false), isOpen: () => isOpen()
   };
+  /* teman yang kamu blokir: foto profilnya tidak ditampilkan dan tidak bisa dibuka sampai blokir dibuka kembali */
+  function blkAcc(acc){ const S2 = window.stSafety; if(!S2 || !acc) return false; const r0 = rows.find(x => x.st === "ok" && x.acc === acc); return !!(r0 && S2.isBlocked(otherUid(r0.id))); }
   function avatar(acc){
-    const p = dir[acc] && dir[acc].photo;
+    const p = !blkAcc(acc) && dir[acc] && dir[acc].photo;
     if(p){ const im = mk("img", "fav"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = p; return im; }
     const d = mk("div", "fav fal", (nameOf(acc) || "?").trim().charAt(0).toUpperCase()); d.setAttribute("aria-hidden", "true"); return d;
   }
   function row(r, t, btns, onTap, open){
     const SSb = SAFE(), ouB = r.st === "ok" ? otherUid(r.id) : "", isBlk = !!(SSb && ouB && SSb.isBlocked(ouB));
     const li = mk("div", "frrow" + (onTap ? " frtap" : "") + (isBlk ? " frblk" : "")); li.appendChild(avatar(r.acc));
-    if(r.st === "ok"){   /* ketuk foto profil teman = lihat foto profil (tidak membuka menu baris) */
+    if(r.st === "ok" && !isBlk){   /* ketuk foto profil teman = lihat foto profil (tidak membuka menu baris); dimatikan untuk teman yang diblokir */
       const av = li.lastChild; av.classList.add("favtap"); av.title = lang() === "en" ? "View profile photo" : "Lihat foto profil";
       av.addEventListener("click", e => { e.stopPropagation(); showPhoto(r.acc); });
     }
     if(onTap){ li.tabIndex = 0; li.setAttribute("role", "button"); li.setAttribute("aria-expanded", String(!!open)); li.addEventListener("click", onTap); li.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); onTap(); } }); }
     const w = mk("div", "frwho"), nmp = mk("p", "frnm");
-    if(r.st === "ok"){ const on = isOn(r.acc), tt = T[lang()], dt = mk("span", "frdot" + (on ? " on" : "")); dt.setAttribute("role", "img"); dt.setAttribute("aria-label", on ? tt.stOn : tt.stOff); dt.title = on ? tt.stOn : tt.stOff; nmp.appendChild(dt); }
+    if(r.st === "ok" && !isBlk){ const on = isOn(r.acc), tt = T[lang()], dt = mk("span", "frdot" + (on ? " on" : "")); dt.setAttribute("role", "img"); dt.setAttribute("aria-label", on ? tt.stOn : tt.stOff); dt.title = on ? tt.stOn : tt.stOff; nmp.appendChild(dt); }
     nmp.appendChild(document.createTextNode(nameOf(r.acc))); if(window.stVer && stVer.has(r.acc)) nmp.insertAdjacentHTML("beforeend", stVer.html()); w.appendChild(nmp); if(r.st === "ok") w.appendChild(mk("p", "frid", r.acc));
     if(isBlk) w.appendChild(mk("span", "frbadge", lang() === "en" ? "🚫 Blocked" : "🚫 Diblokir"));
     if(r.st === "ok" && muteSet.has(otherUid(r.id))) w.appendChild(mk("span", "frbadge", T[lang()].muB));
-    if(r.st === "ok"){ const lo = isOn(r.acc); w.appendChild(mk("p", "frls" + (lo ? " on" : ""), lo ? T[lang()].stOn : lastText(r.acc))); }
+    if(r.st === "ok" && !isBlk){ const lo = isOn(r.acc); w.appendChild(mk("p", "frls" + (lo ? " on" : ""), lo ? T[lang()].stOn : lastText(r.acc))); }
     li.appendChild(w);
     const b = mk("div", "frbt"); btns.forEach(x => b.appendChild(x)); if(r.st === "ok" && unread[r.id]){ const ud = mk("span", "frun"); ud.setAttribute("aria-hidden", "true"); b.appendChild(ud); }
     if(onTap) b.appendChild(mk("span", "frmore" + (open ? " on" : ""), "⌄")); li.appendChild(b); return li;
   }
   /* lihat foto profil teman: tampil besar di atas panel, ketuk di mana saja atau tekan Esc untuk menutup */
   function showPhoto(acc){
+    if(blkAcc(acc)) return;
     const old = $("frLb"); if(old) old.remove();
     const ph = dir[acc] && dir[acc].photo, ov = mk("div", "frlb"); ov.id = "frLb"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
     const bx = mk("div", "frlbx");
@@ -7563,6 +7566,7 @@ if(navigator.onLine !== false) init().catch(() => {});
   async function inviteRoom(rc, r){
     const a = A(), u = a && a.user; if(!u) throw new Error("e_fail");
     if(r.acc === myAcc()) throw new Error("e_invself");
+    { const S3 = window.stSafety; if(S3 && r.uid && S3.isBlocked(r.uid)) throw new Error("e_blk"); }   /* teman yang diblokir tidak bisa diundang */
     const { m, db } = await a.getDb(), id = (rc.g === "an" ? "an_" : rc.g === "dp" ? "dp_" : "ti_") + rc.code + "_" + r.acc, ref = m.doc(db, "invites", id);
     /* pemain yang dikeluarkan dengan opsi larang bergabung (daftar kk di dokumen ruangan) tidak bisa diundang lagi */
     try{ const rs = await m.getDoc(m.doc(db, rc.g === "an" ? "an_rooms" : rc.g === "dp" ? "dp_rooms" : "ti_rooms", rc.code)), kk = rs.exists() ? (rs.data() || {}).kk : null; if(Array.isArray(kk) && kk.indexOf(r.uid) >= 0) throw new Error("e_banned"); }
@@ -7690,7 +7694,7 @@ if(navigator.onLine !== false) init().catch(() => {});
       ch.append(hd, lg, fm, bm, er); pv.appendChild(ch);
     }
     const nm = $("frChN");
-    if(nm){ nm.textContent = ""; const on = isOn(r.acc), dt = mk("span", "frdot" + (on ? " on" : "")); dt.title = on ? t.stOn : t.stOff; nm.appendChild(dt); nm.appendChild(document.createTextNode(nameOf(r.acc))); if(window.stVer && stVer.has(r.acc)) nm.insertAdjacentHTML("beforeend", stVer.html()); }
+    if(nm){ nm.textContent = ""; const on = isOn(r.acc), dt = mk("span", "frdot" + (on ? " on" : "")); dt.title = on ? t.stOn : t.stOff; if(!blkAcc(r.acc)) nm.appendChild(dt); nm.appendChild(document.createTextNode(nameOf(r.acc))); if(window.stVer && stVer.has(r.acc)) nm.insertAdjacentHTML("beforeend", stVer.html()); }
     { const SS = SAFE(), ou = otherUid(chatId), isB = !!(SS && ou && SS.isBlocked(ou));
       const bb = $("frChBlk"); if(bb){ bb.textContent = isB ? "✅" : "🚫"; bb.title = isB ? t.ublk : t.blk; bb.setAttribute("aria-label", bb.title); }
       const bi = $("frMsgIn"), bs = ch.querySelector(".frsend"); if(bi) bi.disabled = isB; if(bs) bs.disabled = isB;
@@ -7783,14 +7787,14 @@ if(navigator.onLine !== false) init().catch(() => {});
         const li = row(r, t, [btn(t.yes, "ok dng", () => { confirmId = ""; run("rmd", async () => { await act("del", r); return "rmd"; }); }), btn(t.no, "", () => { confirmId = ""; paint(); })]);
         s.appendChild(li); s.appendChild(mk("p", "frerr", t.sure));
       } else {
-        const open = menuId === r.id;
+        const open = menuId === r.id, SSf = SAFE(), ouf = otherUid(r.id), blkF = !!(SSf && ouf && SSf.isBlocked(ouf));   /* blkF: teman ini kamu blokir */
         s.appendChild(row(r, t, [], () => { menuId = open ? "" : r.id; paint(); }, open));
         if(open){
           const mn = mk("div", "frmenu");
-          mn.appendChild(mk("p", "frh", t.mnuH));
-          mn.appendChild(btn(t.pm + (unread[r.id] ? " ●" : ""), "ok", () => openChat(r)));
+          mn.appendChild(mk("p", "frh", blkF ? t.blkMenu : t.mnuH));
+          if(!blkF) mn.appendChild(btn(t.pm + (unread[r.id] ? " ●" : ""), "ok", () => openChat(r)));
           { const ou2 = otherUid(r.id), isM = muteSet.has(ou2);
-            if(ou2) mn.appendChild(btn(isM ? t.umu : t.mu, "", () => run(isM ? "umuOk" : "muOk", async () => { await setMute(ou2, !isM); return isM ? "umuOk" : "muOk"; }))); }
+            if(ou2 && !blkF) mn.appendChild(btn(isM ? t.umu : t.mu, "", () => run(isM ? "umuOk" : "muOk", async () => { await setMute(ou2, !isM); return isM ? "umuOk" : "muOk"; }))); }
           { const SS = SAFE(), ou = otherUid(r.id);
             if(SS && ou){
               const isB = SS.isBlocked(ou);
@@ -7801,7 +7805,8 @@ if(navigator.onLine !== false) init().catch(() => {});
           mn.appendChild(btn(t.cl, "", () => { menuId = ""; paint(); }));
           s.appendChild(mn);
         }
-        if(tc) s.appendChild(invBar(r, t, tc)); else if(rc) s.appendChild(roomBar(r, t, rc));
+        if(blkF){ if(tc || rc) s.appendChild(mk("p", "frh", t.blkInv)); }   /* teman diblokir: tidak bisa diundang ke turnamen/ruangan sampai blokir dibuka */
+        else if(tc) s.appendChild(invBar(r, t, tc)); else if(rc) s.appendChild(roomBar(r, t, rc));
       }
     });
     pv.appendChild(s);
