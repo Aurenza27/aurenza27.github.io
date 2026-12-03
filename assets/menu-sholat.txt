@@ -213,6 +213,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       <p class="hint" id="tipTxt" style="margin-top:0"></p>
       <div class="row" style="margin-top:12px"><button class="btn" id="tipBat" type="button"></button><button class="btn" id="tipAuto" type="button"></button></div>
       <p class="hint" id="tipHint"></p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="adzTest1" type="button"></button></div>
+      <p class="hint" id="testMsg" aria-live="polite"></p>
     </div>
     <div class="panel" id="tutRow"><button class="btn" id="bTut" type="button" style="width:100%"></button></div>
   </main>
@@ -239,7 +241,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       wakeHint:"Di browser, HP yang layarnya mati menghentikan halaman ini sehingga adzan bisa tidak berbunyi atau terlambat. Aktifkan agar layar tidak padam selama menu ini terbuka (lebih boros baterai).",
       tipT:"Agar adzan tidak terlewat", tipTxt:"Pada sebagian HP, alarm aplikasi bisa terhenti bila aplikasi ditutup atau baterainya dihemat. Set baterai aplikasi ke Tanpa batasan dan izinkan Mulai otomatis, lalu coba sekali.", tipBat:"🔋 Pengaturan baterai", tipAuto:"🚀 Mulai otomatis",
       tipFail:"Pengaturan itu tidak bisa dibuka dari aplikasi (atau APK belum versi terbaru). Buka manual: Pengaturan HP > Aplikasi > Satu Titik.",
-      tipHint:"Nama menu berbeda tiap merek. Cari Baterai, Hemat daya, atau Mulai otomatis / Autostart untuk Satu Titik. Bila adzan tetap tidak berbunyi setelah aplikasi dibuang dari Recent apps, bisa jadi HP memaksa berhenti aplikasi; buka Satu Titik sekali agar jadwal terpasang lagi.",
+      testBtn:"⏱ Tes alarm adzan 1 menit lagi", testTitle:"Tes alarm adzan", testBody:"Kalau kamu mendengar ini, alarm adzan berfungsi di HP-mu.", testOk:"Alarm tes terpasang untuk pukul {t}. Sekarang tutup aplikasi dari recent apps dan kunci layar. Kalau adzan tidak berbunyi, atur baterai dan Mulai otomatis di atas, lalu tes lagi.", tipHint:"Nama menu berbeda tiap merek. Cari Baterai, Hemat daya, atau Mulai otomatis / Autostart untuk Satu Titik. Bila adzan tetap tidak berbunyi setelah aplikasi dibuang dari Recent apps, bisa jadi HP memaksa berhenti aplikasi; buka Satu Titik sekali agar jadwal terpasang lagi.",
       qDeg:"{d}° dari Utara", qInfo:"Jarak ke Ka'bah ± {k} km dari {n}", cmp:"🧭 Aktifkan kompas", cmpOff:"Matikan kompas",
       qHint:"Putar badan sampai ikon Ka'bah tepat di atas, searah segitiga emas. Jauhkan HP dari logam dan magnet. Bila jarum tidak stabil, gerakkan HP membentuk angka 8.",
       qNoSensor:"Sensor kompas tidak tersedia di perangkat ini. Pakai sudut {d}° dari Utara (searah jarum jam) dengan kompas lain.", qDenied:"Izin sensor ditolak. Izinkan lalu coba lagi.", qWait:"Menunggu sensor…", qOk:"✔ Menghadap kiblat",
@@ -263,7 +265,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
       wakeHint:"In a browser, a phone with its screen off pauses this page, so the adhan may be missed or late. Turn this on to keep the screen awake while this menu is open (uses more battery).",
       tipT:"So you do not miss the adhan", tipTxt:"On some phones, app alarms can stop if the app is closed or battery-restricted. Set the app battery to Unrestricted and allow Autostart, then test once.", tipBat:"🔋 Battery settings", tipAuto:"🚀 Autostart",
       tipFail:"That setting could not be opened from the app (or the APK is not the latest). Open it manually: phone Settings > Apps > Satu Titik.",
-      tipHint:"Menu names differ by brand. Look for Battery, Power saving, or Autostart / Auto-launch for Satu Titik. If the adhan still does not sound after the app is swiped from Recent apps, the phone may be force-stopping it; open Satu Titik once to set the schedule again.",
+      testBtn:"⏱ Test the adhan alarm in 1 minute", testTitle:"Adhan alarm test", testBody:"If you can hear this, the adhan alarm works on your phone.", testOk:"Test alarm set for {t}. Now close the app from recent apps and lock the screen. If the adhan does not sound, set the battery and Auto-start options above, then test again.", tipHint:"Menu names differ by brand. Look for Battery, Power saving, or Autostart / Auto-launch for Satu Titik. If the adhan still does not sound after the app is swiped from Recent apps, the phone may be force-stopping it; open Satu Titik once to set the schedule again.",
       qDeg:"{d}° from North", qInfo:"About {k} km to the Kaaba from {n}", cmp:"🧭 Turn on compass", cmpOff:"Turn off compass",
       qHint:"Turn until the Kaaba icon is at the top, in line with the gold triangle. Keep your phone away from metal and magnets. If the needle is unstable, move the phone in a figure 8.",
       qNoSensor:"No compass sensor on this device. Use {d}° from North (clockwise) with another compass.", qDenied:"Sensor permission denied. Allow it and try again.", qWait:"Waiting for sensor…", qOk:"✔ Facing the Qibla",
@@ -758,7 +760,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     var ws = wakeSupported(); $("wakeRow").hidden = !ws; $("wakeHint").hidden = !ws; $("wakeHint").textContent = t.wakeHint;
     $("wake").textContent = wlOn ? t.wakeOn : t.wakeOff; $("wake").setAttribute("aria-pressed", String(wlOn)); $("wake").disabled = !chime;
     $("adzTipPanel").hidden = !nat();
-    $("sTip").textContent = t.tipT; $("tipTxt").textContent = t.tipTxt; $("tipBat").textContent = t.tipBat; $("tipAuto").textContent = t.tipAuto; $("tipHint").textContent = t.tipHint;
+    $("sTip").textContent = t.tipT; $("tipTxt").textContent = t.tipTxt; $("tipBat").textContent = t.tipBat; $("tipAuto").textContent = t.tipAuto; $("tipHint").textContent = t.tipHint; $("adzTest1").textContent = t.testBtn;
     var cb = $("adzChips"); cb.textContent = "";
     MAIN.forEach(function(k){
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t.names[k]; b.setAttribute("aria-pressed", String(!!adz[k])); b.disabled = !chime;
@@ -792,6 +794,13 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   $("gps").addEventListener("click", useGps);
   $("q").addEventListener("input", paintCities);
   $("cityToggle").addEventListener("click", function(){ var open = $("cityWrap").hidden; setCityOpen(open); if(open) $("q").focus({preventScroll:true}); });
+  /* tes alarm 1 menit lagi (hanya di aplikasi Android): nomor khusus AZ_REM + 1, tidak menimpa jadwal adzan asli */
+  $("adzTest1").addEventListener("click", async function(){
+    var N = nat(), t = T(), m = $("testMsg"); m.textContent = ""; if(!N) return;
+    var at = Math.round(Date.now() + 60000), ok = false;
+    try{ ok = await N.schedule(AZ_REM + 1, at, t.testTitle, t.testBody, {snd:"adzan"}); }catch(e){ ok = false; }
+    m.textContent = ok === false ? t.adzDenied : fill(t.testOk, {t:new Date(at).toLocaleTimeString(lang === "en" ? "en-US" : "id-ID", {hour:"2-digit", minute:"2-digit", second:"2-digit"})});
+  });
   $("methToggle").addEventListener("click", function(){ setMethOpen($("methWrap").hidden); });
   $("snd").addEventListener("click", function(){ chime = !chime; sv("sh_chime", chime); if(chime) unlockWeb(); paintSettings(); schedAdzan(true); wakeApply(); });
   $("wake").addEventListener("click", function(){ wlOn = !wlOn; sv("sh_wake", wlOn); paintSettings(); wakeApply(true); });
