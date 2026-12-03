@@ -74,6 +74,7 @@ select,input[type=search]{width:100%;min-height:44px;padding:0 12px;font:inherit
 .cbtn .cc{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.cbtn .cc small{font-size:12.5px;color:var(--gold2)}
 .cbtn .chev{flex:none;width:9px;height:9px;margin-right:2px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
 .cbtn[aria-expanded=true] .chev{transform:rotate(-135deg)}
+#methToggle{margin-top:0}
 @media (prefers-reduced-motion:reduce){.cbtn .chev{transition:none}}
 /* kompas */
 .qw{display:flex;justify-content:center}
@@ -193,7 +194,8 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     </div>
     <div class="panel">
       <span class="label" id="sMeth"></span>
-      <select id="meth"></select>
+      <button class="btn cbtn" id="methToggle" type="button" aria-expanded="false" aria-controls="methWrap"><span class="cc" id="methVal"></span><span class="chev" aria-hidden="true"></span></button>
+      <div class="cities" id="methWrap" hidden></div>
       <p class="hint" id="mHint"></p>
     </div>
     <div class="panel">
@@ -732,12 +734,25 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
     $("qErr").textContent = ""; applyHeading(); $("cmpBtn").textContent = T().cmp;
   }
   /* ===== pengaturan, tab, util ===== */
+  function methList(){ var t = T(); return [["kemenag", t.mK], ["mwl", t.mM], ["uqura", t.mU]]; }
+  function setMethOpen(open){ $("methWrap").hidden = !open; $("methToggle").setAttribute("aria-expanded", String(open)); paintMeth(); }
+  function paintMeth(){
+    var L = methList(), box = $("methWrap");
+    L.forEach(function(m){ if(m[0] === method) $("methVal").textContent = m[1]; });
+    if(box.hidden) return; /* daftar tersembunyi: cukup perbarui tombol */
+    box.textContent = "";
+    L.forEach(function(m){
+      var b = document.createElement("button"); b.type = "button"; b.className = "city" + (m[0] === method ? " on" : "");
+      var nm = document.createElement("span"); nm.className = "cn"; nm.textContent = m[1]; b.appendChild(nm);
+      b.addEventListener("click", function(){ method = m[0]; sv("sh_method", method); lastNext = ""; paintList(); tickHero(); schedAdzan(false); setMethOpen(false); });
+      box.appendChild(b);
+    });
+  }
   function paintSettings(){
     var t = T();
     $("sLoc").textContent = t.loc; $("gps").textContent = $("gps").disabled ? t.gpsBusy : t.gpsBtn; $("q").placeholder = t.search;
     $("sMeth").textContent = t.method; $("mHint").textContent = t.mHint;
-    var s = $("meth"); s.textContent = "";
-    [["kemenag", t.mK], ["mwl", t.mM], ["uqura", t.mU]].forEach(function(m){ var o = document.createElement("option"); o.value = m[0]; o.textContent = m[1]; if(m[0] === method) o.selected = true; s.appendChild(o); });
+    paintMeth();
     $("sSnd").textContent = t.sound; $("snd").textContent = chime ? t.sndOn : t.sndOff; $("snd").setAttribute("aria-pressed", String(chime)); $("sndHint").textContent = nat() ? t.sndHintApp : t.sndHintWeb;
     $("adzTest").textContent = t.adzTest; $("adzStop").textContent = t.adzStop;
     var ws = wakeSupported(); $("wakeRow").hidden = !ws; $("wakeHint").hidden = !ws; $("wakeHint").textContent = t.wakeHint;
@@ -777,7 +792,7 @@ body.tutprac .tabs,body.tutprac #gps,body.tutprac #vS > .panel:nth-child(n+2){po
   $("gps").addEventListener("click", useGps);
   $("q").addEventListener("input", paintCities);
   $("cityToggle").addEventListener("click", function(){ var open = $("cityWrap").hidden; setCityOpen(open); if(open) $("q").focus({preventScroll:true}); });
-  $("meth").addEventListener("change", function(){ method = $("meth").value; sv("sh_method", method); lastNext = ""; paintList(); tickHero(); schedAdzan(false); });
+  $("methToggle").addEventListener("click", function(){ setMethOpen($("methWrap").hidden); });
   $("snd").addEventListener("click", function(){ chime = !chime; sv("sh_chime", chime); if(chime) unlockWeb(); paintSettings(); schedAdzan(true); wakeApply(); });
   $("wake").addEventListener("click", function(){ wlOn = !wlOn; sv("sh_wake", wlOn); paintSettings(); wakeApply(true); });
   $("adzTest").addEventListener("click", function(){ $("adzErr").textContent = ""; var N = nat(); if(N && N.preview){ Promise.resolve(N.preview("adzan")).then(function(ok){ if(!ok) playWeb(true); }); } else playWeb(true); });
